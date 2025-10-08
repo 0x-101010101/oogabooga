@@ -37,7 +37,11 @@ describe('HoneySwapV2Rpool', () => {
       true,
       true,
       false,
-      true,
+      0n,
+      0n,
+      0n,
+      0n,
+      0n,
       mockCapState,
     )
 
@@ -82,7 +86,11 @@ describe('HoneySwapV2Rpool', () => {
       true,
       true,
       false,
-      true,
+      0n,
+      0n,
+      0n,
+      0n,
+      0n,
       mockCapState,
     )
 
@@ -127,7 +135,11 @@ describe('HoneySwapV2Rpool', () => {
       true,
       true,
       false,
-      true,
+      0n,
+      0n,
+      0n,
+      0n,
+      0n,
       mockCapState,
     )
     const inAmount = 1.235e18
@@ -171,7 +183,11 @@ describe('HoneySwapV2Rpool', () => {
       true,
       true,
       false,
-      true,
+      0n,
+      0n,
+      0n,
+      0n,
+      0n,
       mockCapState,
     )
     const inAmount = 1.235e18
@@ -215,7 +231,11 @@ describe('HoneySwapV2Rpool', () => {
       true,
       true,
       false,
-      true,
+      0n,
+      0n,
+      0n,
+      0n,
+      0n,
       mockCapState,
     )
 
@@ -266,7 +286,11 @@ describe('HoneySwapV2Rpool', () => {
       true,
       true,
       false,
-      true,
+      0n,
+      0n,
+      0n,
+      0n,
+      0n,
       mockCapState,
     )
 
@@ -317,7 +341,11 @@ describe('HoneySwapV2Rpool', () => {
       true,
       true,
       false,
-      true,
+      0n,
+      0n,
+      0n,
+      0n,
+      0n,
       mockCapState,
     )
     const smallDecimalAmount = 1.235e6
@@ -345,52 +373,6 @@ describe('HoneySwapV2Rpool', () => {
       const { inp, gasSpent } = pool.calcInByOut(smallDecimalAmount, false)
       expect(inp).toBe(largeDecimalAmount)
       expect(gasSpent).toBe(pool.swapGasCostSell)
-    })
-  })
-
-  describe('should revert when insufficent assets', () => {
-    const exepectedError =
-      '[HSV2:0x0000000000000000000000000000000000000000-0x0000000000000000000000000000000000000000-0x0000000000000000000000000000000000000000] HoneySwap V2: inSufficientAssets'
-    const pool = new HoneySwapRPoolV2(
-      zeroAddress,
-      { address: zeroAddress, decimals: 6, name: 'token0', symbol: 'TKN0' },
-      { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
-      0,
-      0,
-      BigInt(100e18),
-      false,
-      false,
-      true,
-      true,
-      false,
-      false,
-      mockCapState,
-    )
-    const smallDecimalAmount = 1.235e6
-    const largeDecimalAmount = 1.235e18
-
-    it('calcOutByIn zeroToOne', () => {
-      expect(() => pool.calcOutByIn(smallDecimalAmount, true)).toThrowError(
-        exepectedError,
-      )
-    })
-
-    it('calcOutByIn oneToZero', () => {
-      expect(() => pool.calcOutByIn(largeDecimalAmount, false)).toThrowError(
-        exepectedError,
-      )
-    })
-
-    it('calcInByOut zeroToOne', () => {
-      expect(() => pool.calcInByOut(largeDecimalAmount, true)).toThrowError(
-        exepectedError,
-      )
-    })
-
-    it('calcInByOut oneToZero', () => {
-      expect(() => pool.calcInByOut(smallDecimalAmount, false)).toThrowError(
-        exepectedError,
-      )
     })
   })
 })

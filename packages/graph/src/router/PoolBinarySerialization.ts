@@ -433,7 +433,11 @@ export function serializePoolsBinary(
         stream.uint8(p.cappedGlobalMint ? 1 : 0)
         stream.uint8(p.cappedGlobalRedeem ? 1 : 0)
         stream.uint8(p.cappedRelative ? 1 : 0)
-        stream.uint8(p.hasSufficientAssets ? 1 : 0)
+        stream.bigUInt(p.totalShares)
+        stream.bigUInt(p.expectedAssetsFromTotalShares)
+        stream.bigUInt(p.vaultSharesOfFactory)
+        stream.bigUInt(p.actualAssetBalanceAtCustodyOrVault)
+        stream.bigUInt(p.collectedAssetFeesShares)
 
         const obj = p.assetRelativeCaps
 
@@ -1706,7 +1710,11 @@ function readHoneySwapV2RPool(
   const cappedGlobalMint = stream.uint8() > 0
   const cappedGlobalRedeem = stream.uint8() > 0
   const cappedRelative = stream.uint8() > 0
-  const hasSufficientAssets = stream.uint8() > 0
+  const totalShares = stream.bigUInt()
+  const expectedAssetsFromTotalShares = stream.bigUInt()
+  const vaultSharesOfFactory = stream.bigUInt()
+  const actualAssetBalanceAtCustodyOrVault = stream.bigUInt()
+  const collectedAssetFeesShares = stream.bigUInt()
 
   const numMappings = stream.uint16()
 
@@ -1738,7 +1746,11 @@ function readHoneySwapV2RPool(
     cappedGlobalMint,
     cappedGlobalRedeem,
     cappedRelative,
-    hasSufficientAssets,
+    totalShares,
+    expectedAssetsFromTotalShares,
+    vaultSharesOfFactory,
+    actualAssetBalanceAtCustodyOrVault,
+    collectedAssetFeesShares,
     // biome-ignore lint/suspicious/noExplicitAny: object already validated
     deserializedObj as any,
   )

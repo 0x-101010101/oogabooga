@@ -14,6 +14,15 @@ export enum RateType {
   MINT = 'MINT',
   REDEEM = 'REDEEM',
 }
+
+export type InvariantState = {
+  totalShares: bigint
+  expectedAssetsFromTotalShares: bigint
+  actualAssetBalanceAtCustodyOrVault: bigint
+  vaultSharesOfFactory: bigint
+  collectedAssetFeesShares: bigint
+}
+
 /**
  * Token0 is the asset, token1 is the honey
  */
@@ -24,6 +33,11 @@ export class HoneySwapRPoolV2 extends RPool {
   public cappedGlobalRedeem: boolean
   public cappedRelative: boolean
   public hasSufficientAssets: boolean
+  public totalShares: bigint
+  public expectedAssetsFromTotalShares: bigint
+  public actualAssetBalanceAtCustodyOrVault: bigint
+  public vaultSharesOfFactory: bigint
+  public collectedAssetFeesShares: bigint
   public assetRelativeCaps: Record<
     string,
     {
@@ -49,7 +63,11 @@ export class HoneySwapRPoolV2 extends RPool {
     cappedGlobalMint: boolean,
     cappedGlobalRedeem: boolean,
     cappedRelative: boolean,
-    hasSufficientAssets: boolean,
+    totalShares: bigint,
+    expectedAssetsFromTotalShares: bigint,
+    actualAssetBalanceAtCustodyOrVault: bigint,
+    vaultSharesOfFactory: bigint,
+    collectedAssetFeesShares: bigint,
     assetRelativeCaps: Record<
       string,
       {
@@ -66,7 +84,6 @@ export class HoneySwapRPoolV2 extends RPool {
       token1,
       0,
       reserve0,
-      // They should have the same liquidity on both sides
       reserve0,
       0,
       routeGasEstimates.HONEY_V2_MINT,
@@ -77,10 +94,26 @@ export class HoneySwapRPoolV2 extends RPool {
     this.cappedGlobalMint = cappedGlobalMint
     this.cappedGlobalRedeem = cappedGlobalRedeem
     this.cappedRelative = cappedRelative
+
     this.mintFee = mintFee
     this.redeemFee = redeemFee
-    this.hasSufficientAssets = hasSufficientAssets
     this.assetRelativeCaps = assetRelativeCaps
+    this.totalShares = totalShares
+    this.expectedAssetsFromTotalShares = expectedAssetsFromTotalShares
+    this.actualAssetBalanceAtCustodyOrVault = actualAssetBalanceAtCustodyOrVault
+    this.vaultSharesOfFactory = vaultSharesOfFactory
+    this.collectedAssetFeesShares = collectedAssetFeesShares
+    this.hasSufficientAssets = this.computeHasSufficientAssets()
+  }
+
+  private computeHasSufficientAssets(): boolean {
+    const okSolvency =
+      this.expectedAssetsFromTotalShares <=
+      this.actualAssetBalanceAtCustodyOrVault
+
+    const okFeeSafety =
+      this.vaultSharesOfFactory >= this.collectedAssetFeesShares
+    return okSolvency && okFeeSafety
   }
 
   updateAssetReserves(assetReserve: bigint): void {
@@ -90,7 +123,6 @@ export class HoneySwapRPoolV2 extends RPool {
 
   addAssetReserves(assetReserveDelta: bigint): boolean {
     if (this.reserve0 + assetReserveDelta < 0n) return false
-
     this.reserve0 += assetReserveDelta
     this.reserve1 = this.reserve0
     return true
@@ -170,7 +202,7 @@ export class HoneySwapRPoolV2 extends RPool {
 
   override calcOutByInReal(amountIn: number, direction: boolean): number {
     const out = this._calcOutByIn(amountIn, direction).out
-    return Math.floor(out) // rounding of output
+    return Math.floor(out)
   }
 
   calcCurrentPriceWithoutFee(direction: boolean): number {
@@ -241,7 +273,7 @@ export class HoneySwapRPoolV2 extends RPool {
   }
 
   private checkSufficientAssets = () => {
-    if (!this.hasSufficientAssets) {
+    if (!this.computeHasSufficientAssets()) {
       throw new InsufficientAssetsErrorError(
         this.uniqueID(),
         `HoneySwap V2: inSufficientAssets`,
@@ -277,7 +309,6 @@ export class HoneySwapRPoolV2 extends RPool {
   private calcCommon(amount: number, direction: boolean, isAmountIn: boolean) {
     if (this.token0.decimals === this.token1.decimals) {
       this.checkBasketModeAndCaps(direction, BigInt(amount))
-
       return {
         value: isAmountIn
           ? this.applyFee(amount, direction, true)
@@ -313,12 +344,11 @@ export class HoneySwapRPoolV2 extends RPool {
         ? this.token1.decimals - this.token0.decimals
         : this.token0.decimals - this.token1.decimals,
     )
-    return exponent > 0
+    return exponent > 0n
       ? amountIn * 10n ** exponent
       : amountIn / 10n ** -exponent
   }
 
-  // Currently ensures that the reserve0 is greater than the amount
   private hasInsufficientLiquidity(amount: number): boolean {
     return this.reserve0 < BigInt(Math.round(amount))
   }

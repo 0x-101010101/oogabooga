@@ -225,7 +225,7 @@ export class HoneySwapExtractorV2 {
         )
 
         this.updateAssetWeightsAndCaps()
-        this.checkHasInsufficientAssets(args.asset)
+        this.fetchInvariantState(args.asset)
 
         logger.debug(`HoneySwapV2: Honey minted ${args.assetAmount}`)
         return 'eventKnown'
@@ -242,7 +242,7 @@ export class HoneySwapExtractorV2 {
           Number(log.blockNumber),
         )
         this.updateAssetWeightsAndCaps()
-        this.checkHasInsufficientAssets(args.asset)
+        this.fetchInvariantState(args.asset)
         logger.info(`HoneySwapV2: Honey redeemed ${args.assetAmount}`)
         return 'eventKnown'
       }
@@ -557,8 +557,12 @@ export class HoneySwapExtractorV2 {
             cappedGlobalMint: this.cappedGlobalMint,
             cappedGlobalRedeem: this.cappedGlobalRedeem,
             cappedRelative: this.cappedRelative,
+            totalShares: 0n,
+            expectedAssetsFromTotalShares: 0n,
+            vaultSharesOfFactory: 0n,
+            actualAssetBalanceAtCustodyOrVault: 0n,
+            collectedAssetFeesShares: 0n,
             assetRelativeCaps: this.assetRelativeCaps,
-            hasSufficientAssets: true,
           }
 
           this.poolMap.set(getAddress(poolState.token0.address), {
@@ -583,7 +587,7 @@ export class HoneySwapExtractorV2 {
       honeySwapPools.forEach((pool) => {
         const asset = getAddress(pool.poolCode.token0.address)
         this.priceWatcher.addFeedAssetPair(asset, pool.feedId)
-        this.checkHasInsufficientAssets(asset)
+        this.fetchInvariantState(asset)
       })
 
       await this.updateAssetWeightsAndCaps()
@@ -803,66 +807,79 @@ export class HoneySwapExtractorV2 {
   private getSharesWithoutFees(asset: Address): bigint {
     const pool = this.getHoneySwapPool(asset)
     if (!pool) return 0n
-    const collectedPoolFees = this.getCollectedfees(pool.poolCode.address)
+    const collectedPoolFees = this.getCollectedfees(
+      pool.poolCode.token0.address,
+    )
     return pool.poolCode.reserve0 - collectedPoolFees
   }
 
-  private async checkHasInsufficientAssets(asset: Address) {
+  private async fetchInvariantState(asset: Address) {
     const pool = this.poolMap.get(getAddress(asset))
     if (!pool) return
 
+    const vault = pool.collateralVault.vault
+    const isCustodyVault = pool.collateralVault.isCustodyVault
+    const custodyAddress = pool.collateralVault.custodyAddress
+    // const holder = isCustodyVault ? custodyAddress : vault
+
+    const totalShares = await this.client.readContract({
+      address: vault,
+      abi: erc20Abi,
+      functionName: 'totalSupply',
+    })
+
     const [
-      totalSupplys,
-      totalAssetsVault,
-      totalAssetsCollateralVault,
-      vaultShares,
+      expectedAssetsFromTotalShares,
+      balAtVault,
+      balAtCustody,
+      vaultSharesOfFactory,
     ] = await this.client.multicall({
       allowFailure: false,
       contracts: [
         {
-          address: pool.collateralVault.vault,
-          abi: erc20Abi,
-          functionName: 'totalSupply',
+          address: vault,
+          abi: HoneyV2CollateralVaultAbi,
+          functionName: 'convertToAssets',
+          args: [totalShares],
         },
         {
           address: asset,
           abi: erc20Abi,
           functionName: 'balanceOf',
-          args: [pool.collateralVault.vault],
+          args: [vault],
         },
         {
           address: asset,
           abi: erc20Abi,
           functionName: 'balanceOf',
-          args: [pool.collateralVault.custodyAddress],
+          args: [custodyAddress],
         },
         {
-          address: pool.collateralVault.vault,
+          address: vault,
           abi: erc20Abi,
           functionName: 'balanceOf',
           args: [this.factory.honeyFactory],
         },
       ],
     })
+    const actualAssetBalanceAtCustodyOrVault = isCustodyVault
+      ? balAtCustody
+      : balAtVault
 
-    const isCustody = pool.collateralVault.isCustodyVault
-    const totalAssets = isCustody
-      ? totalAssetsCollateralVault
-      : totalAssetsVault
+    const collectedAssetFeesSlot =
+      await this.multiCallAggregator.client.getStorageAt({
+        address: this.factory.honeyFactory,
+        slot: getSlotForHoneySwapFeesMap(asset),
+      })
+    const collectedAssetFeesShares = BigInt(Number(collectedAssetFeesSlot))
 
-    const convertToAssets = this.convertToAssets(
-      totalSupplys,
-      vaultShares,
-      totalAssets,
-    )
-    const collectedFees = this.collectedFeesMap.get(pool.poolCode.address)
-    if (
-      convertToAssets > totalAssets ||
-      (collectedFees && vaultShares < collectedFees)
-    ) {
-      pool.poolCode.hasSufficientAssets = false
-      this.poolMap.set(getAddress(asset), pool)
-    }
+    pool.poolCode.totalShares = totalShares
+    pool.poolCode.expectedAssetsFromTotalShares = expectedAssetsFromTotalShares
+    pool.poolCode.actualAssetBalanceAtCustodyOrVault =
+      actualAssetBalanceAtCustodyOrVault
+    pool.poolCode.vaultSharesOfFactory = vaultSharesOfFactory
+    pool.poolCode.collectedAssetFeesShares = collectedAssetFeesShares
+    this.poolMap.set(getAddress(asset), pool)
   }
 
   protected convertToAssets(
@@ -922,7 +939,7 @@ export class HoneySwapExtractorV2 {
       .forEach((pc, i) => {
         const fees = BigInt(collectedAssetFees[i]!)
         const asset = pc.poolCode.token0.address as Address
-        this.collectedFeesMap.set(pc.poolCode.address, fees)
+        this.collectedFeesMap.set(asset, fees)
 
         const isCappedGlobalMint = this.isCappedGlobal(true, asset)
         const isCappedGlobalRedeem = this.isCappedGlobal(false, asset)
@@ -984,7 +1001,11 @@ export class HoneySwapExtractorV2 {
       pool.cappedGlobalMint,
       pool.cappedGlobalRedeem,
       pool.cappedRelative,
-      pool.hasSufficientAssets,
+      pool.totalShares,
+      pool.expectedAssetsFromTotalShares,
+      pool.vaultSharesOfFactory,
+      pool.actualAssetBalanceAtCustodyOrVault,
+      pool.collectedAssetFeesShares,
       this.assetRelativeCaps,
     )
     return new HoneySwapPoolCodeV2(pc)

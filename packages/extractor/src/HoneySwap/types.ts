@@ -62,7 +62,11 @@ export type HoneySwapV2PoolState = {
   cappedGlobalRedeem: boolean
   cappedRelative: boolean
   assetRelativeCaps: AssetCap
-  hasSufficientAssets: boolean
+  totalShares: bigint
+  expectedAssetsFromTotalShares: bigint
+  actualAssetBalanceAtCustodyOrVault: bigint
+  vaultSharesOfFactory: bigint
+  collectedAssetFeesShares: bigint
 }
 
 export type HoneySwapV2State = {
@@ -74,4 +78,12 @@ export type HoneySwapV2State = {
   poolCode: HoneySwapV2PoolState
   latestReserveBlock: number
   feedId: Hex
+}
+
+export type InvariantState = {
+  totalShares: bigint
+  expectedAssetsFromTotalShares: bigint
+  actualAssetBalanceAtCustodyOrVault: bigint
+  vaultSharesOfFactory: bigint
+  collectedAssetFeesShares: bigint
 }
