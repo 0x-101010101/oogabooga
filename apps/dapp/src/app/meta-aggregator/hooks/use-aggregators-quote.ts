@@ -1,9 +1,9 @@
 import { useEffect, useMemo } from 'react'
-import { parseUnits } from 'viem'
 import { useQuoteStream } from '@/app/meta-aggregator/hooks/use-quote-stream'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
+import { useTradeDataTokenAmount } from '@/hooks/use-trade-data-token-amount'
 import { useOBPersistedStore } from '@/store/persisted-store'
 import { useOBStore } from '@/store/store'
 
@@ -20,12 +20,14 @@ export const useAggregatorsQuote = () => {
   const setAggregatorQuote = useOBStore.use.setAggregatorQuote()
   const isFrozenTradeData = useOBStore.use.isFrozenTradeData()
 
+  const tokenAmount = useTradeDataTokenAmount(fromTokenAmount)
+
   const { isConnected, latestQuote } = useQuoteStream({
     chainId: DEFAULT_CHAIN_ID,
     params: {
       tokenIn: fromToken.address,
       tokenOut: toToken.address,
-      amount: parseUnits(fromTokenAmount ?? '0', fromToken.decimals).toString(),
+      amount: tokenAmount,
       maxSlippage: String(Number(slippage) * 0.01),
       to: address,
     },

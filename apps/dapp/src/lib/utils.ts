@@ -133,7 +133,7 @@ export const formatPriceData = (
     ? roundAmount(Number(balance) * usdPrice)
     : undefined
 
-  return { balance, usdBalance }
+  return { balance, usdBalance: Number(usdBalance) > 0.01 ? usdBalance : 0 }
 }
 
 export const handleAmountInputChange = (

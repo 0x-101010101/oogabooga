@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Token } from '@/api/ob-api/types'
 import { BERA_EPSILON } from '@/lib/constants/constants'
+import { useOBStore } from '@/store/store'
 import { Slider } from '../ui/slider'
 
 type PercentSliderProps = {
@@ -44,7 +45,8 @@ const PercentSlider = ({
     setValue(amount.toString())
   }
 
-  const [sliderValue, setSliderValue] = useState<number[]>([0])
+  const sliderValue = useOBStore.use.sliderValue()
+  const setSliderValue = useOBStore.use.setSliderValue()
   const [isChangedBySlider, setIsChangedBySlider] = useState(false)
   const [isChangedByInput, setIsChangedByInput] = useState(true)
 

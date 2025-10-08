@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
-import { parseUnits } from 'viem'
 import { getTradeData } from '@/api/ob-api/ob-api'
 import type { GetTradeDataParams } from '@/api/ob-api/types'
 import { ROUTE_UNDEFINED_MESSAGE } from '@/components/token-route/constant'
@@ -9,6 +8,7 @@ import useDebouncedValue from '@/hooks/use-debounced-value'
 import { useErrorToast } from '@/hooks/use-error-toast'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useSwapFormContext } from '@/hooks/use-swap-form-context'
+import { useTradeDataTokenAmount } from '@/hooks/use-trade-data-token-amount'
 import { mapData } from '@/lib/swap'
 import { isAppChain, isEqualAddress } from '@/lib/utils'
 import { useOBPersistedStore } from '@/store/persisted-store'
@@ -38,11 +38,7 @@ export const useFetchTradeData = () => {
 
   const isFrozenTradeData = useOBStore.use.isFrozenTradeData()
 
-  const tokenAmount = useMemo(
-    () =>
-      String(parseUnits(debouncedFromTokenAmount ?? '0', fromToken.decimals)),
-    [debouncedFromTokenAmount, fromToken.decimals],
-  )
+  const tokenAmount = useTradeDataTokenAmount(debouncedFromTokenAmount)
 
   const params: GetTradeDataParams = useMemo(
     () => ({

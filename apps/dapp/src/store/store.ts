@@ -52,6 +52,7 @@ interface OBState {
   showZeroFeesPopup: boolean
   isUserOutOfTab: boolean
   disableForm: boolean
+  sliderValue: number[]
 }
 
 type OBAction = {
@@ -88,6 +89,7 @@ type OBAction = {
   setShowZeroFeesPopup: (show: boolean) => void
   setIsUserOutOfTab: (isUserOutOfTab: boolean) => void
   setDisableForm: (disable: boolean) => void
+  setSliderValue: (value: number[]) => void
 }
 
 export const useStore = create<OBState & OBAction>(
@@ -121,7 +123,9 @@ export const useStore = create<OBState & OBAction>(
       showZeroFeesPopup: false,
       isUserOutOfTab: false,
       disableForm: false,
+      sliderValue: [0],
 
+      setSliderValue: (value: number[]) => set(() => ({ sliderValue: value })),
       setIsRefreshing: (isRefreshing: boolean) => set(() => ({ isRefreshing })),
       setDisableForm: (disable: boolean) =>
         set(() => ({ disableForm: disable })),
