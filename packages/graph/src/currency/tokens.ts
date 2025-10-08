@@ -36,6 +36,7 @@ import {
   WEWGBERA_ADDRESS,
   WGBERA_ADDRESS,
   WHYPE_ADDRESS,
+  WIBGT_ADDRESS,
   YBERA_ADDRESS,
 } from './token-addresses.js'
 
@@ -295,6 +296,15 @@ export const IBGT = addressMapToTokenMap(
   },
   IBGT_ADDRESS,
 ) as Record<keyof typeof IBGT_ADDRESS, Token>
+
+export const WIBGT = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'wiBGT',
+    name: 'Wrapped Infrared BGT',
+  },
+  WIBGT_ADDRESS,
+) as Record<keyof typeof WIBGT_ADDRESS, Token>
 
 export const OSBGT = addressMapToTokenMap(
   {

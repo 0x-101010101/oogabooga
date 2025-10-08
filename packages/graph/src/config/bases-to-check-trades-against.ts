@@ -24,6 +24,7 @@ import {
   WEWBERA_LST,
   WEWGBERA,
   WGBERA,
+  WIBGT,
   WNATIVE,
   YBERA,
 } from '../currency/index.js'
@@ -50,6 +51,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     OSBGT[ChainId.BERACHAIN],
     OOGA[ChainId.BERACHAIN],
     IBGT[ChainId.BERACHAIN],
+    WIBGT[ChainId.BERACHAIN],
     IBERA[ChainId.BERACHAIN],
     LBGT[ChainId.BERACHAIN],
     new Token({
