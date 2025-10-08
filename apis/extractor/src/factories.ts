@@ -62,6 +62,7 @@ import {
   SWBERA_ADDRESS,
   WBYUSD_ADDRESS,
   WHYPE_ADDRESS,
+  WIBGT_ADDRESS,
   WNATIVE_ADDRESS,
   YBERA_ADDRESS,
 } from '@oogabooga/graph'
@@ -789,6 +790,14 @@ export function factoryERC4626(
             LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].WBYUSD,
           swapGasCostBuy: routeGasEstimates.wBYUSD_DEPOSIT,
           swapGasCostSell: routeGasEstimates.wBYUSD_REDEEM,
+        },
+        {
+          address: WIBGT_ADDRESS[ChainId.BERACHAIN],
+          supportedDirection: ERC4626SupportedDirection.BOTH,
+          liquidityProvider:
+            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].WIBGT,
+          swapGasCostBuy: routeGasEstimates.WIBGT_DEPOSIT,
+          swapGasCostSell: routeGasEstimates.WIBGT_WITHDRAW,
         },
       ],
     },

@@ -136,6 +136,10 @@ export const WBYUSD_ADDRESS = {
   [ChainId.BERACHAIN]: '0x334404782aB67b4F6B2A619873E579E971f9AAB7',
 } as const
 
+export const WIBGT_ADDRESS = {
+  [ChainId.BERACHAIN]: '0x4f3C10D2bC480638048Fa67a7D00237a33670C1B',
+} as const
+
 export const ST_HYPE_ADDRESS = {
   [ChainId.HYPER_EVM]: '0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1',
 } as const
