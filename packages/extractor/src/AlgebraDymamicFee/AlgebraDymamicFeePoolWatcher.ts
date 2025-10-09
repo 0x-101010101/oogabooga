@@ -1,22 +1,22 @@
 import { EventEmitter } from 'node:events'
-
 import { logger } from '@oogabooga/core/logger'
 import type { Token } from '@oogabooga/graph/currency'
 import { type PoolCode, UniV3PoolCode } from '@oogabooga/graph/router'
 import { type CLTick, UniV3Pool } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
-import { decodeEventLog, erc20Abi, type Log, zeroAddress } from 'viem'
+import { decodeEventLog, erc20Abi, type Log } from 'viem'
 import type { Counter } from '../Counter.js'
 import type { MultiCallAggregator } from '../MulticallAggregator.js'
 import { WordLoadManager } from '../WordLoadManager.js'
 import { AlgebraDymamicFeePoolAbi } from './AlgebraDymamicFee.abi.js'
 import { AlgebraDymamicFeePoolEventsAbi } from './AlgebraDymamicFeeEvents.js'
-import { AlgebraFeePluginAbi } from './AlgebraFeePlugin.abi.js'
 import {
   type AlgebraDymamicFeePoolSelfState,
   AlgebraDymamicFeePoolWatcherStatus,
   type FactoryAlgebraDymamicFee,
 } from './types.js'
+
+// const WATCH_SLIDING_FEE_INTERVAL = 5000
 
 export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
   address: Address
@@ -28,6 +28,7 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
   plugin?: Address
   pluginFee = 0
   overrideFee = 0
+  isSlidingFeeWatchingStarted = false
 
   factory: FactoryAlgebraDymamicFee
   client: MultiCallAggregator
@@ -123,7 +124,7 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
           ])
           if (blockNumber < this.latestEventBlockNumber) continue
 
-          const [price, tick] = globalState as [bigint, number]
+          const [price, tick] = globalState as [bigint, number, number, number]
 
           this.state = {
             blockNumber,
@@ -136,18 +137,19 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
           }
           this.plugin = plugin as Address
 
-          const {
-            result: [_, overrideFee, pluginFee],
-          } = await this.client.client.simulateContract({
-            abi: AlgebraFeePluginAbi,
-            address: this.plugin,
-            functionName: 'beforeSwap',
-            args: [zeroAddress, zeroAddress, false, 0n, 0n, false, '0x0'],
-            account: this.address,
-          })
+          // const [, slidingFeeEnabled] = await safeTry(
+          //   this.client.client.readContract({
+          //     abi: AlgebraFeePluginAbi,
+          //     address: this.plugin,
+          //     functionName: 'slidingFeeEnabled',
+          //     args: [],
+          //   }),
+          // )
 
-          this.pluginFee = pluginFee
-          this.overrideFee = overrideFee
+          // if (slidingFeeEnabled) {
+          //   this.watchSlidingFee(this.plugin)
+          // }
+
           this._poolWasChanged()
 
           if (this.getStatus() === AlgebraDymamicFeePoolWatcherStatus.Nothing) {
@@ -173,6 +175,32 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
       this.updatePoolStateGuard = false
     }
   }
+
+  // watchSlidingFee(plugin: Address) {
+  //   if (this.isSlidingFeeWatchingStarted) return
+
+  //   loopInterval(async () => {
+  //     const {
+  //       result: [_, overrideFee, pluginFee],
+  //     } = await this.client.client.simulateContract({
+  //       abi: AlgebraFeePluginAbi,
+  //       address: plugin,
+  //       functionName: 'beforeSwap',
+  //       args: [zeroAddress, zeroAddress, false, 0n, 0n, false, '0x0'],
+  //       account: this.address,
+  //     })
+  //     this.pluginFee = pluginFee
+  //     this.overrideFee = overrideFee
+  //     console.log(
+  //       'Sliding fee updated:',
+  //       this.address,
+  //       this.plugin,
+  //       this.overrideFee,
+  //       this.pluginFee,
+  //     )
+  //   }, WATCH_SLIDING_FEE_INTERVAL)
+  //   this.isSlidingFeeWatchingStarted = true
+  // }
 
   processLog(l: Log) {
     this.latestEventBlockNumber = Math.max(
