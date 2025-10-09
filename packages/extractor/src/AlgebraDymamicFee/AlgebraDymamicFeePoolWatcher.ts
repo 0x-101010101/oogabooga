@@ -11,6 +11,7 @@ import type { MultiCallAggregator } from '../MulticallAggregator.js'
 import { WordLoadManager } from '../WordLoadManager.js'
 import { AlgebraDymamicFeePoolAbi } from './AlgebraDymamicFee.abi.js'
 import { AlgebraDymamicFeePoolEventsAbi } from './AlgebraDymamicFeeEvents.js'
+import { AlgebraFeePluginAbi } from './AlgebraFeePlugin.abi.js'
 import {
   type AlgebraDymamicFeePoolSelfState,
   AlgebraDymamicFeePoolWatcherStatus,
@@ -24,8 +25,9 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
   token1: Token
   spacing = 1
   latestEventBlockNumber = 0
-  plugin: Address
+  plugin?: Address
   pluginFee = 0
+  overrideFee = 0
 
   factory: FactoryAlgebraDymamicFee
   client: MultiCallAggregator
@@ -52,8 +54,6 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
     this.tickHelperContract = tickHelperContract
     this.token0 = token0
     this.token1 = token1
-
-    this.plugin = zeroAddress
 
     this.client = client
     this.wordLoadManager = new WordLoadManager(
@@ -82,7 +82,8 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
               liquidity,
               balance0,
               balance1,
-              dynamicfee,
+              baseFee,
+              plugin,
             ],
           } = await this.client.callSameBlock([
             {
@@ -113,6 +114,12 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
               functionName: 'fee',
               args: [],
             },
+            {
+              address: this.address,
+              abi: AlgebraDymamicFeePoolAbi,
+              functionName: 'plugin',
+              args: [],
+            },
           ])
           if (blockNumber < this.latestEventBlockNumber) continue
 
@@ -120,13 +127,27 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
 
           this.state = {
             blockNumber,
-            fee: Number(dynamicfee),
+            fee: Number(baseFee),
             reserve0: balance0 as bigint,
             reserve1: balance1 as bigint,
             tick: Math.floor(tick / this.spacing) * this.spacing,
             liquidity: liquidity as bigint,
             sqrtPriceX96: price,
           }
+          this.plugin = plugin as Address
+
+          const {
+            result: [_, pluginFee, overrideFee],
+          } = await this.client.client.simulateContract({
+            abi: AlgebraFeePluginAbi,
+            address: this.plugin,
+            functionName: 'beforeSwap',
+            args: [zeroAddress, zeroAddress, false, 0n, 0n, false, '0x0'],
+            account: this.address,
+          })
+
+          this.pluginFee = pluginFee
+          this.overrideFee = overrideFee
           this._poolWasChanged()
 
           if (this.getStatus() === AlgebraDymamicFeePoolWatcherStatus.Nothing) {
@@ -275,6 +296,7 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
           l.blockNumber > this.state.blockNumber
         ) {
           this.pluginFee = data.args.pluginFee
+          this.overrideFee = data.args.overrideFee
         }
         this._poolWasChanged()
         break
@@ -304,6 +326,10 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
           if ('pluginFee' in data.args) {
             this.pluginFee = data.args.pluginFee
           }
+          if ('overrideFee' in data.args) {
+            this.overrideFee = data.args.overrideFee
+          }
+
           if (amount0 !== undefined && amount1 !== undefined) {
             this.state.reserve0 += amount0
             this.state.reserve1 += amount1
@@ -327,6 +353,7 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
         break
       }
       default:
+        throw data satisfies never
     }
 
     return data.eventName
@@ -337,7 +364,11 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
     const ticks = this.wordLoadManager.getMaxTickDiapason(this.state.tick)
     if (ticks.length === 0) return
 
-    const totalFee = Number(this.state.fee + this.pluginFee) / 1_000_000
+    const totalFee =
+      Number(
+        (this.overrideFee === 0 ? this.state.fee : this.overrideFee) +
+          this.pluginFee,
+      ) / 1_000_000
     const v3Pool = new UniV3Pool(
       this.address,
       this.token0.toRToken,
