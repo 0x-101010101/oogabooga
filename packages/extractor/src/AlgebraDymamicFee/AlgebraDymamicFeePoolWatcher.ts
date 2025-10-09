@@ -137,7 +137,7 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
           this.plugin = plugin as Address
 
           const {
-            result: [_, pluginFee, overrideFee],
+            result: [_, overrideFee, pluginFee],
           } = await this.client.client.simulateContract({
             abi: AlgebraFeePluginAbi,
             address: this.plugin,
