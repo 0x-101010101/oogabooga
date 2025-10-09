@@ -198,11 +198,11 @@ const nonProdRouterConfig = {
     },
     gasMargin: 35,
     pricingMode: 'stable',
-    swapFee: {
-      type: 'constant',
-      code: 1,
-      feePercentage: 0.00069,
-    },
+    // swapFee: {
+    //   type: 'constant',
+    //   code: 1,
+    //   feePercentage: 0.00069,
+    // },
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
     blacklistPools: [].map((x) => getAddress(x)),
