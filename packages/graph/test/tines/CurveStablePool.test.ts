@@ -181,23 +181,25 @@ describe(`CurveStablePool - Three Token Pool ${ChainId.HYPER_EVM}`, () => {
   let pools: CurveStableRPool[]
 
   beforeEach(() => {
-    // block 8314654
+    // block 16102702
     pools = new CurveStablePoolCore({
       poolAddress: '0x69F3ac26f615A3517C8193D7D3faF18BB9F22775',
       tokens: threeTokenSet.map(({ name, address, decimals, symbol }) =>
         tokenBase(name, address as Address, symbol, decimals),
       ),
       fee: 4000000n,
-      reserves: [18472390450607430566987n, 18593626734n, 20267257914n],
-      rateMultipliers: threeTokenSet.map(
-        ({ decimals }) => 10n ** BigInt(36 - decimals),
-      ),
+      reserves: [6424428391255749386624n, 6394010157n, 6575297700n],
+      rateMultipliers: [
+        1000000000000000000n,
+        1000000000000000000000000000000n,
+        1034575000000000000000000000000n,
+      ],
       offpegFeeMultiplier: 125000000000n,
       initialA: 2000n,
       futureA: 2000n,
       initialATime: 0n,
       futureATime: 0n,
-      poolAssetTypes: [0, 0, 0],
+      poolAssetTypes: [0, 0, 1],
     }).createRPool()
   })
 
@@ -225,100 +227,79 @@ describe(`CurveStablePool - Three Token Pool ${ChainId.HYPER_EVM}`, () => {
 
     expect(core.rateMultipliers[0]).toBe(10n ** 18n) // 36 - 18 = 18 for USDe
     expect(core.rateMultipliers[1]).toBe(10n ** 30n) // 36 - 6 = 30 for USDT0
-    expect(core.rateMultipliers[2]).toBe(10n ** 30n) // 36 - 6 = 30 for hwHLP
+    expect(core.rateMultipliers[2]).toBe(1034575000000000000000000000000n)
   })
 
-  //   it(`should calculate out by in for ${threeTokenSet[0].symbol} -> ${threeTokenSet[1].symbol}`, () => {
-  //     const usdeUsdt0Pool = pools[0]
-  //     const amountIn = 1e18 // 1 USDe
-  //     const result = usdeUsdt0Pool.calcOutByIn(amountIn, true)
+  it(`should calculate out by in for ${threeTokenSet[0].symbol} -> ${threeTokenSet[1].symbol}`, () => {
+    const usdeUsdt0Pool = pools[0]
+    const amountIn = 1e18 // 1 USDe
+    const result = usdeUsdt0Pool.calcOutByIn(amountIn, true)
 
-  //     expect(result.out).toBe(999918)
-  //   })
+    expect(result.out).toBe(999361)
+  })
 
-  //   it(`should calculate out by in for ${threeTokenSet[1].symbol} -> ${threeTokenSet[0].symbol}`, () => {
-  //     const usdeUsdt0Pool = pools[0]
-  //     const amountIn = 1e6
-  //     const result = usdeUsdt0Pool.calcOutByIn(amountIn, false)
-  //     expect(isApproximatelyEqual(result.out, 999274990735322354n, 1e-5)).toBe(
-  //       true,
-  //     ) // todo fix this is not good
-  //   })
+  it(`should calculate out by in for ${threeTokenSet[1].symbol} -> ${threeTokenSet[0].symbol}`, () => {
+    const usdeUsdt0Pool = pools[0]
+    const amountIn = 1e6
+    const result = usdeUsdt0Pool.calcOutByIn(amountIn, false)
 
-  //   it('should calculate out by in for USDT0 -> hwHLP', () => {
-  //     const usdt0HwHlpPool = pools[2]
-  //     const amountIn = 1e6
-  //     const _result = usdt0HwHlpPool.calcOutByIn(amountIn, true)
-  //     console.log({ _result })
-  //     // expect(result.out).toBe(995841) // todo fix me
-  //   })
-  //   it('should calculate out by in for USDT0 -> hwHLP', () => {
-  //     const usdt0HwHlpPool = pools[2]
-  //     const amountIn = 1e6
-  //     const _result = usdt0HwHlpPool.calcOutByIn(amountIn, false)
-  //     console.log({ _result })
-  //     // expect(result.out).toBe(995841) // todo fix me
-  //   })
+    expect(
+      isApproximatelyEqual(result.out, 999822997502804744n, errorToleration),
+    ).toBe(true)
+  })
 
-  //   it(`should calculate in by out for ${threeTokenSet[0].symbol} -> ${threeTokenSet[1].symbol}`, () => {
-  //     const usdeUsdt0Pool = pools[0]
-  //     const amountOut = 1e6
-  //     const result = usdeUsdt0Pool.calcInByOut(amountOut, true)
-  //     console.log({ result })
-  //     expect(isApproximatelyEqual(result.inp, 1000046484363188214n, 1e-4)).toBe(
-  //       true,
-  //     ) // todo fix this is not good
-  //   })
+  it(`should calculate out by in for ${threeTokenSet[0].symbol} -> ${threeTokenSet[2].symbol}`, () => {
+    const usdeHwHlpPool = pools[1]
+    const amountIn = 1e18 // 1 USDe
+    const result = usdeHwHlpPool.calcOutByIn(amountIn, true)
 
-  //   it(`should calculate in by out for ${threeTokenSet[1].symbol} -> ${threeTokenSet[0].symbol}`, () => {
-  //     const usdeUsdt0Pool = pools[0]
-  //     const amountOut = 1e18
-  //     const result = usdeUsdt0Pool.calcInByOut(amountOut, false)
-  //     console.log({ result })
-  //     expect(isApproximatelyEqual(result.inp, 1000744, 1e-4)).toBe(true) // todo fix this is not good
-  //   })
+    expect(isApproximatelyEqual(result.out, 968798n, errorToleration)).toBe(
+      true,
+    )
+  })
 
-  //   it(`should calculate in by out for ${threeTokenSet[0].symbol} -> ${threeTokenSet[2].symbol}`, () => {
-  //     const usdeHwHlpPool = pools[1]
-  //     const amountOut = 1e6
-  //     const _result = usdeHwHlpPool.calcInByOut(amountOut, true)
-  //     console.log({ _result })
-  //     // expect(result.inp).toBe(10039552493491554955n) // todo this is very inaccurate
-  //   })
+  it(`should calculate out by in for ${threeTokenSet[2].symbol} -> ${threeTokenSet[0].symbol}`, () => {
+    const usdeHwHlpPool = pools[1]
+    const amountIn = 1e6
+    const result = usdeHwHlpPool.calcOutByIn(amountIn, false)
+    expect(
+      isApproximatelyEqual(result.out, 1031365299473303288n, errorToleration),
+    ).toBe(true)
+  })
 
-  //   //   it('should calculate current price without fee for USDe -> USDT0', () => {
-  //   //     const usdeUsdt0Pool = pools[0]
-  //   //     const price = usdeUsdt0Pool.calcCurrentPriceWithoutFee(true) // USDe -> USDT0
-  //   //     expect(price).toBe(1.001173e-12)
-  //   //   })
+  it('should calculate out by in for USDT0 -> hwHLP', () => {
+    const usdt0HwHlpPool = pools[2]
+    const amountIn = 1e6
+    const result = usdt0HwHlpPool.calcOutByIn(amountIn, true)
+    expect(isApproximatelyEqual(result.out, 969021n, errorToleration)).toBe(
+      true,
+    )
+  })
 
-  //   //   it('should calculate current price without fee for USDT0 -> USDe', () => {
-  //   //     const usdeUsdt0Pool = pools[0]
-  //   //     const price = usdeUsdt0Pool.calcCurrentPriceWithoutFee(false) // USDT0 -> USDe
-  //   //     expect(price).toBe(998823601803.7626)
-  //   //   })
+  it('should calculate out by in for hwHLP -> USDT0', () => {
+    const usdt0HwHlpPool = pools[2]
+    const amountIn = 1e6
+    const result = usdt0HwHlpPool.calcOutByIn(amountIn, false)
+    expect(isApproximatelyEqual(result.out, 1031127n, errorToleration)).toBe(
+      true,
+    )
+  })
 
-  //   //   it('should calculate current price without fee for USDe -> hwHLP', () => {
-  //   //     const usdeHwHlpPool = pools[1]
-  //   //     const price = usdeHwHlpPool.calcCurrentPriceWithoutFee(true) // USDe -> hwHLP
-  //   //     expect(price).toBe(1.001519e-12)
-  //   //   })
+  it(`should calculate in by out for ${threeTokenSet[0].symbol} -> ${threeTokenSet[1].symbol}`, () => {
+    const usdeUsdt0Pool = pools[0]
+    const amountOut = 1e6
+    const result = usdeUsdt0Pool.calcInByOut(amountOut, true)
+    expect(
+      isApproximatelyEqual(result.inp, 1000638519707621714n, errorToleration),
+    ).toBe(true)
+  })
 
-  //   //   it('should calculate current price without fee for hwHLP -> USDe', () => {
-  //   //     const usdeHwHlpPool = pools[1]
-  //   //     const price = usdeHwHlpPool.calcCurrentPriceWithoutFee(false) // hwHLP -> USDe
-  //   //     expect(price).toBe(998479219732.1145)
-  //   //   })
-
-  //   //   it('should calculate current price without fee for USDT0 -> hwHLP', () => {
-  //   //     const usdt0HwHlpPool = pools[2]
-  //   //     const price = usdt0HwHlpPool.calcCurrentPriceWithoutFee(true) // USDT0 -> hwHLP
-  //   //     expect(price).toBe(1.000343)
-  //   //   })
-
-  //   //   it('should calculate current price without fee for hwHLP -> USDT0', () => {
-  //   //     const usdt0HwHlpPool = pools[2]
-  //   //     const price = usdt0HwHlpPool.calcCurrentPriceWithoutFee(false) // hwHLP -> USDT0
-  //   //     expect(price).toBe(0.999653)
-  //   // })
+  it(`should calculate in by out for ${threeTokenSet[1].symbol} -> ${threeTokenSet[0].symbol}`, () => {
+    const usdeUsdt0Pool = pools[0]
+    const amountOut = 1e18
+    const result = usdeUsdt0Pool.calcInByOut(amountOut, false)
+    expect(isApproximatelyEqual(result.inp, 1000177n, errorToleration)).toBe(
+      true,
+    )
+  })
 })

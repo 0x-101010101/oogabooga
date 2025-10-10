@@ -38,7 +38,13 @@ export type FactoryCurveStable = {
   balancePollingInterval: number
 }
 
+enum PoolStatus {
+  ValidPool = 'ValidPool',
+  IgnorePool = 'IgnorePool',
+}
+
 export type CurveStablePoolState = {
+  status: PoolStatus
   latestSnapshotBlock: number
   core: CurveStablePoolCore
   containsRebasingTokens: boolean
@@ -412,6 +418,7 @@ export class CurveStableExtractor {
   private async pollDynamicRates() {
     const poolsWithDynamicRates = Array.from(this.pools.entries()).filter(
       ([, state]) =>
+        state.status === PoolStatus.ValidPool &&
         state.core.poolAssetTypes.some(
           (type) =>
             type === CurveAssetType.Oracle || type === CurveAssetType.ERC4626,
@@ -420,30 +427,34 @@ export class CurveStableExtractor {
 
     if (poolsWithDynamicRates.length === 0) return
 
-    // Fetch current rates from pools using stored_rates() which internally handles oracles and ERC4626
-    const [err, results] = await safeReliableTry(() =>
-      multicallWithBlock(this.client, {
-        allowFailure: false,
-        contracts: poolsWithDynamicRates.map(([poolAddress]) => {
-          return {
-            address: poolAddress,
-            abi: CURVE_STABLE_POOL_NG_ABI,
-            functionName: 'stored_rates',
-          } as const
-        }),
+    const { blockNumber, results } = await multicallWithBlock(this.client, {
+      allowFailure: true,
+      contracts: poolsWithDynamicRates.map(([poolAddress]) => {
+        return {
+          address: poolAddress,
+          abi: CURVE_STABLE_POOL_NG_ABI,
+          functionName: 'stored_rates',
+        } as const
       }),
-    )
-
-    if (err) {
-      logger.error('CurveStableExt: Failed to fetch dynamic rates', err)
-      return
-    }
+    })
 
     for (const [
       index,
       [poolAddress, poolState],
     ] of poolsWithDynamicRates.entries()) {
-      const newRates = results.results[index]
+      const result = results[index]
+
+      // If the call failed, mark pool as IgnorePool
+      if (result.status === 'failure') {
+        logger.error(
+          `CurveStableExt: Failed to fetch rates for pool ${poolAddress}, marking as IgnorePool`,
+          result.error,
+        )
+        poolState.status = PoolStatus.IgnorePool
+        continue
+      }
+
+      const newRates = result.result
       const currentRates = poolState.core.rateMultipliers
       let hasChanged = false
 
@@ -454,12 +465,13 @@ export class CurveStableExtractor {
         }
       }
 
-      if (hasChanged && results.blockNumber > poolState.latestSnapshotBlock) {
+      if (
+        hasChanged &&
+        blockNumber.result &&
+        blockNumber.result > poolState.latestSnapshotBlock
+      ) {
         poolState.core.setRateMultipliers([...newRates])
-        poolState.latestSnapshotBlock = Number(results.blockNumber)
-        logger.info(
-          `CurveStableExt: Updated dynamic rates for pool ${poolAddress}`,
-        )
+        poolState.latestSnapshotBlock = Number(blockNumber.result)
       }
     }
   }
@@ -567,6 +579,7 @@ export class CurveStableExtractor {
           })
 
           this.pools.set(poolAddress, {
+            status: PoolStatus.ValidPool,
             latestSnapshotBlock: Number(blockNumber.result),
             core,
             containsRebasingTokens: pool.poolAssetTypes.some(
@@ -644,6 +657,7 @@ export class CurveStableExtractor {
     })
 
     this.pools.set(poolData.pool, {
+      status: PoolStatus.ValidPool,
       latestSnapshotBlock: Number(blockNumber.result),
       core,
       containsRebasingTokens: poolData.poolAssetTypes.some(
@@ -682,8 +696,10 @@ export class CurveStableExtractor {
 
   getCurrentPoolCodes(): CurveStablePoolCode[] {
     const poolCodes: CurveStablePoolCode[] = []
-    for (const { core } of this.pools.values()) {
-      const rPools = core.createRPool()
+    for (const poolState of this.pools.values()) {
+      if (poolState.status !== PoolStatus.ValidPool) continue
+
+      const rPools = poolState.core.createRPool()
 
       for (const rPool of rPools) {
         poolCodes.push(new CurveStablePoolCode(rPool))

@@ -28,6 +28,7 @@ import {
   factoryBurrBearGeneralized,
   factoryBurrBearMultiStable,
   factoryBurve,
+  factoryCurveStable,
   factoryCurveV2,
   factoryERC4626,
   factoryGliquid,
@@ -218,7 +219,7 @@ export const EXTRACTOR_CONFIG: Record<
     ],
     factoriesAlgebra: [factoryHypercat()],
     factoryValantis: [factoryValantisStHype(), factoryValantisKHype()],
-    // factoryCurveStable: factoryCurveStable(),
+    factoryCurveStable: factoryCurveStable(),
     // TO-DO combine wasabee and algebra factories
     factoryAlgebraDynamicfee: [
       factoryGliquid(),
