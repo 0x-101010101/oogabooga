@@ -64,6 +64,7 @@ import {
   type RToken,
   StablePairRPool,
   StHypeRPool,
+  UniV3DirectionalFeesPool,
   UniV3Pool,
   ValantisKHypeRPool,
   ValantisPoolType,
@@ -129,11 +130,13 @@ import {
   YBeraPoolCode,
 } from './pool-codes/index.js'
 import { OpenStatePoolCode } from './pool-codes/OpenStatePool.js'
+import { UniV3DirectionalFeesPoolCode } from './pool-codes/UniV3Pool.js'
 
 enum PoolTypeIndex {
   Bridge = 0,
   Classic = 1,
   Concentrated = 2,
+  ConcentratedDirectionalFees = 3,
   Izumi = 4,
   Beradrome = 5,
   BeradromeRedeem = 6,
@@ -311,6 +314,29 @@ export function serializePoolsBinary(
         for (const chunk of chunks) {
           stream.bytes32(bytesToHex(chunk))
         }
+      } else if (pc instanceof UniV3DirectionalFeesPoolCode) {
+        // Must come before UniV3PoolCode because of inheritance
+        const p = pc.pool as UniV3DirectionalFeesPool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.ConcentratedDirectionalFees)
+        stream.address(p.address)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.uint24(Math.floor(p.buyFee * FEE_FRACTIONS))
+        stream.uint24(Math.floor(p.sellFee * FEE_FRACTIONS))
+        stream.bigUInt(p.reserve0, p.address, 'res0')
+        stream.bigUInt(p.reserve1, p.address, 'res1')
+        //stream.uint32(p.tick) nearestTick instead of it
+        stream.uint24(p.nearestTick)
+        stream.bigUInt(p.liquidity, p.address, 'liquidity')
+        stream.bigUInt(p.sqrtPriceX96, p.address, 'price')
+        stream.uint24(p.ticks.length)
+        p.ticks.forEach((t) => {
+          stream.int24(t.index)
+          stream.bigInt(t.DLiquidity)
+        })
+        stream.uint24(p.swapGasCostBuy)
+        stream.uint24(p.swapGasCostSell)
       } else if (pc instanceof UniV3PoolCode) {
         const p = pc.pool as UniV3Pool
         stream.str16(pc.liquidityProvider)
@@ -1160,6 +1186,12 @@ export function deserializePoolsBinary(
           liquidityProvider as ChainLiquidityProviders<ChainId>,
         )
         break
+      case PoolTypeIndex.ConcentratedDirectionalFees:
+        pools[i++] = new UniV3DirectionalFeesPoolCode(
+          readUniV3DirectionalFeesPool(stream, tokensArray),
+          liquidityProvider as ChainLiquidityProviders<ChainId>,
+        )
+        break
       case PoolTypeIndex.Bridge:
         pools[i++] = new NativeWrapBridgePoolCode(
           readNativeWrapRPool(stream, tokensArray),
@@ -1538,6 +1570,47 @@ function readUniV3Pool(
     token0,
     token1,
     fee,
+    reserve0,
+    reserve1,
+    0, // tick is not needed if we already have nearestTick
+    liquidity,
+    sqrtPriceX96,
+    ticks,
+    swapBuyGas,
+    swapSellGas,
+    nearestTick,
+  )
+}
+
+function readUniV3DirectionalFeesPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): UniV3DirectionalFeesPool {
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const buyFee = stream.uint24() / FEE_FRACTIONS
+  const sellFee = stream.uint24() / FEE_FRACTIONS
+  const reserve0 = stream.bigUInt()
+  const reserve1 = stream.bigUInt()
+  const nearestTick = stream.uint24()
+  const liquidity = stream.bigUInt()
+  const sqrtPriceX96 = stream.bigUInt()
+  const ticksLen = stream.uint24()
+  const ticks = new Array(ticksLen)
+  for (let i = 0; i < ticksLen; ++i) {
+    const index = stream.int24()
+    const DLiquidity = stream.bigInt()
+    ticks[i] = { index, DLiquidity }
+  }
+  const swapBuyGas = stream.uint24()
+  const swapSellGas = stream.uint24()
+  return new UniV3DirectionalFeesPool(
+    address,
+    token0,
+    token1,
+    buyFee,
+    sellFee,
     reserve0,
     reserve1,
     0, // tick is not needed if we already have nearestTick

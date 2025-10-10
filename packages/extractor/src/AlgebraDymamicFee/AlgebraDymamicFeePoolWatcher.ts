@@ -1,22 +1,28 @@
 import { EventEmitter } from 'node:events'
+import { safeReliableTry, safeTry } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { Token } from '@oogabooga/graph/currency'
 import { type PoolCode, UniV3PoolCode } from '@oogabooga/graph/router'
-import { type CLTick, UniV3Pool } from '@oogabooga/graph/tines'
+import {
+  type CLTick,
+  UniV3DirectionalFeesPool,
+  UniV3Pool,
+} from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
-import { decodeEventLog, erc20Abi, type Log } from 'viem'
+import { decodeEventLog, erc20Abi, type Log, zeroAddress } from 'viem'
+import { UniV3DirectionalFeesPoolCode } from '../../../graph/src/router/pool-codes/UniV3Pool.js'
 import type { Counter } from '../Counter.js'
 import type { MultiCallAggregator } from '../MulticallAggregator.js'
 import { WordLoadManager } from '../WordLoadManager.js'
 import { AlgebraDymamicFeePoolAbi } from './AlgebraDymamicFee.abi.js'
 import { AlgebraDymamicFeePoolEventsAbi } from './AlgebraDymamicFeeEvents.js'
+import { AlgebraFeePluginAbi } from './AlgebraFeePlugin.abi.js'
 import {
   type AlgebraDymamicFeePoolSelfState,
   AlgebraDymamicFeePoolWatcherStatus,
+  type AlgebraDynamicFee,
   type FactoryAlgebraDymamicFee,
 } from './types.js'
-
-// const WATCH_SLIDING_FEE_INTERVAL = 5000
 
 export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
   address: Address
@@ -26,9 +32,12 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
   spacing = 1
   latestEventBlockNumber = 0
   plugin?: Address
-  pluginFee = 0
-  overrideFee = 0
-  isSlidingFeeWatchingStarted = false
+  /** Defaults to adaptive since most are dexes handle them this way */
+  fee: AlgebraDynamicFee = {
+    feeType: 'adaptive',
+    overrideFee: 0,
+    pluginFee: 0,
+  }
 
   factory: FactoryAlgebraDymamicFee
   client: MultiCallAggregator
@@ -137,18 +146,9 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
           }
           this.plugin = plugin as Address
 
-          // const [, slidingFeeEnabled] = await safeTry(
-          //   this.client.client.readContract({
-          //     abi: AlgebraFeePluginAbi,
-          //     address: this.plugin,
-          //     functionName: 'slidingFeeEnabled',
-          //     args: [],
-          //   }),
-          // )
-
-          // if (slidingFeeEnabled) {
-          //   this.watchSlidingFee(this.plugin)
-          // }
+          if (await this.isSlidingFeePool(this.plugin)) {
+            this.updateSlidingFee(this.plugin)
+          }
 
           this._poolWasChanged()
 
@@ -176,31 +176,47 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
     }
   }
 
-  // watchSlidingFee(plugin: Address) {
-  //   if (this.isSlidingFeeWatchingStarted) return
+  private async isSlidingFeePool(plugin: Address): Promise<boolean> {
+    const [, baseFee] = await safeTry(
+      this.client.callValue(plugin, AlgebraFeePluginAbi, 's_baseFee'),
+    )
+    return baseFee !== undefined
+  }
 
-  //   loopInterval(async () => {
-  //     const {
-  //       result: [_, overrideFee, pluginFee],
-  //     } = await this.client.client.simulateContract({
-  //       abi: AlgebraFeePluginAbi,
-  //       address: plugin,
-  //       functionName: 'beforeSwap',
-  //       args: [zeroAddress, zeroAddress, false, 0n, 0n, false, '0x0'],
-  //       account: this.address,
-  //     })
-  //     this.pluginFee = pluginFee
-  //     this.overrideFee = overrideFee
-  //     console.log(
-  //       'Sliding fee updated:',
-  //       this.address,
-  //       this.plugin,
-  //       this.overrideFee,
-  //       this.pluginFee,
-  //     )
-  //   }, WATCH_SLIDING_FEE_INTERVAL)
-  //   this.isSlidingFeeWatchingStarted = true
-  // }
+  async updateSlidingFee(plugin: Address) {
+    const [errBuyFee, resultBuy] = await safeReliableTry(() =>
+      this.client.client.simulateContract({
+        abi: AlgebraFeePluginAbi,
+        address: plugin,
+        functionName: 'beforeSwap',
+        args: [zeroAddress, zeroAddress, true, 0n, 0n, false, '0x0'],
+        account: this.address,
+      }),
+    )
+    if (errBuyFee) return
+
+    const [errSellFee, resultSell] = await safeReliableTry(() =>
+      this.client.client.simulateContract({
+        abi: AlgebraFeePluginAbi,
+        address: plugin,
+        functionName: 'beforeSwap',
+        args: [zeroAddress, zeroAddress, false, 0n, 0n, false, '0x0'],
+        account: this.address,
+      }),
+    )
+    if (errSellFee) return
+
+    const [, sellOverrideFee, sellPluginFee] = resultBuy.result
+    const [_, buyOverrideFee, buyPluginFee] = resultSell.result
+
+    this.fee = {
+      feeType: 'sliding',
+      buyPluginFee: buyPluginFee,
+      sellPluginFee: sellPluginFee,
+      buyOverrideFee: buyOverrideFee,
+      sellOverrideFee: sellOverrideFee,
+    }
+  }
 
   processLog(l: Log) {
     this.latestEventBlockNumber = Math.max(
@@ -285,7 +301,7 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
           this.wordLoadManager.addTick(l.blockNumber, topTick, liquidityAmount)
         }
         if ('pluginFee' in data.args) {
-          this.pluginFee = data.args.pluginFee
+          this.setPluginFee(data.args.pluginFee)
         }
         this._poolWasChanged()
         break
@@ -323,8 +339,17 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
         ) {
-          this.pluginFee = data.args.pluginFee
-          this.overrideFee = data.args.overrideFee
+          this.setPluginFee(data.args.pluginFee)
+          switch (this.fee.feeType) {
+            case 'adaptive':
+              this.fee.overrideFee = data.args.overrideFee
+              break
+            case 'sliding':
+              if (this.plugin !== undefined) this.updateSlidingFee(this.plugin)
+              break
+            default:
+              throw this.fee satisfies never
+          }
         }
         this._poolWasChanged()
         break
@@ -334,7 +359,7 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
           this.state !== undefined &&
           l.blockNumber > this.state.blockNumber
         ) {
-          this.pluginFee = data.args.pluginFee
+          this.setPluginFee(data.args.pluginFee)
         }
         this._poolWasChanged()
         break
@@ -352,10 +377,23 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
             tick,
           } = data.args
           if ('pluginFee' in data.args) {
-            this.pluginFee = data.args.pluginFee
+            this.setPluginFee(data.args.pluginFee)
           }
           if ('overrideFee' in data.args) {
-            this.overrideFee = data.args.overrideFee
+            switch (this.fee.feeType) {
+              case 'adaptive':
+                this.fee.overrideFee = data.args.overrideFee
+                break
+              case 'sliding':
+                if (data.args.amount0 > 0 && data.args.amount1 < 0) {
+                  this.fee.buyOverrideFee = data.args.overrideFee
+                } else {
+                  this.fee.sellOverrideFee = data.args.overrideFee
+                }
+                break
+              default:
+                throw this.fee satisfies never
+            }
           }
 
           if (amount0 !== undefined && amount1 !== undefined) {
@@ -387,33 +425,88 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
     return data.eventName
   }
 
+  private setPluginFee(pluginFee: number) {
+    switch (this.fee.feeType) {
+      case 'adaptive':
+        this.fee.pluginFee = pluginFee
+        break
+      case 'sliding':
+        this.fee.buyPluginFee = pluginFee
+        this.fee.sellPluginFee = pluginFee
+        break
+      default:
+        throw this.fee satisfies never
+    }
+  }
+
   getPoolCode(): PoolCode | undefined {
     if (this.state === undefined) return
     const ticks = this.wordLoadManager.getMaxTickDiapason(this.state.tick)
     if (ticks.length === 0) return
 
-    const totalFee =
-      Number(
-        (this.overrideFee === 0 ? this.state.fee : this.overrideFee) +
-          this.pluginFee,
-      ) / 1_000_000
-    const v3Pool = new UniV3Pool(
-      this.address,
-      this.token0.toRToken,
-      this.token1.toRToken,
-      totalFee,
-      this.state.reserve0,
-      this.state.reserve1,
-      this.state.tick,
-      this.state.liquidity,
-      this.state.sqrtPriceX96,
-      ticks,
-      this.factory.buyGasCost,
-      this.factory.sellGasCost,
-    )
-    const pc = new UniV3PoolCode(v3Pool, this.factory.provider)
-    this.lastPoolCode = pc
-    return pc
+    switch (this.fee.feeType) {
+      case 'adaptive': {
+        const totalFee =
+          Number(
+            (this.fee.overrideFee === 0
+              ? this.state.fee
+              : this.fee.overrideFee) + this.fee.pluginFee,
+          ) / 1_000_000
+        const v3Pool = new UniV3Pool(
+          this.address,
+          this.token0.toRToken,
+          this.token1.toRToken,
+          totalFee,
+          this.state.reserve0,
+          this.state.reserve1,
+          this.state.tick,
+          this.state.liquidity,
+          this.state.sqrtPriceX96,
+          ticks,
+          this.factory.buyGasCost,
+          this.factory.sellGasCost,
+        )
+        this.lastPoolCode = new UniV3PoolCode(v3Pool, this.factory.provider)
+        break
+      }
+      case 'sliding': {
+        const buyFee =
+          Number(
+            (this.fee.buyOverrideFee === 0
+              ? this.state.fee
+              : this.fee.buyOverrideFee) + this.fee.buyPluginFee,
+          ) / 1_000_000
+        const sellFee =
+          Number(
+            (this.fee.sellOverrideFee === 0
+              ? this.state.fee
+              : this.fee.sellOverrideFee) + this.fee.sellPluginFee,
+          ) / 1_000_000
+        const pool = new UniV3DirectionalFeesPool(
+          this.address,
+          this.token0.toRToken,
+          this.token1.toRToken,
+          buyFee,
+          sellFee,
+          this.state.reserve0,
+          this.state.reserve1,
+          this.state.tick,
+          this.state.liquidity,
+          this.state.sqrtPriceX96,
+          ticks,
+          this.factory.buyGasCost,
+          this.factory.sellGasCost,
+        )
+        this.lastPoolCode = new UniV3DirectionalFeesPoolCode(
+          pool,
+          this.factory.provider,
+        )
+        break
+      }
+      default:
+        throw this.fee satisfies never
+    }
+    return this.lastPoolCode
   }
 
   getTicks(): CLTick[] {

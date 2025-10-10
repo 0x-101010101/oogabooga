@@ -413,3 +413,64 @@ export class UniV3Pool extends RPool {
     return direction ? p : 1 / p
   }
 }
+
+export class UniV3DirectionalFeesPool extends UniV3Pool {
+  buyFee: number
+  sellFee: number
+
+  constructor(
+    address: Address,
+    token0: RToken,
+    token1: RToken,
+    buyFee: number,
+    sellFee: number,
+    reserve0: bigint,
+    reserve1: bigint,
+    tick: number,
+    liquidity: bigint,
+    sqrtPriceX96: bigint,
+    ticks: CLTick[],
+    buyGasCost: number,
+    sellGasCost: number,
+    nearestTick?: number,
+  ) {
+    super(
+      address,
+      token0,
+      token1,
+      // Setting to 0 purposefully so that we can assign fees on this class
+      0,
+      reserve0,
+      reserve1,
+      tick,
+      liquidity,
+      sqrtPriceX96,
+      ticks,
+      buyGasCost,
+      sellGasCost,
+      nearestTick,
+    )
+
+    this.buyFee = buyFee
+    this.sellFee = sellFee
+  }
+
+  calcOutByIn(
+    amountIn: number,
+    direction: boolean,
+    throwIfOutOfLiquidity?: boolean,
+  ): { out: number; gasSpent: number } {
+    const fee = direction ? this.buyFee : this.sellFee
+    const inp = amountIn * (1 - fee)
+    return super.calcOutByIn(inp, direction, throwIfOutOfLiquidity)
+  }
+
+  calcInByOut(
+    amountOut: number,
+    direction: boolean,
+  ): { inp: number; gasSpent: number } {
+    const fee = direction ? this.buyFee : this.sellFee
+    const { inp, gasSpent } = super.calcInByOut(amountOut, direction)
+    return { inp: inp / (1 - fee), gasSpent }
+  }
+}

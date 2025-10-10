@@ -1,5 +1,10 @@
 import type { ChainId } from '../../chain/constants.js'
-import type { MultiRoute, RouteLeg, UniV3Pool } from '../../tines/index.js'
+import type {
+  MultiRoute,
+  RouteLeg,
+  UniV3DirectionalFeesPool,
+  UniV3Pool,
+} from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
 import type { ChainLiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
@@ -43,5 +48,17 @@ export class UniV3PoolCode extends PoolCode<
       .uint8(this.liquidityProvider === 'UpHeavalV3' ? 1 : 0)
       .toString()
     return code
+  }
+}
+
+export class UniV3DirectionalFeesPoolCode extends UniV3PoolCode {
+  constructor(
+    pool: UniV3DirectionalFeesPool,
+    liquidityProvider: ChainLiquidityProviders<
+      Exclude<ChainId, typeof ChainId.BERACHAIN_BEPOLIA>
+    >,
+  ) {
+    super(pool, liquidityProvider)
+    this.poolName = `${liquidityProvider} ${(pool?.buyFee || 0) * 100} | ${(pool?.sellFee || 0) * 100}%`
   }
 }

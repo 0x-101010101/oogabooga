@@ -66,3 +66,17 @@ export const AlgebraDymamicFeeSupportedChainIds = [
 
 export type AlgebraDymamicFeeSupportedChainIds =
   (typeof AlgebraDymamicFeeSupportedChainIds)[number]
+
+export type AlgebraDynamicFee =
+  | {
+      feeType: 'adaptive'
+      overrideFee: number
+      pluginFee: number
+    }
+  | {
+      feeType: 'sliding'
+      buyOverrideFee: number
+      sellOverrideFee: number
+      buyPluginFee: number
+      sellPluginFee: number
+    }
