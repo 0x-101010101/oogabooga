@@ -30,7 +30,7 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/extractor": "workspace:*",
     "@oogabooga/graph": "workspace:*",
-    "viem": "2.37.9"
+    "viem": "2.38.0"
   },
   "devDependencies": {
     "autocannon": "8.0.0",

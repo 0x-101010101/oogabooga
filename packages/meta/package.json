@@ -14,7 +14,7 @@
     "@lifi/sdk": "3.12.12",
     "@oogabooga/gas-api": "workspace:*",
     "@oogabooga/public-api": "workspace:*",
-    "viem": "2.37.9"
+    "viem": "2.38.0"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

@@ -9,7 +9,7 @@ import { z } from '@oogabooga/core/zod'
 import { HONEY_ADDRESS, WNATIVE_ADDRESS } from '@oogabooga/graph'
 import { isTwapApiSupportedChainId } from '@oogabooga/twap'
 import { sleep } from 'bun'
-import type { Address, Hex, PublicClient } from 'viem'
+import type { Address, Hex, PublicClient, WalletClient } from 'viem'
 import { RPC_URL_MAINNET } from '../src/config'
 import type { BrahmaDeploymentParams } from '../src/types'
 import {
@@ -55,12 +55,12 @@ const main = async (
     chainId,
     RPC_URL_MAINNET,
     PRIVATE_KEY as Hex,
-  )
+  ) as WalletClient
   const client = getPublicClient(chainId, RPC_URL_MAINNET) as PublicClient
 
   //STEP 1  -check if the user has an existing brahman account
   const [accountError, userAccount] = await getUserTwapAccountData(
-    userSigner.account.address,
+    userSigner.account!.address,
     chainId,
     feeToken,
   )
@@ -95,7 +95,7 @@ const main = async (
 
     // STEP 5 - generate the users account meta data for signing before deloyment
     const [metaError, metaData] = await getUserMetaData({
-      eoa: userSigner.account.address,
+      eoa: userSigner.account!.address,
       chainId,
       feeToken,
       feeEstimate: userAccount.feeEstimate.toString(),
@@ -114,7 +114,7 @@ const main = async (
         perIterationAmountMax: perIterationAmount,
         perIterationAmountMin: perIterationAmount,
         sellToken: inputToken,
-        ownerAddress: userSigner.account.address,
+        ownerAddress: userSigner.account!.address,
         totalAmountIn: amountAfterFee,
         totalOrderCount: 0,
       },
@@ -141,7 +141,7 @@ const main = async (
     logStep('Step 6: EIP-712 Signature Obtained', { signature })
 
     const deploymentParams: BrahmaDeploymentParams = {
-      eoa: userSigner.account.address,
+      eoa: userSigner.account!.address,
       chainId,
       feeToken: feeToken,
       feeEstimate: userAccount.feeEstimate,
@@ -223,7 +223,7 @@ const main = async (
 
     // STEP 3 - subscribe to automation for twap execution
     const [metaError, metaData] = await getAutomationSubscriptionData({
-      eoa: userSigner.account.address,
+      eoa: userSigner.account!.address,
       chainId,
       feeEstimate: '0',
       inputToken,
@@ -241,7 +241,7 @@ const main = async (
         perIterationAmountMax: perIterationAmount,
         perIterationAmountMin: perIterationAmount,
         sellToken: inputToken,
-        ownerAddress: userSigner.account.address,
+        ownerAddress: userSigner.account!.address,
         totalAmountIn: amountAfterFee,
         totalOrderCount: 0,
       },
