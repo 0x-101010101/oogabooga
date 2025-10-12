@@ -1,17 +1,9 @@
 import { safeError, safeResult, safeTry } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
-import {
-  and,
-  coreSchema,
-  eq,
-  gt,
-  lt,
-  ne,
-  type SQL,
-  sum,
-} from '@oogabooga/database'
+import { coreSchema } from '@oogabooga/database'
 import { WNATIVE } from '@oogabooga/graph'
+import { and, eq, gt, lt, ne, type SQL, sum } from '@oogabooga/ponder'
 import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
 import BigNumber from 'bignumber.js'
 import { DateTime } from 'luxon'
@@ -34,7 +26,7 @@ export const getAssetVolume = async (
   start: number,
   end: number,
   interval: TimeUnit,
-  clause?: SQL<unknown>,
+  clause?: SQL,
 ) => {
   const dateBucketSql = getDateBucketPonder(interval, obRouterSwap.timestamp)
 

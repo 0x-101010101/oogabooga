@@ -4,8 +4,7 @@ import {
 } from '@oogabooga/config-manager'
 import { getPublicClient } from '@oogabooga/core'
 import type { CoreDb } from '@oogabooga/database'
-import { oogaRewardsInfo } from '@oogabooga/database/src/schema/core-schema'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, oogaRewardsInfo } from '@oogabooga/database'
 import { CHAIN_ID, NODE_ENV, RPC_URL } from '../config'
 
 const YEAR_IN_DAYS = 365

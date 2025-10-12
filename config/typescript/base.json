@@ -19,7 +19,6 @@
 
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noPropertyAccessFromIndexSignature": true,
-    "types": ["bun-types"]
+    "noPropertyAccessFromIndexSignature": true
   }
 }

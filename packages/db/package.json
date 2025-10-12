@@ -13,7 +13,7 @@
     "db:drop:core": "drizzle-kit drop --config ./drizzle.core.config.ts"
   },
   "dependencies": {
-    "drizzle-orm": "0.41.0",
+    "drizzle-orm": "catalog:",
     "postgres": "3.4.7",
     "viem": "2.38.0"
   },

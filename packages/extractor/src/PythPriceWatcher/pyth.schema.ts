@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from '@oogabooga/core/zod'
 
 const PriceSchema = z.object({
   price: z.coerce.bigint(),

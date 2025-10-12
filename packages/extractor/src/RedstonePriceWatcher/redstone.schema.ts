@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from '@oogabooga/core/zod'
 
 const SourceSchema = z.record(z.string(), z.number())
 

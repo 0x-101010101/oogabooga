@@ -12,7 +12,7 @@ import { logger } from '@oogabooga/core/logger'
 import { isPromiseFulfilled } from '@oogabooga/graph'
 import { OBFeeManagerV2Abi } from '@oogabooga/graph/abi'
 import { OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
-import type { PonderDb } from '@oogabooga/ponder'
+import { eq, type PonderDb } from '@oogabooga/ponder'
 import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
 import type { RouterAPI } from '@oogabooga/router-api/types'
 import {
@@ -27,7 +27,6 @@ import {
   type TokenSwapInfo,
 } from '@oogabooga/swap-helper'
 import type { TokenListAPI } from '@oogabooga/token-list-api/types'
-import { eq } from 'drizzle-orm'
 import {
   type Address,
   BaseError,

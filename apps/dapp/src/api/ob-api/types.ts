@@ -1,8 +1,8 @@
+import type { Static } from '@oogabooga/core/elysia'
 import type {
   liquidityProvidersSchema,
   querySwapSchema,
 } from '@oogabooga/router-api/types'
-import type { Static } from 'elysia'
 import type { Address, Hex } from 'viem'
 import type { ExtractElysiaReturn } from '@/lib/utils'
 import type {

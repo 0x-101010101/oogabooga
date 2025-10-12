@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "viem": "2.38.0",
+    "drizzle-orm": "catalog:",
     "@oogabooga/graph": "workspace:*",
     "twitter-api-v2": "1.27.0",
     "@oogabooga/core": "workspace:*",

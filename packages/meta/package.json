@@ -14,6 +14,7 @@
     "@lifi/sdk": "3.12.14",
     "@oogabooga/gas-api": "workspace:*",
     "@oogabooga/public-api": "workspace:*",
+    "@oogabooga/token-list-api": "workspace:*",
     "viem": "2.38.0"
   },
   "devDependencies": {

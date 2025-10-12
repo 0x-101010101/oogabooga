@@ -15,15 +15,17 @@
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/database": "workspace:*",
+    "@oogabooga/ponder": "workspace:*",
     "@oogabooga/router-api": "workspace:*",
     "@oogabooga/indexer": "workspace:*",
     "bignumber.js": "^9.1.2",
-    "graphql-request": "^7.1.2",
-    "luxon": "^3.5.0",
+    "graphql-request": "7.1.2",
+    "luxon": "3.7.1",
     "@oogabooga/graph": "workspace:*",
     "viem": "2.38.0"
   },
   "devDependencies": {
+    "@types/luxon": "3.7.1",
     "@oogabooga/typescript-config": "workspace:*"
   }
 }

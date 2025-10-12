@@ -1,6 +1,9 @@
-import { sql } from 'drizzle-orm'
-import type { PgColumn } from 'drizzle-orm/pg-core'
+import { type Column, sql } from '@oogabooga/database'
+import { type PgColumn as PgColumnP, sql as sqlP } from '@oogabooga/ponder'
 import type { TimeUnit } from '../types'
 
-export const getDateBucketPonder = (interval: TimeUnit, timestamp: PgColumn) =>
+export const getDateBucket = (interval: TimeUnit, timestamp: Column) =>
   sql<Date>`date_trunc('${sql.raw(interval)}', ${timestamp})`
+
+export const getDateBucketPonder = (interval: TimeUnit, timestamp: PgColumnP) =>
+  sqlP<Date>`date_trunc('${sql.raw(interval)}', ${timestamp})`

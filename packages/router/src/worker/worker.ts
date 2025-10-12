@@ -8,10 +8,7 @@ import {
   Router,
 } from '@oogabooga/graph/router'
 import type { RPool } from '@oogabooga/graph/tines'
-import type {
-  OBRouteResult,
-  WorkerTaskParams,
-} from '@oogabooga/router/src/worker/types'
+import type { OBRouteResult, WorkerTaskParams } from './types'
 import { workerPool } from './worker-pool'
 
 export const workerSwap = (data: WorkerTaskParams) => {

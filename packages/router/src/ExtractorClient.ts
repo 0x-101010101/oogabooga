@@ -152,7 +152,7 @@ export class ExtractorClient implements IExtractorClient {
         topic: this.chainId.toString(),
         url: this.broadcastUrl,
         eventListener: (buffer) => {
-          const poolCodesBuffer = Buffer.from(buffer)
+          const poolCodesBuffer = new Uint8Array(buffer)
 
           const { blockNumber, pools, gasPrice } =
             deserializePoolsBinary(poolCodesBuffer)

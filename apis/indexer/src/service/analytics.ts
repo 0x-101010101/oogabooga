@@ -2,24 +2,32 @@ import { safeTry } from '@oogabooga/core'
 import { treaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
-import { type CoreDb, coreSchema } from '@oogabooga/database'
+import {
+  and,
+  type CoreDb,
+  coreSchema,
+  desc,
+  eq,
+  gte,
+  sql,
+  sum,
+} from '@oogabooga/database'
 import type { PonderDb } from '@oogabooga/ponder'
+import {
+  and as andP,
+  countDistinct as countDistinctP,
+  count as countP,
+  desc as descP,
+  eq as eqP,
+  gt as gtP,
+  or as orP,
+  sql as sqlP,
+  sum as sumP,
+} from '@oogabooga/ponder'
 import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
 import type { RouterAPI } from '@oogabooga/router-api/types'
 import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 import { BigNumber } from 'bignumber.js'
-import {
-  and,
-  count,
-  countDistinct,
-  desc,
-  eq,
-  gt,
-  gte,
-  or,
-  sql,
-  sum,
-} from 'drizzle-orm'
 import { type Address, type Hex, zeroAddress } from 'viem'
 import {
   CHAIN_ID,
@@ -29,7 +37,7 @@ import {
   VOLUME_ANALYTICS_START_TIME,
 } from '../config'
 import type { CurrencyVolumeStats, TimeUnit } from '../types'
-import { getDateBucketPonder } from './helper'
+import { getDateBucket, getDateBucketPonder } from './helper'
 
 const inMemoryCache: {
   tokenList: Awaited<
@@ -39,7 +47,7 @@ const inMemoryCache: {
   tokenList: null,
 }
 const OLD_NATIVE_ADDRESS = '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
-const token = sql<Address>`CASE WHEN ${obRouterSwap.outputToken} = ${OLD_NATIVE_ADDRESS} THEN ${zeroAddress} ELSE ${obRouterSwap.outputToken} END`
+const token = sqlP<Address>`CASE WHEN ${obRouterSwap.outputToken} = ${OLD_NATIVE_ADDRESS} THEN ${zeroAddress} ELSE ${obRouterSwap.outputToken} END`
 
 const routerAPIClient = treaty<RouterAPI>(ROUTER_URL)
 const tokenListAPIClient = treaty<TokenListAPI>(TOKENS_URL)
@@ -53,14 +61,14 @@ export class SwapAnalytics {
   async getTotalPositiveSlippageOfKnownTokens(chainId?: number) {
     const results = await this.ponderDb
       .select({
-        total: sum(obRouterSwap.slippage),
+        total: sumP(obRouterSwap.slippage),
         token,
       })
       .from(obRouterSwap)
       .where(
-        and(
-          gt(obRouterSwap.slippage, 0n),
-          chainId ? eq(obRouterSwap.chainId, chainId) : undefined,
+        andP(
+          gtP(obRouterSwap.slippage, 0n),
+          chainId ? eqP(obRouterSwap.chainId, chainId) : undefined,
         ),
       )
       .groupBy(obRouterSwap.outputToken)
@@ -128,14 +136,14 @@ export class SwapAnalytics {
     const results = await this.ponderDb
       .select({
         dateBucket: dateBucketSql,
-        total: sum(obRouterSwap.amountOut),
+        total: sumP(obRouterSwap.amountOut),
         token,
       })
       .from(obRouterSwap)
       .where(
-        and(
-          gt(obRouterSwap.timestamp, new Date(timestamp)),
-          chainId ? eq(obRouterSwap.chainId, chainId) : undefined,
+        andP(
+          gtP(obRouterSwap.timestamp, new Date(timestamp)),
+          chainId ? eqP(obRouterSwap.chainId, chainId) : undefined,
         ),
       )
       .groupBy(obRouterSwap.outputToken, obRouterSwap.timestamp)
@@ -165,11 +173,8 @@ export class SwapAnalytics {
     interval: TimeUnit = 'hour',
     chainId?: number,
   ) {
-    const twentyFourHoursAgo = sql`NOW() - INTERVAL '24 HOURS'`
-    const dateBucketSql = getDateBucketPonder(
-      interval,
-      coreSchema.dailyVolume.date,
-    )
+    const twentyFourHoursAgo = sqlP`NOW() - INTERVAL '24 HOURS'`
+    const dateBucketSql = getDateBucket(interval, coreSchema.dailyVolume.date)
 
     const results = await this.coreDb
       .select({
@@ -208,11 +213,8 @@ export class SwapAnalytics {
     interval: TimeUnit,
     chainId?: number,
   ): Promise<CurrencyVolumeStats[] | undefined> {
-    const twentyFourHoursAgo = sql`NOW() - INTERVAL '24 HOURS'`
-    const dateBucketSql = getDateBucketPonder(
-      interval,
-      coreSchema.dailyVolume.date,
-    )
+    const twentyFourHoursAgo = sqlP`NOW() - INTERVAL '24 HOURS'`
+    const dateBucketSql = getDateBucket(interval, coreSchema.dailyVolume.date)
     const historicalResults = await this.coreDb
       .select({
         totalVolume: sum(coreSchema.dailyVolume.total_volume),
@@ -278,10 +280,10 @@ export class SwapAnalytics {
       this.ponderDb
         .select({
           dateBucket: dateBucket,
-          totalTransactions: count(),
+          totalTransactions: countP(),
         })
         .from(obRouterSwap)
-        .where(chainId ? eq(obRouterSwap.chainId, chainId) : undefined)
+        .where(chainId ? eqP(obRouterSwap.chainId, chainId) : undefined)
         .groupBy(dateBucket)
         .orderBy(dateBucket),
     )
@@ -311,29 +313,29 @@ export class SwapAnalytics {
         .limit(size)
         .offset(page * size)
         .where(
-          and(
+          andP(
             tokenFilter
-              ? or(
-                  eq(obRouterSwap.inputToken, tokenFilter),
-                  eq(obRouterSwap.outputToken, tokenFilter),
+              ? orP(
+                  eqP(obRouterSwap.inputToken, tokenFilter),
+                  eqP(obRouterSwap.outputToken, tokenFilter),
                 )
               : undefined,
-            hash ? eq(obRouterSwap.txnHash, hash) : undefined,
-            address ? eq(obRouterSwap.sender, address) : undefined,
-            chainId ? eq(obRouterSwap.chainId, chainId) : undefined,
+            hash ? eqP(obRouterSwap.txnHash, hash) : undefined,
+            address ? eqP(obRouterSwap.sender, address) : undefined,
+            chainId ? eqP(obRouterSwap.chainId, chainId) : undefined,
           ),
         )
-        .orderBy(desc(obRouterSwap.blockNumber)),
+        .orderBy(descP(obRouterSwap.blockNumber)),
     )
   }
 
   async getLandingPageStats(chainId?: number) {
     const userQuery = this.ponderDb
       .select({
-        totalUsers: countDistinct(obRouterSwap.sender),
+        totalUsers: countDistinctP(obRouterSwap.sender),
       })
       .from(obRouterSwap)
-      .where(chainId ? eq(obRouterSwap.chainId, chainId) : undefined)
+      .where(chainId ? eqP(obRouterSwap.chainId, chainId) : undefined)
 
     const [[{ totalUsers }], totalVolume] = await Promise.all([
       userQuery.execute(),
@@ -359,12 +361,12 @@ export class SwapAnalytics {
       this.ponderDb
         .select({
           dateBucket: dateBucket,
-          totalUsers: countDistinct(obRouterSwap.sender),
+          totalUsers: countDistinctP(obRouterSwap.sender),
         })
         .from(obRouterSwap)
-        .where(chainId ? eq(obRouterSwap.chainId, chainId) : undefined)
+        .where(chainId ? eqP(obRouterSwap.chainId, chainId) : undefined)
         .groupBy(dateBucket)
-        .orderBy(desc(dateBucket)),
+        .orderBy(descP(dateBucket)),
     )
   }
 
@@ -374,10 +376,10 @@ export class SwapAnalytics {
     const firstActivity = this.ponderDb
       .select({
         userAddress: obRouterSwap.sender,
-        firstActiveDate: sql<Date>`MIN(${dateBucket})`.as('firstActiveDate'),
+        firstActiveDate: sqlP<Date>`MIN(${dateBucket})`.as('firstActiveDate'),
       })
       .from(obRouterSwap)
-      .where(chainId ? eq(obRouterSwap.chainId, chainId) : undefined)
+      .where(chainId ? eqP(obRouterSwap.chainId, chainId) : undefined)
       .groupBy(obRouterSwap.sender)
       .as('firstActivity')
 
@@ -385,7 +387,7 @@ export class SwapAnalytics {
       this.ponderDb
         .select({
           dateBucket: firstActivity.firstActiveDate,
-          newUsers: count(firstActivity.userAddress),
+          newUsers: countP(firstActivity.userAddress),
         })
         .from(firstActivity)
         .groupBy(firstActivity.firstActiveDate)
@@ -401,12 +403,12 @@ export class SwapAnalytics {
         userAddress: obRouterSwap.sender,
         activityDate: dateBucket.as('activityDate'),
         activityNumber:
-          sql`ROW_NUMBER() OVER (PARTITION BY ${obRouterSwap.sender} ORDER BY ${dateBucket})`.as(
+          sqlP`ROW_NUMBER() OVER (PARTITION BY ${obRouterSwap.sender} ORDER BY ${dateBucket})`.as(
             'activityNumber',
           ),
       })
       .from(obRouterSwap)
-      .where(chainId ? eq(obRouterSwap.chainId, chainId) : undefined)
+      .where(chainId ? eqP(obRouterSwap.chainId, chainId) : undefined)
       .groupBy(obRouterSwap.sender, dateBucket)
       .as('userActivity')
 
@@ -414,30 +416,30 @@ export class SwapAnalytics {
       this.ponderDb
         .select({
           dateBucket: userActivity.activityDate,
-          returningUsers: countDistinct(userActivity.userAddress),
+          returningUsers: countDistinctP(userActivity.userAddress),
         })
         .from(userActivity)
-        .where(gt(userActivity.activityNumber, 1))
+        .where(gtP(userActivity.activityNumber, 1))
         .groupBy(userActivity.activityDate)
         .orderBy(userActivity.activityDate),
     )
   }
 
   async getGeneralStats(chainId?: number) {
-    const twentyFourHoursAgo = sql`NOW() - INTERVAL '24 HOURS'`
+    const twentyFourHoursAgo = sqlP`NOW() - INTERVAL '24 HOURS'`
     const query = this.ponderDb
       .select({
-        totalUsers: countDistinct(obRouterSwap.sender),
-        totalTransactions: count(),
-        last24hUsers: countDistinct(
-          sql`CASE WHEN (${obRouterSwap.timestamp}) >= (${twentyFourHoursAgo}) THEN ${obRouterSwap.sender} END`,
+        totalUsers: countDistinctP(obRouterSwap.sender),
+        totalTransactions: countP(),
+        last24hUsers: countDistinctP(
+          sqlP`CASE WHEN (${obRouterSwap.timestamp}) >= (${twentyFourHoursAgo}) THEN ${obRouterSwap.sender} END`,
         ),
-        last24hTransactions: count(
-          sql`CASE WHEN (${obRouterSwap.timestamp}) >= (${twentyFourHoursAgo}) THEN ${obRouterSwap.sender} END`,
+        last24hTransactions: countP(
+          sqlP`CASE WHEN (${obRouterSwap.timestamp}) >= (${twentyFourHoursAgo}) THEN ${obRouterSwap.sender} END`,
         ),
       })
       .from(obRouterSwap)
-      .where(chainId ? eq(obRouterSwap.chainId, chainId) : undefined)
+      .where(chainId ? eqP(obRouterSwap.chainId, chainId) : undefined)
 
     const [generalStats, volumeStats, tokenVolumeStats] = await Promise.all([
       query.execute(),

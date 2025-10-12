@@ -19,7 +19,7 @@
     "@oogabooga/router-api": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
     "bignumber.js": "^9.1.2",
-    "drizzle-orm": "0.41.0",
+    "drizzle-orm": "catalog:",
     "@oogabooga/graph": "workspace:*",
     "viem": "2.38.0"
   },

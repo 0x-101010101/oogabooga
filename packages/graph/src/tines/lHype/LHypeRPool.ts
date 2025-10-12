@@ -1,9 +1,9 @@
-import type { RateProviderData } from '@oogabooga/extractor/src/Lhype/types'
 import type { Address } from 'viem'
 import SingleSideLiquidity from '../../error/SingleSideLiquidityError'
 import { routeGasEstimates } from '../../router'
 import { RPool } from '../RPool'
 import { PoolType, type RToken } from '../types'
+import type { RateProviderData } from './types'
 
 const LHYPE_DEPOSITOR_BASE_TOKEN =
   '0x5555555555555555555555555555555555555555' as Address // teller -> accountant.base()

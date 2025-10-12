@@ -3,9 +3,9 @@ import { getPublicClient } from '@oogabooga/core'
 import { treaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
-import { createCoreDb, eq, type SQL } from '@oogabooga/database'
+import { createCoreDb } from '@oogabooga/database'
 import { ChainId } from '@oogabooga/graph/chain'
-import { createPonderDb } from '@oogabooga/ponder'
+import { createPonderDb, eq, type SQL } from '@oogabooga/ponder'
 import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
 import type { RouterAPI } from '@oogabooga/router-api/types'
 import type { PublicClient } from 'viem'
@@ -63,7 +63,7 @@ export const coreDb = createCoreDb(CORE_DATABASE_URL)
 export const ponderDb = createPonderDb(PONDER_DATABASE_URL, PONDER_SCHEMA_ID)
 export const routerAPIClient = treaty<RouterAPI>(ROUTER_URL)
 
-export const filterRunChainIds = (): SQL<unknown> | undefined => {
+export const filterRunChainIds = (): SQL | undefined => {
   if (!OVERRIDE_CHAIN_ID) return undefined
   return eq(obRouterSwap.chainId, OVERRIDE_CHAIN_ID)
 }

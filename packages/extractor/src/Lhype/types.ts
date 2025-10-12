@@ -1,10 +1,5 @@
-import type { RToken } from '@oogabooga/graph/tines'
+import type { RateProviderData, RToken } from '@oogabooga/graph/tines'
 import type { Address } from 'viem'
-
-export type RateProviderData = {
-  exchangeRateInQuoteDecimals: bigint
-  isPeggedToBase: boolean
-}
 
 export type FactoryLHype = {
   accountant: Address

@@ -5,12 +5,11 @@ import {
   safeTry,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { zAddress } from '@oogabooga/core/zod'
+import { z, zAddress } from '@oogabooga/core/zod'
 import type { TwapApiSupportedChainId } from '@oogabooga/twap'
 import type { Hex, PublicClient, TransactionRequest, WalletClient } from 'viem'
 import { type Address, encodeFunctionData, parseAbiItem } from 'viem'
 import { berachain } from 'viem/chains'
-import { z } from 'zod'
 import type {
   BrahmaDeploymentParams,
   SubAccountDeploymentParams,

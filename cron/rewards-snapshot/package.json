@@ -16,8 +16,9 @@
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/core": "workspace:*",
-    "drizzle-orm": "0.41.0",
-    "luxon": "^3.5.0",
+    "drizzle-orm": "catalog:",
+    "luxon": "3.7.1",
+    "viem": "2.38.0",
     "@oogabooga/graph": "workspace:*"
   }
 }

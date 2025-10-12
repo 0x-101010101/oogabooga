@@ -1,5 +1,5 @@
+import type { LiFiStep } from '@lifi/sdk'
 import { createConfig, getQuote, getRoutes } from '@lifi/sdk'
-import type { LiFiStep } from '@lifi/types'
 import {
   type SafePromise,
   safeError,

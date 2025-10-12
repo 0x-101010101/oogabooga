@@ -1,6 +1,9 @@
 import { is, Table } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/node-postgres'
+import type { eq, ReadonlyDrizzle } from 'ponder'
 import * as schema from './ponder.schema'
+
+export * from 'ponder'
 
 const setDatabaseSchema = <T extends { [name: string]: unknown }>(
   schema: T,
@@ -15,10 +18,15 @@ const setDatabaseSchema = <T extends { [name: string]: unknown }>(
   return schema
 }
 
+export type SQL = ReturnType<typeof eq>
+
 function createPonderDb(databaseUrl: string, schemaId: string) {
   setDatabaseSchema(schema, schemaId)
-  return drizzle(databaseUrl, { schema, casing: 'snake_case' })
+  return drizzle(databaseUrl, {
+    schema,
+    casing: 'snake_case',
+  }) as unknown as ReadonlyDrizzle
 }
 
-type PonderDb = ReturnType<typeof createPonderDb>
+type PonderDb = ReadonlyDrizzle
 export { createPonderDb, type PonderDb }

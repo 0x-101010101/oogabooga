@@ -1,6 +1,5 @@
 import { logger } from '@oogabooga/core/logger'
-import { notificationBanners } from '@oogabooga/database/src/schema/core-schema'
-import { eq } from 'drizzle-orm'
+import { eq, notificationBanners } from '@oogabooga/database'
 import type { db } from './db'
 
 type DB = typeof db

@@ -2,15 +2,20 @@
   "name": "oogabooga",
   "version": "0.0.0",
   "private": true,
-  "workspaces": [
-    "config/*",
-    "packages/*",
-    "apis/*",
-    "apps/*",
-    "protocols/*",
-    "cron/*",
-    "infra/*"
-  ],
+  "workspaces": {
+    "packages": [
+      "config/*",
+      "packages/**",
+      "apis/**",
+      "apps/*",
+      "protocols/*",
+      "cron/*",
+      "infra/*"
+    ],
+    "catalog": {
+      "drizzle-orm": "0.41.0"
+    }
+  },
   "scripts": {
     "check": "turbo run check --cache=local:r,remote:r --concurrency=100%",
     "check:apis": "turbo run check --cache=local:r,remote:r --concurrency=100% --filter='./apis/*'",
