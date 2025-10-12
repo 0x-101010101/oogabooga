@@ -11,7 +11,7 @@
   "dependencies": {
     "@oogabooga/core": "workspace:*",
     "@oogabooga/graph": "workspace:*",
-    "@lifi/sdk": "3.12.12",
+    "@lifi/sdk": "3.12.14",
     "@oogabooga/gas-api": "workspace:*",
     "@oogabooga/public-api": "workspace:*",
     "viem": "2.38.0"
