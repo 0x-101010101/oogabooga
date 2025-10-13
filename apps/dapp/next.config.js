@@ -15,7 +15,7 @@ const nextConfig = {
     '@oogabooga/twap-api',
   ],
   webpack: (config) => {
-    config.externals.push('pino-pretty', 'lokijs', 'encoding')
+    config.externals.push('lokijs', 'encoding')
     return config
   },
   // This is required to support PostHog trailing slash API requests

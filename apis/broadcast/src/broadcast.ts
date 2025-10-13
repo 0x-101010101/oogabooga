@@ -7,7 +7,7 @@ type WebSocketData = {
 }
 
 export class Broadcast {
-  server: Server
+  server: Server<WebSocketData>
   connections = new Set<ServerWebSocket<WebSocketData>>()
   readonly subscribe = '/subscribe/'
   readonly publish = '/public/'
@@ -28,8 +28,7 @@ export class Broadcast {
   }
 
   setup() {
-    // biome-ignore lint/complexity/noBannedTypes: bun needs a type here even thought we have nothing to provide
-    const server = Bun.serve<WebSocketData, {}>({
+    const server = Bun.serve<WebSocketData>({
       fetch: async (req) => {
         const url = new URL(req.url)
 
@@ -44,6 +43,11 @@ export class Broadcast {
           this.broadcast(topic, body)
         } else if (url.pathname.startsWith(this.subscribe)) {
           const topic = this.getTopic(url.pathname)
+          if (!topic) {
+            return new Response('Invalid topic', {
+              status: 400,
+            })
+          }
           if (
             server.upgrade(req, {
               data: {
