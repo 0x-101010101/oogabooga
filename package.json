@@ -13,7 +13,8 @@
       "infra/*"
     ],
     "catalog": {
-      "drizzle-orm": "0.41.0"
+      "drizzle-orm": "0.41.0",
+      "viem": "2.38.1"
     }
   },
   "scripts": {

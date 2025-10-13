@@ -22,7 +22,7 @@
     "graphql-request": "7.1.2",
     "luxon": "3.7.2",
     "@oogabooga/graph": "workspace:*",
-    "viem": "2.38.0"
+    "viem": "catalog:"
   },
   "devDependencies": {
     "@types/luxon": "3.7.1",

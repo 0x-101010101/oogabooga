@@ -8,7 +8,7 @@
     "clean": "rm -rf .turbo && rm -rf node_modules"
   },
   "dependencies": {
-    "viem": "2.38.0",
+    "viem": "catalog:",
     "drizzle-orm": "catalog:",
     "@oogabooga/graph": "workspace:*",
     "twitter-api-v2": "1.27.0",

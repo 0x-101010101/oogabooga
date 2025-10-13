@@ -25,7 +25,7 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/graph": "workspace:*",
-    "viem": "2.38.0"
+    "viem": "catalog:"
   },
   "devDependencies": {
     "artillery": "2.0.26",

@@ -21,7 +21,7 @@
     "bignumber.js": "^9.1.2",
     "drizzle-orm": "catalog:",
     "@oogabooga/graph": "workspace:*",
-    "viem": "2.38.0"
+    "viem": "catalog:"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

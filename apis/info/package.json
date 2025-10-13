@@ -19,7 +19,7 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/database": "workspace:*",
     "drizzle-orm": "catalog:",
-    "viem": "2.38.0"
+    "viem": "catalog:"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"

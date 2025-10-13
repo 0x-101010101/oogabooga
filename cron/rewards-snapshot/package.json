@@ -18,7 +18,7 @@
     "@oogabooga/core": "workspace:*",
     "drizzle-orm": "catalog:",
     "luxon": "3.7.2",
-    "viem": "2.38.0",
+    "viem": "catalog:",
     "@oogabooga/graph": "workspace:*"
   }
 }
