@@ -217,6 +217,8 @@ export class HoneySwapExtractorV2 {
         const honeySwapPool = getHoneySwapPoolAndReturn(args.asset)
         if (!honeySwapPool) return 'eventIgnore'
 
+        this.fetchInvariantState(args.asset)
+
         this.addPoolReserves(
           honeySwapPool,
           true,
@@ -225,7 +227,6 @@ export class HoneySwapExtractorV2 {
         )
 
         this.updateAssetWeightsAndCaps()
-        this.fetchInvariantState(args.asset)
 
         logger.debug(`HoneySwapV2: Honey minted ${args.assetAmount}`)
         return 'eventKnown'
@@ -235,6 +236,8 @@ export class HoneySwapExtractorV2 {
         const honeySwapPool = getHoneySwapPoolAndReturn(args.asset)
         if (!honeySwapPool) return 'eventIgnore'
 
+        this.fetchInvariantState(args.asset)
+
         this.addPoolReserves(
           honeySwapPool,
           false,
@@ -242,8 +245,28 @@ export class HoneySwapExtractorV2 {
           Number(log.blockNumber),
         )
         this.updateAssetWeightsAndCaps()
-        this.fetchInvariantState(args.asset)
         logger.info(`HoneySwapV2: Honey redeemed ${args.assetAmount}`)
+        return 'eventKnown'
+      }
+      case HoneyV2FactoryEvents.LIQUIDATED: {
+        this.fetchInvariantState(args.goodAsset)
+        this.fetchInvariantState(args.badAsset)
+        this.updateAssetWeightsAndCaps()
+        return 'eventKnown'
+      }
+
+      case HoneyV2FactoryEvents.RECAPITALIZED: {
+        const honeySwapPool = getHoneySwapPoolAndReturn(args.asset)
+        if (!honeySwapPool) return 'eventIgnore'
+        this.fetchInvariantState(args.asset)
+
+        this.addPoolReserves(
+          honeySwapPool,
+          true,
+          args.amount,
+          Number(log.blockNumber),
+        )
+        this.updateAssetWeightsAndCaps()
         return 'eventKnown'
       }
 
@@ -558,9 +581,10 @@ export class HoneySwapExtractorV2 {
             cappedGlobalRedeem: this.cappedGlobalRedeem,
             cappedRelative: this.cappedRelative,
             totalShares: 0n,
-            expectedAssetsFromTotalShares: 0n,
-            vaultSharesOfFactory: 0n,
-            actualAssetBalanceAtCustodyOrVault: 0n,
+            totalAssets: 0n,
+            vaultShares: 0n,
+            vaultTotalAssets: 0n,
+            polFeeCollectorFeeRate: 0n,
             collectedAssetFeesShares: 0n,
             assetRelativeCaps: this.assetRelativeCaps,
           }
@@ -605,6 +629,7 @@ export class HoneySwapExtractorV2 {
 
   private updateReserves = async (honeySwapPool: HoneySwapV2State) => {
     this.taskCounter.inc()
+    const asset = honeySwapPool.poolCode.token0
     try {
       const { returnValue: assetReserves, blockNumber } =
         await this.multiCallAggregator.call<bigint>(
@@ -614,23 +639,23 @@ export class HoneySwapExtractorV2 {
           [this.factory.honeyFactory],
         )
 
+      await this.fetchInvariantState(asset.address)
       await this.updateAssetWeightsAndCaps()
 
       const normalizedReserves = this.normalizeReserves(
         assetReserves,
-        honeySwapPool.poolCode.token0.decimals,
+        asset.decimals,
       )
 
       if (!normalizedReserves) return
 
-      const address = getAddress(honeySwapPool.poolCode.token0.address)
       honeySwapPool.poolCode.reserve0 = normalizedReserves
       honeySwapPool.poolCode.reserve1 = normalizedReserves
       honeySwapPool.latestReserveBlock = blockNumber
-      this.poolMap.set(address, honeySwapPool)
+      this.poolMap.set(asset.address, honeySwapPool)
     } catch (e) {
       logger.extractorWarning(
-        `HoneySwap: Update reserves failed ${honeySwapPool.poolCode.token0.address}`,
+        `HoneySwap: Update reserves failed ${asset.address}`,
         e,
       )
     }
@@ -810,7 +835,7 @@ export class HoneySwapExtractorV2 {
     const collectedPoolFees = this.getCollectedfees(
       pool.poolCode.token0.address,
     )
-    return pool.poolCode.reserve0 - collectedPoolFees
+    return pool.poolCode.vaultShares - collectedPoolFees
   }
 
   private async fetchInvariantState(asset: Address) {
@@ -820,27 +845,26 @@ export class HoneySwapExtractorV2 {
     const vault = pool.collateralVault.vault
     const isCustodyVault = pool.collateralVault.isCustodyVault
     const custodyAddress = pool.collateralVault.custodyAddress
-    // const holder = isCustodyVault ? custodyAddress : vault
-
-    const totalShares = await this.client.readContract({
-      address: vault,
-      abi: erc20Abi,
-      functionName: 'totalSupply',
-    })
 
     const [
-      expectedAssetsFromTotalShares,
-      balAtVault,
-      balAtCustody,
-      vaultSharesOfFactory,
+      totalSupply,
+      totalAssets,
+      totalAssetsAtVault,
+      totalAssetsAtCustody,
+      vaultShares,
+      polFeeCollectorFeeRate,
     ] = await this.client.multicall({
       allowFailure: false,
       contracts: [
         {
           address: vault,
           abi: HoneyV2CollateralVaultAbi,
-          functionName: 'convertToAssets',
-          args: [totalShares],
+          functionName: 'totalSupply',
+        },
+        {
+          address: vault,
+          abi: HoneyV2CollateralVaultAbi,
+          functionName: 'totalAssets',
         },
         {
           address: asset,
@@ -860,11 +884,16 @@ export class HoneySwapExtractorV2 {
           functionName: 'balanceOf',
           args: [this.factory.honeyFactory],
         },
+        {
+          address: this.factory.honeyFactory,
+          abi: HoneySwapV2FactoryAbi,
+          functionName: 'polFeeCollectorFeeRate',
+        },
       ],
     })
-    const actualAssetBalanceAtCustodyOrVault = isCustodyVault
-      ? balAtCustody
-      : balAtVault
+    const totalVaultAssets = isCustodyVault
+      ? totalAssetsAtCustody
+      : totalAssetsAtVault
 
     const collectedAssetFeesSlot =
       await this.multiCallAggregator.client.getStorageAt({
@@ -873,12 +902,14 @@ export class HoneySwapExtractorV2 {
       })
     const collectedAssetFeesShares = BigInt(Number(collectedAssetFeesSlot))
 
-    pool.poolCode.totalShares = totalShares
-    pool.poolCode.expectedAssetsFromTotalShares = expectedAssetsFromTotalShares
-    pool.poolCode.actualAssetBalanceAtCustodyOrVault =
-      actualAssetBalanceAtCustodyOrVault
-    pool.poolCode.vaultSharesOfFactory = vaultSharesOfFactory
+    pool.poolCode.totalShares = totalSupply
+    pool.poolCode.totalAssets = totalAssets
+    pool.poolCode.vaultShares = vaultShares
+
+    pool.poolCode.vaultTotalAssets = totalVaultAssets
+    pool.poolCode.polFeeCollectorFeeRate = polFeeCollectorFeeRate
     pool.poolCode.collectedAssetFeesShares = collectedAssetFeesShares
+
     this.poolMap.set(getAddress(asset), pool)
   }
 
@@ -1002,9 +1033,10 @@ export class HoneySwapExtractorV2 {
       pool.cappedGlobalRedeem,
       pool.cappedRelative,
       pool.totalShares,
-      pool.expectedAssetsFromTotalShares,
-      pool.vaultSharesOfFactory,
-      pool.actualAssetBalanceAtCustodyOrVault,
+      pool.totalAssets,
+      pool.vaultShares,
+      pool.vaultTotalAssets,
+      pool.polFeeCollectorFeeRate,
       pool.collectedAssetFeesShares,
       this.assetRelativeCaps,
     )

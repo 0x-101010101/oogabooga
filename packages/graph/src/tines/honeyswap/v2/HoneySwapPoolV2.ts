@@ -14,30 +14,22 @@ export enum RateType {
   MINT = 'MINT',
   REDEEM = 'REDEEM',
 }
-
-export type InvariantState = {
-  totalShares: bigint
-  expectedAssetsFromTotalShares: bigint
-  actualAssetBalanceAtCustodyOrVault: bigint
-  vaultSharesOfFactory: bigint
-  collectedAssetFeesShares: bigint
-}
-
 /**
  * Token0 is the asset, token1 is the honey
  */
 export class HoneySwapRPoolV2 extends RPool {
+  public ONE = 1000000000000000000n
   public isBasketModeMint: boolean
   public isBasketModeRedeem: boolean
   public cappedGlobalMint: boolean
   public cappedGlobalRedeem: boolean
   public cappedRelative: boolean
-  public hasSufficientAssets: boolean
   public totalShares: bigint
-  public expectedAssetsFromTotalShares: bigint
-  public actualAssetBalanceAtCustodyOrVault: bigint
-  public vaultSharesOfFactory: bigint
+  public totalAssets: bigint
+  public vaultShares: bigint
+  public vaultTotalAssets: bigint
   public collectedAssetFeesShares: bigint
+  public polFeeCollectorFeeRate: bigint
   public assetRelativeCaps: Record<
     string,
     {
@@ -64,9 +56,10 @@ export class HoneySwapRPoolV2 extends RPool {
     cappedGlobalRedeem: boolean,
     cappedRelative: boolean,
     totalShares: bigint,
-    expectedAssetsFromTotalShares: bigint,
-    actualAssetBalanceAtCustodyOrVault: bigint,
-    vaultSharesOfFactory: bigint,
+    totalAssets: bigint,
+    vaultShares: bigint,
+    vaultTotalAssets: bigint,
+    polFeeCollectorFeeRate: bigint,
     collectedAssetFeesShares: bigint,
     assetRelativeCaps: Record<
       string,
@@ -94,26 +87,24 @@ export class HoneySwapRPoolV2 extends RPool {
     this.cappedGlobalMint = cappedGlobalMint
     this.cappedGlobalRedeem = cappedGlobalRedeem
     this.cappedRelative = cappedRelative
+    this.polFeeCollectorFeeRate = polFeeCollectorFeeRate
 
     this.mintFee = mintFee
     this.redeemFee = redeemFee
     this.assetRelativeCaps = assetRelativeCaps
     this.totalShares = totalShares
-    this.expectedAssetsFromTotalShares = expectedAssetsFromTotalShares
-    this.actualAssetBalanceAtCustodyOrVault = actualAssetBalanceAtCustodyOrVault
-    this.vaultSharesOfFactory = vaultSharesOfFactory
+    this.vaultTotalAssets = vaultTotalAssets
+    this.totalAssets = totalAssets
+    this.vaultShares = vaultShares
     this.collectedAssetFeesShares = collectedAssetFeesShares
-    this.hasSufficientAssets = this.computeHasSufficientAssets()
   }
 
-  private computeHasSufficientAssets(): boolean {
-    const okSolvency =
-      this.expectedAssetsFromTotalShares <=
-      this.actualAssetBalanceAtCustodyOrVault
-
-    const okFeeSafety =
-      this.vaultSharesOfFactory >= this.collectedAssetFeesShares
-    return okSolvency && okFeeSafety
+  public toRateFromParsed(parsed: number): bigint {
+    if (!(parsed >= 0 && parsed <= 1)) {
+      throw new Error('Parsed conversion must be in [0, 1]')
+    }
+    const scaled = Math.round(parsed * 1e18)
+    return 10n ** 18n - BigInt(scaled)
   }
 
   updateAssetReserves(assetReserve: bigint): void {
@@ -272,19 +263,9 @@ export class HoneySwapRPoolV2 extends RPool {
     }
   }
 
-  private checkSufficientAssets = () => {
-    if (!this.computeHasSufficientAssets()) {
-      throw new InsufficientAssetsErrorError(
-        this.uniqueID(),
-        `HoneySwap V2: inSufficientAssets`,
-      )
-    }
-  }
-
   private checkBasketModeAndCaps = (direction: boolean, amount: bigint) => {
     this.checkBasketMode(direction)
     this.checkGlobalCap(direction)
-    this.checkSufficientAssets()
     if (!direction) {
       const isCappedRelative = this.isCappedRelative(amount)
       this.checkRelativeCap(isCappedRelative)
@@ -306,13 +287,69 @@ export class HoneySwapRPoolV2 extends RPool {
     )
   }
 
+  public getHoneyMintedFromShares(shares: bigint) {
+    const honeyAmount =
+      (shares * this.toRateFromParsed(this.mintFee)) / 10n ** 18n
+    const feeShares = shares - honeyAmount
+    const polFeeCollectorFeeShares =
+      (feeShares * this.polFeeCollectorFeeRate) / 10n ** 18n
+    const feeReceiverFeeShares = feeShares - polFeeCollectorFeeShares
+    return { honeyAmount, polFeeCollectorFeeShares, feeReceiverFeeShares }
+  }
+
+  public getSharesRedeemedFromHoney(honeyAmount: bigint) {
+    const shares =
+      (honeyAmount * this.toRateFromParsed(this.redeemFee)) / 10n ** 18n
+    const feeShares = honeyAmount - shares
+    const polFeeCollectorFeeShares =
+      (feeShares * this.polFeeCollectorFeeRate) / 10n ** 18n
+    const feeReceiverFeeShares = feeShares - polFeeCollectorFeeShares
+    return { shares, polFeeCollectorFeeShares, feeReceiverFeeShares }
+  }
+
+  public _totalAssets(): bigint {
+    return this.vaultTotalAssets
+  }
+  public totalSupply(): bigint {
+    return this.reserve0
+  }
+  public convertToShares(assets: bigint): bigint {
+    const vaultDecimals = BigInt(this.token1.decimals)
+    const assetDecimals = BigInt(this.token0.decimals)
+
+    let exponent = 18n
+    if (vaultDecimals >= assetDecimals) {
+      exponent = vaultDecimals - assetDecimals
+      return assets * 10n ** exponent
+    }
+    exponent = assetDecimals - vaultDecimals
+    return assets / 10n ** exponent
+  }
+
+  public convertToAssets(shares: bigint): bigint {
+    const vaultDecimals = BigInt(this.token1.decimals)
+    const assetDecimals = BigInt(this.token0.decimals)
+
+    let exponent = 18n
+    if (vaultDecimals >= assetDecimals) {
+      exponent = vaultDecimals - assetDecimals
+      return shares / 10n ** exponent
+    }
+    exponent = assetDecimals - vaultDecimals
+    return shares * 10n ** exponent
+  }
+
   private calcCommon(amount: number, direction: boolean, isAmountIn: boolean) {
+    const amountBi = BigInt(Math.floor(amount))
     if (this.token0.decimals === this.token1.decimals) {
+      const value = isAmountIn
+        ? this.applyFee(amount, direction, true)
+        : this.applyFee(amount, direction, false)
+
       this.checkBasketModeAndCaps(direction, BigInt(amount))
+      this.checkInvariants(direction, amountBi)
       return {
-        value: isAmountIn
-          ? this.applyFee(amount, direction, true)
-          : this.applyFee(amount, direction, false),
+        value: value,
         gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
       }
     }
@@ -331,10 +368,81 @@ export class HoneySwapRPoolV2 extends RPool {
       : this.applyFee(value, direction, false)
 
     this.checkBasketModeAndCaps(direction, BigInt(value))
-
+    this.checkInvariants(direction, amountBi)
     return {
       value: returnValue,
       gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
+    }
+  }
+
+  private checkInvariants(direction: boolean, amount: bigint) {
+    if (direction) {
+      this.checkInvariantsMint(amount)
+    } else {
+      this.checkInvariantsMintRedeem(amount)
+    }
+  }
+
+  private getAddedCollectedFee(direction: boolean) {
+    return (
+      this.ONE -
+      this.toRateFromParsed(direction ? this.mintFee : this.redeemFee)
+    )
+  }
+
+  private checkInvariantsMint(amount: bigint) {
+    const { honeyAmount, feeReceiverFeeShares } = this.getHoneyMintedFromShares(
+      this.convertToShares(amount),
+    )
+    const newAssetAmount =
+      this.convertToAssets(honeyAmount) - feeReceiverFeeShares
+    const shareAmount = this.convertToShares(amount)
+
+    const totalSharesAfter = this.totalShares + shareAmount
+    const totalAssetsAfter = this.vaultTotalAssets + newAssetAmount
+    const vaultSharesAfter = this.vaultShares + shareAmount
+    const collectedAssetFeesSharesAfter =
+      this.collectedAssetFeesShares + this.getAddedCollectedFee(true)
+
+    if (this.convertToAssets(totalSharesAfter) > totalAssetsAfter) {
+      throw new InsufficientAssetsErrorError(
+        this.uniqueID(),
+        `HoneySwap V2: inSufficientAssets`,
+      )
+    }
+
+    if (vaultSharesAfter < collectedAssetFeesSharesAfter) {
+      throw new InsufficientAssetsErrorError(
+        this.uniqueID(),
+        `HoneySwap V2: inSufficientAssets`,
+      )
+    }
+  }
+
+  private checkInvariantsMintRedeem(amount: bigint) {
+    const { shares: honeyAmount, feeReceiverFeeShares } =
+      this.getSharesRedeemedFromHoney(this.convertToAssets(amount))
+    const newAssetAmount = this.convertToAssets(amount) - feeReceiverFeeShares
+    const shareAmount = this.convertToShares(honeyAmount)
+
+    const totalSharesAfter = this.totalShares - shareAmount
+    const totalAssetsAfter = this.vaultTotalAssets - newAssetAmount
+    const vaultSharesAfter = this.vaultShares - shareAmount
+    const collectedAssetFeesSharesAfter =
+      this.collectedAssetFeesShares + this.getAddedCollectedFee(false)
+
+    if (this.convertToAssets(totalSharesAfter) > totalAssetsAfter) {
+      throw new InsufficientAssetsErrorError(
+        this.uniqueID(),
+        `HoneySwap V2: inSufficientAssets`,
+      )
+    }
+
+    if (vaultSharesAfter < collectedAssetFeesSharesAfter) {
+      throw new InsufficientAssetsErrorError(
+        this.uniqueID(),
+        `HoneySwap V2: inSufficientAssets`,
+      )
     }
   }
 
