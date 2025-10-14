@@ -244,7 +244,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryPendle: factoryPendle(ChainId.HYPER_EVM),
     boringVaultFactories: [
       factoryHyperWave(),
-      factoryHyperWaveHLP(),
+      ...(IS_PROD ? [] : [factoryHyperWaveHLP()]),
       factoryWHLP(),
       factoryVKHype(),
     ],
