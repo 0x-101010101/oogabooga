@@ -149,6 +149,8 @@ const nonProdRouterConfig = {
       '0x4a055aaee9066cd39923d401e27ff942a35f3dec',
       // burr bear wbera <> burr pool
       '0x6C64bD17B0645C02175dcC8FdD5dc9493ADC636D',
+      // Nect <> LBGT
+      '0x8E42BDd150ad7746e8B7138Cdd88A4D723658BcF',
     ].map((x) => getAddress(x)),
     poolLiquidityFilter: {
       minLiquidityUSD: 1_000,
@@ -226,6 +228,8 @@ const prodRouterConfig = {
       '0x9c64F6B329A0D75E19E340e7Fb6D4A1B03BDb949',
       // burr bear wbera <> burr pool
       '0x6C64bD17B0645C02175dcC8FdD5dc9493ADC636D',
+      // Nect <> LBGT
+      '0x8E42BDd150ad7746e8B7138Cdd88A4D723658BcF',
     ].map((x) => getAddress(x)),
     gasLimit: undefined,
     gasMargin: 35,
