@@ -1055,7 +1055,7 @@ export function factoryArch(): FactoryAlgebraDymamicFee {
 
 export function factoryBitzyV3(): FactoryV3 {
   return {
-    address: '0x57Fd247Ce7922067710452923806F52F4b1c2D34',
+    address: '0xa8C00286d8d37131c1d033dEeE2F754148932800',
     // Not needed anymore
     deploymentConfig: {
       initCodeHash: '0x',
