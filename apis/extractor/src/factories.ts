@@ -143,6 +143,7 @@ import {
 } from '@oogabooga/graph/config'
 import { ERC4626SupportedDirection } from '@oogabooga/graph/tines'
 import type { Address } from 'viem'
+import { IS_PROD } from './config'
 
 // Kodiak V2
 export function kodiakV2Factory(chainId: KodiakV2ChainId): FactoryV2 {
@@ -829,15 +830,17 @@ export function factoryERC4626(
     },
     [ChainId.BOTANIX]: {
       vaults: [
-        {
-          address: STBTC_ADDRESS[ChainId.BOTANIX],
-          supportedDirection: ERC4626SupportedDirection.BOTH,
-          liquidityProvider:
-            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BOTANIX].STBTC,
-          swapGasCostBuy: routeGasEstimates.STBTC_DEPOSIT,
-          swapGasCostSell: routeGasEstimates.STBTC_REDEEM,
-        },
-      ],
+        IS_PROD
+          ? undefined
+          : {
+              address: STBTC_ADDRESS[ChainId.BOTANIX],
+              supportedDirection: ERC4626SupportedDirection.BOTH,
+              liquidityProvider:
+                LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BOTANIX].STBTC,
+              swapGasCostBuy: routeGasEstimates.STBTC_DEPOSIT,
+              swapGasCostSell: routeGasEstimates.STBTC_REDEEM,
+            },
+      ].filter((x) => x !== undefined),
     },
   }
   return factories[chainId]
