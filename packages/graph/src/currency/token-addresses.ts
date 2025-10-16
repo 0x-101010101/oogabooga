@@ -21,6 +21,10 @@ export const PBTC_ADDRESS = {
   [ChainId.BOTANIX]: '0x0D2437F93Fed6EA64Ef01cCde385FB1263910C56',
 } as const
 
+export const STBTC_ADDRESS = {
+  [ChainId.BOTANIX]: '0xF4586028FFdA7Eca636864F80f8a3f2589E33795',
+} as const
+
 export const WNATIVE_ADDRESS = {
   ...WBERA_ADDRESS,
   ...WHYPE_ADDRESS,

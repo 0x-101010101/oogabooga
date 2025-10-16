@@ -127,6 +127,8 @@ export const routeGasEstimates = {
   HYBRA_V2_STABLE_BUY: 205353,
   HYBRA_V2_STABLE_SELL: 220353,
   VKHYPE_DEPOSIT: 227_412,
+  STBTC_DEPOSIT: 88974,
+  STBTC_REDEEM: 54516,
 } as const satisfies Record<string, number>
 
 export function getBaseGasCost(input: Address, output: Address): number {

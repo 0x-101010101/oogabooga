@@ -107,8 +107,9 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
   },
   [ChainId.BOTANIX]: {
     NativeWrap: 'NativeWrap',
-    Arch: 'Arch',
     BitzyV3: 'BitzyV3',
+    STBTC: 'STBTC',
+    Arch: 'Arch',
   },
 } as const
 

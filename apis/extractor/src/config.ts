@@ -277,10 +277,10 @@ export const EXTRACTOR_CONFIG: Record<
     }),
     factoriesV3: [factoryBitzyV3()],
     factoryAlgebraDynamicfee: [factoryArch()],
+    factoryERC4626: factoryERC4626(ChainId.BOTANIX),
     tickHelperContractV3: '0xB74000942188634F5A219cB5c422d9d19A29eB9E',
     OBReader: OB_READER_ADDRESS[ChainId.BOTANIX],
-    // TODO: fill in missing
-    tickHelperContractAlgebra: OB_READER_ADDRESS[ChainId.BOTANIX],
+    tickHelperContractAlgebra: '0xaE0872740c2844A0AC6C76A6955176FF392e4E02',
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
     pythRetryInterval: PYTH_RETRY_INTERVAL,
     cacheDir: './cache',

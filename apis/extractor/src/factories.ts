@@ -57,6 +57,7 @@ import {
   PBERA_ADDRESS,
   routeGasEstimates,
   ST_HYPE_ADDRESS,
+  STBTC_ADDRESS,
   STLBGT_ADDRESS,
   STPBERA_ADDRESS,
   SWBERA_ADDRESS,
@@ -734,7 +735,10 @@ export function factoryCurveV2(): FactoryCurveV2 {
 }
 
 export function factoryERC4626(
-  chainId: typeof ChainId.BERACHAIN | typeof ChainId.HYPER_EVM,
+  chainId:
+    | typeof ChainId.BERACHAIN
+    | typeof ChainId.HYPER_EVM
+    | typeof ChainId.BOTANIX,
 ): FactoryERC4626 {
   const factories = {
     [ChainId.BERACHAIN]: {
@@ -820,6 +824,18 @@ export function factoryERC4626(
           swapGasCostBuy: routeGasEstimates.HYPERBEAT_HBBTC_BUY,
           // Not used
           swapGasCostSell: routeGasEstimates.HYPERBEAT_HBBTC_SELL,
+        },
+      ],
+    },
+    [ChainId.BOTANIX]: {
+      vaults: [
+        {
+          address: STBTC_ADDRESS[ChainId.BOTANIX],
+          supportedDirection: ERC4626SupportedDirection.BOTH,
+          liquidityProvider:
+            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BOTANIX].STBTC,
+          swapGasCostBuy: routeGasEstimates.STBTC_DEPOSIT,
+          swapGasCostSell: routeGasEstimates.STBTC_REDEEM,
         },
       ],
     },
