@@ -20,7 +20,7 @@ import type {
   ExtractorAPIClient,
   PublicAPIClient,
   RouterAPIClient,
-  SupportedChainId,
+  SwapCheckerSupportedChainId,
 } from './config'
 import {
   extractorInsightsQuery,
@@ -40,7 +40,7 @@ export const testSwapSingle = async (
   amount: bigint,
   account: Address,
   isProd: boolean,
-  chainId: `${SupportedChainId}`,
+  chainId: SwapCheckerSupportedChainId,
   tokenSlotTracer: TokenSlotTracer,
   maxSlippage = 0.001,
   liquidityProviders: LiquidityProviders = [],

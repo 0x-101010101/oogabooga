@@ -6,6 +6,7 @@ import type { ExtractorAPI } from '@oogabooga/extractor-api/types'
 import {
   ChainId,
   HONEY_ADDRESS,
+  USDC_ADDRESS,
   USDT0_ADDRESS,
   WNATIVE_ADDRESS,
 } from '@oogabooga/graph'
@@ -25,14 +26,16 @@ export const {
   PORT,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
-  ROUTER_URL_MAINNET_PROD,
-  ROUTER_URL_MAINNET_DEV,
+  PUBLIC_API_KEY,
+
+  RPC_URL_MAINNET,
   EXTRACTOR_URL_MAINNET_PROD,
   EXTRACTOR_URL_MAINNET_DEV,
-  RPC_URL_MAINNET,
-  PUBLIC_API_KEY,
+  ROUTER_URL_MAINNET_PROD,
+  ROUTER_URL_MAINNET_DEV,
   PUBLIC_ROUTER_MAINNET_DEV,
   PUBLIC_ROUTER_MAINNET_PROD,
+
   RPC_URL_HYPE,
   EXTRACTOR_URL_HYPE_DEV,
   EXTRACTOR_URL_HYPE_PROD,
@@ -40,22 +43,37 @@ export const {
   PUBLIC_ROUTER_HYPE_PROD,
   ROUTER_URL_HYPE_PROD,
   ROUTER_URL_HYPE_DEV,
+
+  RPC_URL_BOTANIX,
+  EXTRACTOR_URL_BOTANIX_DEV,
+  EXTRACTOR_URL_BOTANIX_PROD,
+  PUBLIC_ROUTER_BOTANIX_DEV,
+  PUBLIC_ROUTER_BOTANIX_PROD,
 } = getEnvVarsWithBase({
   PORT: zPort(95),
+
   ROUTER_URL_MAINNET_PROD: z.url(),
   ROUTER_URL_MAINNET_DEV: z.url(),
   EXTRACTOR_URL_MAINNET_PROD: z.url(),
   EXTRACTOR_URL_MAINNET_DEV: z.url(),
   PUBLIC_ROUTER_MAINNET_DEV: z.url(),
   PUBLIC_ROUTER_MAINNET_PROD: z.url(),
+
   EXTRACTOR_URL_HYPE_PROD: z.url(),
   EXTRACTOR_URL_HYPE_DEV: z.url(),
   PUBLIC_ROUTER_HYPE_DEV: z.url(),
   PUBLIC_ROUTER_HYPE_PROD: z.url(),
   ROUTER_URL_HYPE_PROD: z.url(),
   ROUTER_URL_HYPE_DEV: z.url(),
+
+  EXTRACTOR_URL_BOTANIX_PROD: z.url(),
+  EXTRACTOR_URL_BOTANIX_DEV: z.url(),
+  PUBLIC_ROUTER_BOTANIX_DEV: z.url(),
+  PUBLIC_ROUTER_BOTANIX_PROD: z.url(),
+
   RPC_URL_MAINNET: z.url(),
   RPC_URL_HYPE: z.url(),
+  RPC_URL_BOTANIX: z.url(),
   PUBLIC_API_KEY: z.string(),
 })
 
@@ -68,8 +86,13 @@ export type Trades = {
   amount: bigint
 }[]
 
-export const supportedChainId = [ChainId.BERACHAIN, ChainId.HYPER_EVM] as const
-export type SupportedChainId = (typeof supportedChainId)[number]
+export const swapCheckerSupportedChainId = [
+  ChainId.BERACHAIN,
+  ChainId.HYPER_EVM,
+  ChainId.BOTANIX,
+] as const
+export type SwapCheckerSupportedChainId =
+  (typeof swapCheckerSupportedChainId)[number]
 
 type Config = {
   trades: Trades
@@ -137,7 +160,35 @@ export const CONFIG = {
     devPublicRouter: PUBLIC_ROUTER_HYPE_DEV,
     prodPublicRouter: PUBLIC_ROUTER_HYPE_PROD,
   },
-} satisfies Record<SupportedChainId, Config>
+  [ChainId.BOTANIX]: {
+    trades: [
+      {
+        tokenIn: WNATIVE_ADDRESS[ChainId.BOTANIX],
+        tokenOut: USDC_ADDRESS[ChainId.BOTANIX],
+        amount: parseEther('1'),
+      },
+      {
+        tokenIn: USDC_ADDRESS[ChainId.BOTANIX],
+        tokenOut: WNATIVE_ADDRESS[ChainId.BOTANIX],
+        amount: parseUnits('2', 6),
+      },
+    ],
+    client: createPublicClient({
+      transport: http(RPC_URL_BOTANIX),
+      batch: {
+        multicall: true,
+      },
+      chain: publicClientConfig[ChainId.BOTANIX].chain,
+    }),
+    // No router, only public api
+    prodRouter: '',
+    devRouter: '',
+    prodExtractor: EXTRACTOR_URL_BOTANIX_PROD,
+    devExtractor: EXTRACTOR_URL_BOTANIX_DEV,
+    devPublicRouter: PUBLIC_ROUTER_BOTANIX_DEV,
+    prodPublicRouter: PUBLIC_ROUTER_BOTANIX_PROD,
+  },
+} satisfies Record<SwapCheckerSupportedChainId, Config>
 
 export const getRouterAPIClient = (url: string) => treaty<RouterAPI>(url)
 
@@ -178,15 +229,27 @@ export const BALANCE_MAXIMUM = parseEther('1')
 
 export const BALANCE_TRACKING_THRESHOLD_BERA = parseEther('0.01')
 export const BALANCE_TRACKING_THRESHOLD_HYPE = parseEther('0.05')
-export const SUPPORTED_CHAIN_IDS = ['80094', '999'] as const
-export const DEAFAULT_CHAIN_ID = SUPPORTED_CHAIN_IDS[0]
 
-export const tokenSlotTracerHype = new TokenSlotTracer({
-  chainId: ChainId.HYPER_EVM,
-  debugClient: getDebugClient(ChainId.HYPER_EVM, RPC_URL_HYPE),
-})
+export function getTokenTracer(chainId: SwapCheckerSupportedChainId) {
+  switch (chainId) {
+    case ChainId.BOTANIX:
+      return new TokenSlotTracer({
+        chainId: ChainId.BOTANIX,
+        debugClient: getDebugClient(ChainId.BOTANIX, RPC_URL_BOTANIX),
+      })
+    case ChainId.BERACHAIN:
+      return new TokenSlotTracer({
+        chainId: ChainId.BERACHAIN,
+        debugClient: getDebugClient(ChainId.BERACHAIN, RPC_URL_MAINNET),
+      })
 
-export const tokenSlotTracerBera = new TokenSlotTracer({
-  chainId: ChainId.BERACHAIN,
-  debugClient: getDebugClient(ChainId.BERACHAIN, RPC_URL_MAINNET),
-})
+    case ChainId.HYPER_EVM:
+      return new TokenSlotTracer({
+        chainId: ChainId.HYPER_EVM,
+        debugClient: getDebugClient(ChainId.HYPER_EVM, RPC_URL_HYPE),
+      })
+
+    default:
+      throw chainId satisfies never
+  }
+}

@@ -3,6 +3,7 @@ import {
   t,
   tAddress,
   tBigIntInput,
+  tEnumNumberLiteral,
 } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import {
@@ -25,12 +26,11 @@ import {
   getExtractorAPIClient,
   getPublicAPIClient,
   getRouterAPIClient,
+  getTokenTracer,
   PORT,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
-  SUPPORTED_CHAIN_IDS,
-  tokenSlotTracerBera,
-  tokenSlotTracerHype,
+  swapCheckerSupportedChainId,
 } from './config'
 import { testGasEstimateSingle } from './gas-checker'
 import { testPricesReliability } from './price-checker'
@@ -41,11 +41,9 @@ createElysiaCore({
   logger,
   prefix: '',
 })
-  .decorate('tokenSlotTracerHype', tokenSlotTracerHype)
-  .decorate('tokenSlotTracerBera', tokenSlotTracerBera)
   .get(
     'swap',
-    async ({ error, query, tokenSlotTracerHype, tokenSlotTracerBera }) => {
+    async ({ error, query }) => {
       const config = CONFIG[query.chainId]
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
@@ -58,10 +56,8 @@ createElysiaCore({
       const extractor = getExtractorAPIClient(
         query.env === 'production' ? config.prodExtractor : config.devExtractor,
       )
-      const tokenSlotTracer =
-        Number(query.chainId) === ChainId.HYPER_EVM
-          ? tokenSlotTracerHype
-          : tokenSlotTracerBera
+      const tokenSlotTracer = getTokenTracer(query.chainId)
+
       const res = await Promise.all(
         config.trades.map((trade) =>
           testSwapSingle(
@@ -96,7 +92,7 @@ createElysiaCore({
     {
       query: t.Object({
         env: t.UnionEnum(['production', 'development']),
-        chainId: t.UnionEnum(SUPPORTED_CHAIN_IDS),
+        chainId: tEnumNumberLiteral(swapCheckerSupportedChainId),
         slippage: t.Optional(
           t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         ),
@@ -110,7 +106,7 @@ createElysiaCore({
   )
   .get(
     'swap/single',
-    async ({ error, query, tokenSlotTracerHype, tokenSlotTracerBera }) => {
+    async ({ error, query }) => {
       const config = CONFIG[query.chainId]
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
@@ -123,10 +119,7 @@ createElysiaCore({
       const extractor = getExtractorAPIClient(
         query.env === 'production' ? config.prodExtractor : config.devExtractor,
       )
-      const tokenSlotTracer =
-        Number(query.chainId) === ChainId.HYPER_EVM
-          ? tokenSlotTracerHype
-          : tokenSlotTracerBera
+      const tokenSlotTracer = getTokenTracer(query.chainId)
       const [success, res] = await testSwapSingle(
         config.client,
         router,
@@ -158,7 +151,7 @@ createElysiaCore({
     {
       query: t.Object({
         env: t.UnionEnum(['production', 'development']),
-        chainId: t.UnionEnum(SUPPORTED_CHAIN_IDS),
+        chainId: tEnumNumberLiteral(swapCheckerSupportedChainId),
         slippage: t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         tokenIn: tAddress(),
         tokenOut: tAddress(),
@@ -172,15 +165,12 @@ createElysiaCore({
   )
   .get(
     'gas',
-    async ({ error, query, tokenSlotTracerHype, tokenSlotTracerBera }) => {
+    async ({ error, query }) => {
       const config = CONFIG[query.chainId]
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
       )
-      const tokenSlotTracer =
-        Number(query.chainId) === ChainId.HYPER_EVM
-          ? tokenSlotTracerHype
-          : tokenSlotTracerBera
+      const tokenSlotTracer = getTokenTracer(query.chainId)
       const res = await Promise.all(
         config.trades.map((trade) =>
           testGasEstimateSingle(
@@ -207,7 +197,7 @@ createElysiaCore({
     {
       query: t.Object({
         env: t.UnionEnum(['production', 'development']),
-        chainId: t.UnionEnum(SUPPORTED_CHAIN_IDS),
+        chainId: tEnumNumberLiteral(swapCheckerSupportedChainId),
         slippage: t.Optional(
           t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         ),
@@ -216,15 +206,12 @@ createElysiaCore({
   )
   .get(
     'gas/single',
-    async ({ error, query, tokenSlotTracerHype, tokenSlotTracerBera }) => {
+    async ({ error, query }) => {
       const config = CONFIG[query.chainId]
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
       )
-      const tokenSlotTracer =
-        Number(query.chainId) === ChainId.HYPER_EVM
-          ? tokenSlotTracerHype
-          : tokenSlotTracerBera
+      const tokenSlotTracer = getTokenTracer(query.chainId)
       const [success, res] = await testGasEstimateSingle(
         config.client,
         router,
@@ -247,7 +234,7 @@ createElysiaCore({
     {
       query: t.Object({
         env: t.UnionEnum(['production', 'development']),
-        chainId: t.UnionEnum(SUPPORTED_CHAIN_IDS),
+        chainId: tEnumNumberLiteral(swapCheckerSupportedChainId),
         slippage: t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         tokenIn: tAddress(),
         tokenOut: tAddress(),
@@ -362,7 +349,7 @@ createElysiaCore({
     {
       query: t.Object({
         env: t.UnionEnum(['production', 'development']),
-        chainId: t.UnionEnum(SUPPORTED_CHAIN_IDS),
+        chainId: tEnumNumberLiteral(swapCheckerSupportedChainId),
         slippage: t.Optional(
           t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         ),

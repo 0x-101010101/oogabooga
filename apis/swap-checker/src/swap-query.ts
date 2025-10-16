@@ -11,6 +11,7 @@ import type {
   ExtractorAPIClient,
   PublicAPIClient,
   RouterAPIClient,
+  SwapCheckerSupportedChainId,
 } from './config'
 import { PUBLIC_API_KEY } from './config'
 
@@ -33,7 +34,7 @@ export async function internalRouterSwapQuery(
     maxSlippage: number
     liquidityProviders: LiquidityProviders
     isProd: boolean
-    chainId: string
+    chainId: SwapCheckerSupportedChainId
   },
 ) {
   const [err, swapQuery] = await safeTimeoutPromise(
@@ -145,7 +146,7 @@ export async function publicRouterSwapQuery(
     maxSlippage: number
     liquidityProviders: LiquidityProviders
     isProd: boolean
-    chainId: string
+    chainId: SwapCheckerSupportedChainId
   },
 ) {
   const [err, result] = await safeTimeoutPromise(

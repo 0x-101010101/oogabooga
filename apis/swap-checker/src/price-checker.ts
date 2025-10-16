@@ -5,7 +5,7 @@ import { type Address, erc20Abi, type PublicClient } from 'viem'
 import type {
   PublicAPIClient,
   RouterAPIClient,
-  SupportedChainId,
+  SwapCheckerSupportedChainId,
 } from './config'
 import {
   internalRouterPriceQuery,
@@ -24,7 +24,7 @@ export const testPricesReliability = async (
   amount: bigint,
   account: Address,
   isProd: boolean,
-  chainId: `${SupportedChainId}`,
+  chainId: SwapCheckerSupportedChainId,
   maxSlippage = 0.001,
   liquidityProviders: LiquidityProviders = [],
   deviationTolerance = 0.01,
