@@ -63,6 +63,7 @@ enum UniV3PoolWatcherStatus {
 export const UniV3SupportedChainIds = [
   ChainId.BERACHAIN,
   ChainId.HYPER_EVM,
+  ChainId.BOTANIX,
 ] as const
 
 export type UniV3SupportedChainIds = (typeof UniV3SupportedChainIds)[number]

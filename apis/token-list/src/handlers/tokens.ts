@@ -3,22 +3,10 @@ import { Native } from '@oogabooga/graph'
 import { TOKEN_LIST_SUPPORTED_CHAIN_IDS } from '@oogabooga/tokens'
 import { getAddress } from 'viem'
 import { DEFAULT_CHAIN_ID, tokenService } from '../config'
-import { ClientService } from '../types'
 
 const tokenListQuerySchema = t.Object({
   chainId: t.Optional(
     tEnumNumberLiteral(TOKEN_LIST_SUPPORTED_CHAIN_IDS, DEFAULT_CHAIN_ID),
-  ),
-  client: t.Optional(
-    t.Union(
-      [
-        t.Literal(ClientService.SWAP, { title: 'Swap' }),
-        t.Literal(ClientService.TRADE_A_THON, { title: 'Trade-A-Thon' }),
-      ],
-      {
-        example: ClientService.TRADE_A_THON,
-      },
-    ),
   ),
 })
 

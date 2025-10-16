@@ -48,7 +48,8 @@ export const {
   BROADCAST_URL: z.url(),
 })
 
-export const ALL_TOKENS_AS_BASE = CHAIN_ID === ChainId.HYPER_EVM
+export const ALL_TOKENS_AS_BASE =
+  CHAIN_ID === ChainId.HYPER_EVM || CHAIN_ID === ChainId.BOTANIX
 
 export const workerPath =
   NODE_ENV === 'local'

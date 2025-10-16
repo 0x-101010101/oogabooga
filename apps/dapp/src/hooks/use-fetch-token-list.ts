@@ -1,4 +1,3 @@
-import { ClientService } from '@oogabooga/token-list-api/types'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
 import { getTokenList } from '@/api/ob-api/ob-api'
@@ -16,11 +15,7 @@ type useTokenListResult = {
   isFetching: boolean
 }
 
-export const useFetchTokenList = ({
-  client = ClientService.SWAP,
-}: {
-  client?: ClientService
-}): useTokenListResult => {
+export const useFetchTokenList = (): useTokenListResult => {
   const setTokenList = useOBStore.use.setTokenList()
   const userTokens = useOBPersistedStore.use.userTokens()
   const removeMainListDuplicates =
@@ -33,7 +28,7 @@ export const useFetchTokenList = ({
     error: getTokenListError,
   } = useQuery({
     queryKey: ['getTokenList', chainIdKey],
-    queryFn: () => getTokenList(chainIdKey, client),
+    queryFn: () => getTokenList(chainIdKey),
   })
 
   // filter duplicates

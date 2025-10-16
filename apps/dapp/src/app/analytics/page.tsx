@@ -4,7 +4,7 @@ import PatternLayout from '@/components/layouts/pattern-layout'
 import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
 
 const Page = () => {
-  useFetchTokenList({})
+  useFetchTokenList()
 
   return (
     <PatternLayout>

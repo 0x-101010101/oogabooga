@@ -20,6 +20,7 @@ import {
   ORIBGT_ADDRESS,
   OSBGT_ADDRESS,
   PBERA_ADDRESS,
+  PBTC_ADDRESS,
   ST_HYPE_ADDRESS,
   SWBERA_ADDRESS,
   UBTC_ADDRESS,
@@ -192,9 +193,20 @@ export const WHYPE = addressMapToTokenMap(
   WHYPE_ADDRESS,
 ) as Record<keyof typeof WHYPE_ADDRESS, Token>
 
+export const PBTC = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'pBTC',
+    name: 'Pegged Bitcoin',
+    tags: ['bluechip'],
+  },
+  PBTC_ADDRESS,
+) as Record<keyof typeof PBTC_ADDRESS, Token>
+
 export const WNATIVE = {
   ...WBERA,
   ...WHYPE,
+  ...PBTC,
 }
 
 export const HONEY: Record<keyof typeof HONEY_ADDRESS, Token> =

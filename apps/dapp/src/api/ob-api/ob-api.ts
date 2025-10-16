@@ -4,10 +4,7 @@ import type { IndexerAPI, TimeUnit } from '@oogabooga/indexer/types'
 import type { InfoApi } from '@oogabooga/info-api'
 import type { MetaAPI } from '@oogabooga/meta-api/types'
 import type { RouterAPI } from '@oogabooga/router-api/types'
-import type {
-  ClientService,
-  TokenListAPI,
-} from '@oogabooga/token-list-api/types'
+import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 // import { isTwapApiSupportedChainId } from '@oogabooga/twap'
 import type {
   BrahmaDeploymentParams,
@@ -77,15 +74,11 @@ export const getAggregators = async (chainId: SupportedChainIds) => {
   return data
 }
 
-export const getTokenList = async (
-  chainId: SupportedChainIds,
-  client: ClientService,
-) => {
+export const getTokenList = async (chainId: SupportedChainIds) => {
   const tokenListClient = getTokenListClient(chainId)
   const tokens = await tokenListClient['token-list'].tokens.get({
     query: {
       chainId: chainId,
-      client,
     },
   })
   return tokens.data
@@ -94,13 +87,11 @@ export const getTokenList = async (
 export const getToken = async (
   address: Address,
   chainId: SupportedChainIds,
-  client: ClientService,
 ) => {
   const tokenListClient = getTokenListClient(chainId)
   const tokens = await tokenListClient['token-list'].tokens.get({
     query: {
       chainId: chainId,
-      client,
     },
   })
 

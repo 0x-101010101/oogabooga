@@ -1,9 +1,8 @@
 import { ChainId } from '@oogabooga/graph/chain'
-import type { ExtractorSupportedChainId } from '@oogabooga/graph/config'
-import { getExtractorClient } from '../config'
+import { getExtractorClient, type IndexerSupportedChainIds } from '../config'
 
 export const getIntegrations = async (
-  _chainId?: ExtractorSupportedChainId,
+  _chainId?: IndexerSupportedChainIds,
 ): Promise<string> => {
   const chainId = _chainId ?? ChainId.BERACHAIN
   const extractorClient = getExtractorClient(chainId)

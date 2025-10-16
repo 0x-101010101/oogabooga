@@ -41,6 +41,17 @@ const RAW = [
     name: 'Hyperliquid',
     shortName: 'hype',
   },
+  {
+    chainId: 3637,
+    nativeCurrency: {
+      decimals: 18,
+      name: 'BTC',
+      symbol: 'BTC',
+      tokenURI: 'https://images.oogabooga.io/botanix-btc.png',
+    },
+    name: 'Botanix',
+    shortName: 'btc',
+  },
 ] as const
 
 type Data = (typeof RAW)[number]

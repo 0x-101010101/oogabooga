@@ -166,6 +166,18 @@ const nonProdRouterConfig = {
       feeThreshold: BigInt(0.0015e18),
     },
   },
+  [ChainId.BOTANIX]: {
+    blacklistPools: [].map((x) => getAddress(x)),
+    gasLimit: undefined,
+    gasMargin: 35,
+    pricingMode: 'stable',
+    poolLiquidityFilter: {
+      minLiquidityUSD: 1_000,
+      stablePricingBase: USDC_ADDRESS[ChainId.BOTANIX],
+    },
+    // No fees set up yet
+    swapFee: undefined,
+  },
   [ChainId.HYPER_EVM]: {
     blacklistPools: [
       '0x78356c061BdA8FCe7959d04BCd59072B6F7b76A5',
@@ -244,6 +256,18 @@ const prodRouterConfig = {
       feePercentage: 0.00069,
       feeThreshold: BigInt(0.0015e18),
     },
+  },
+  [ChainId.BOTANIX]: {
+    blacklistPools: [].map((x) => getAddress(x)),
+    gasLimit: undefined,
+    gasMargin: 35,
+    pricingMode: 'stable',
+    poolLiquidityFilter: {
+      minLiquidityUSD: 1_000,
+      stablePricingBase: USDC_ADDRESS[ChainId.BOTANIX],
+    },
+    // No fees set up yet
+    swapFee: undefined,
   },
   [ChainId.HYPER_EVM]: {
     blacklistPools: [

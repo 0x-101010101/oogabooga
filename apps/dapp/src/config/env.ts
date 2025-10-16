@@ -1,16 +1,18 @@
 import { getChain, hyperEvm } from '@oogabooga/core'
-import type { TokenListSupportedChain } from '@oogabooga/tokens'
 import type { Address } from 'viem'
-import { berachain, type berachainBepolia } from 'viem/chains'
+import { berachain } from 'viem/chains'
 import type { Rpc } from '@/lib/types'
 
 if (!process.env.NEXT_PUBLIC_APP_CHAIN_ID) {
   throw new Error('Missing NEXT_PUBLIC_APP_CHAIN_ID')
 }
 
+const DAPP_SUPPORTED_CHAIN_IDS = [berachain.id, hyperEvm.id] as const
+export type DappSupportedChainIds = (typeof DAPP_SUPPORTED_CHAIN_IDS)[number]
+
 export const DEFAULT_CHAIN_ID = Number(
   process.env.NEXT_PUBLIC_APP_CHAIN_ID,
-) as Exclude<TokenListSupportedChain, typeof berachainBepolia.id>
+) as DappSupportedChainIds
 
 const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development'
 export const IS_DEV_ENV = VERCEL_ENV === 'development'

@@ -7,7 +7,7 @@ import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
 
 const TradePage = () => {
   useFetchLiquidityProviders()
-  useFetchTokenList({})
+  useFetchTokenList()
   useTokenNotifications()
 
   return <SwapFormWrapper />

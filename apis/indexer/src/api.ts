@@ -1,6 +1,6 @@
 import { Elysia } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import { ANALYTICS_SUPPORTED_CHAIN_IDS } from './config'
+import { INDEXER_SUPPORTED_CHAIN_IDS } from './config'
 import { coreDb, ponderDb } from './db'
 import {
   analyticsChainIdQuery,
@@ -12,13 +12,10 @@ import { APYCalculator } from './service/apy'
 import { getIntegrations } from './service/extractor'
 
 const swapAnalytics = new SwapAnalytics(coreDb, ponderDb)
+const apyCalculator = new APYCalculator(coreDb)
 
 export const index = new Elysia()
-  .decorate({
-    apyCalculator: new APYCalculator(coreDb),
-    swapAnalytics,
-  })
-  .get('/apy', async ({ set, apyCalculator }) => {
+  .get('/apy', async ({ set }) => {
     set.headers['cache-control'] = `no-cache`
 
     const apy = await apyCalculator.getAPY()
@@ -30,7 +27,7 @@ export const index = new Elysia()
         appUser
           .get(
             '/returning',
-            async ({ query, status, set, swapAnalytics }) => {
+            async ({ query, status, set }) => {
               set.headers['cache-control'] =
                 's-maxage=300, stale-while-revalidate=86400'
 
@@ -49,7 +46,7 @@ export const index = new Elysia()
           )
           .get(
             '/new',
-            async ({ query, status, set, swapAnalytics }) => {
+            async ({ query, status, set }) => {
               set.headers['cache-control'] =
                 's-maxage=300, stale-while-revalidate=86400'
 
@@ -73,7 +70,7 @@ export const index = new Elysia()
           )
           .get(
             '/total',
-            async ({ query, status, set, swapAnalytics }) => {
+            async ({ query, status, set }) => {
               set.headers['cache-control'] =
                 's-maxage=300, stale-while-revalidate=86400'
 
@@ -98,12 +95,7 @@ export const index = new Elysia()
       )
       .get(
         '/tokens-volume',
-        async ({
-          query: { interval, chainId },
-          status,
-          set,
-          swapAnalytics,
-        }) => {
+        async ({ query: { interval, chainId }, status, set }) => {
           set.headers['cache-control'] =
             's-maxage=300, stale-while-revalidate=86400'
           const volumesByToken = await swapAnalytics.getTotalVolumeByToken(
@@ -123,7 +115,7 @@ export const index = new Elysia()
         appTx
           .get(
             '',
-            async ({ query, set, status, swapAnalytics }) => {
+            async ({ query, set, status }) => {
               set.headers['cache-control'] =
                 's-maxage=300, stale-while-revalidate=86400'
 
@@ -147,7 +139,7 @@ export const index = new Elysia()
           )
           .get(
             '/history',
-            async ({ set, query, status, swapAnalytics }) => {
+            async ({ set, query, status }) => {
               set.headers['cache-control'] =
                 's-maxage=3, stale-while-revalidate=60'
 
@@ -173,7 +165,7 @@ export const index = new Elysia()
       )
       .get(
         '/general/landing-page',
-        async ({ status, query, set, swapAnalytics }) => {
+        async ({ status, query, set }) => {
           set.headers['cache-control'] =
             's-maxage=15, stale-while-revalidate=120'
 
@@ -193,36 +185,32 @@ export const index = new Elysia()
         },
         { query: analyticsChainIdQuery },
       )
-      .get(
-        '/general/landing-page-combined',
-        async ({ status, set, swapAnalytics }) => {
-          set.headers['cache-control'] =
-            's-maxage=15, stale-while-revalidate=120'
+      .get('/general/landing-page-combined', async ({ status, set }) => {
+        set.headers['cache-control'] = 's-maxage=15, stale-while-revalidate=120'
 
-          const integrationsQuery = ANALYTICS_SUPPORTED_CHAIN_IDS.map((c) =>
-            getIntegrations(c),
-          )
+        const integrationsQuery = INDEXER_SUPPORTED_CHAIN_IDS.map((c) =>
+          getIntegrations(c),
+        )
 
-          const [generalStats, ...integrationResults] = await Promise.all([
-            swapAnalytics.getLandingPageStats(),
-            ...integrationsQuery,
-          ])
+        const [generalStats, ...integrationResults] = await Promise.all([
+          swapAnalytics.getLandingPageStats(),
+          ...integrationsQuery,
+        ])
 
-          if (generalStats === null) {
-            return status(500, 'Analytics could not be calculated')
-          }
+        if (generalStats === null) {
+          return status(500, 'Analytics could not be calculated')
+        }
 
-          return {
-            ...generalStats,
-            integrations: integrationResults
-              .reduce((sum, val) => sum + Number(val), 0)
-              .toString(),
-          }
-        },
-      )
+        return {
+          ...generalStats,
+          integrations: integrationResults
+            .reduce((sum, val) => sum + Number(val), 0)
+            .toString(),
+        }
+      })
       .get(
         '/general',
-        async ({ status, query, set, swapAnalytics }) => {
+        async ({ status, query, set }) => {
           set.headers['cache-control'] =
             's-maxage=15, stale-while-revalidate=120'
           const generalStats = await swapAnalytics.getGeneralStats(
@@ -237,7 +225,7 @@ export const index = new Elysia()
         },
         { query: analyticsChainIdQuery },
       )
-      .get('/admin/slippage', async ({ swapAnalytics }) => ({
+      .get('/admin/slippage', async () => ({
         totalPositiveSlippage:
           await swapAnalytics.getTotalPositiveSlippageOfKnownTokens(),
         totalVolume: await swapAnalytics.getTotalVolumeOfKnownTokens(),

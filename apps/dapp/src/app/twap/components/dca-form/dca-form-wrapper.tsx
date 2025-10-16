@@ -14,7 +14,7 @@ import {
 import { useOBStore } from '@/store/store'
 
 const DcaFormWrapper = () => {
-  useFetchTokenList({})
+  useFetchTokenList()
   useTokenNotifications()
 
   const {

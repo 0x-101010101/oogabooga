@@ -397,4 +397,5 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
       decimals: 18,
     }),
   ],
+  [ChainId.BOTANIX]: [WNATIVE[ChainId.BOTANIX], USDC[ChainId.BOTANIX]],
 }

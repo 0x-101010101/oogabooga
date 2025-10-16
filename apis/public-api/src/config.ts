@@ -59,7 +59,9 @@ export const ROUTER_ADDRESS: Address = OB_ROUTER_ADDRESS[CHAIN_ID]
 export const EXECUTOR_ADDRESS: Address = OB_EXECUTOR_ADDRESS[CHAIN_ID]
 export const IS_PROD = NODE_ENV === 'production'
 
-export const ALL_TOKENS_AS_BASE = CHAIN_ID === ChainId.HYPER_EVM
+// TODO: move this to config-manager
+export const ALL_TOKENS_AS_BASE =
+  CHAIN_ID === ChainId.HYPER_EVM || CHAIN_ID === ChainId.BOTANIX
 
 export const workerPath =
   NODE_ENV === 'local'
@@ -81,6 +83,10 @@ export const PROD_DOMAIN: Record<
   [ChainId.HYPER_EVM]: {
     url: 'https://hyperevm.api.oogabooga.io',
     description: 'HyperEVM API',
+  },
+  [ChainId.BOTANIX]: {
+    url: 'https://botanix.api.oogabooga.io',
+    description: 'Botanix API',
   },
 }
 

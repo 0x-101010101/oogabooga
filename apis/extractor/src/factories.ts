@@ -1040,3 +1040,29 @@ export function factoryVKHype(): FactoryBoringVault {
     liquidityProvider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].VKHYPE,
   }
 }
+
+/**
+ * Algebra v1.2.2
+ */
+export function factoryArch(): FactoryAlgebraDymamicFee {
+  return {
+    address: '0x57Fd247Ce7922067710452923806F52F4b1c2D34',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BOTANIX].Arch,
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
+  } as const
+}
+
+export function factoryBitzyV3(): FactoryV3 {
+  return {
+    address: '0x57Fd247Ce7922067710452923806F52F4b1c2D34',
+    // Not needed anymore
+    deploymentConfig: {
+      initCodeHash: '0x',
+      kind: 'standard',
+    },
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BOTANIX].BitzyV3,
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
+  } as const
+}

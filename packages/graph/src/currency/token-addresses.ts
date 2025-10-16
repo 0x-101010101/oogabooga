@@ -17,9 +17,14 @@ export const WHYPE_ADDRESS = {
   [ChainId.HYPER_EVM]: '0x5555555555555555555555555555555555555555',
 } as const
 
+export const PBTC_ADDRESS = {
+  [ChainId.BOTANIX]: '0x0D2437F93Fed6EA64Ef01cCde385FB1263910C56',
+} as const
+
 export const WNATIVE_ADDRESS = {
   ...WBERA_ADDRESS,
   ...WHYPE_ADDRESS,
+  ...PBTC_ADDRESS,
 } as const
 
 export const HONEY_ADDRESS = {
@@ -29,6 +34,7 @@ export const HONEY_ADDRESS = {
 
 export const USDC_ADDRESS = {
   [ChainId.BERACHAIN]: '0x549943e04f40284185054145c6E4e9568C1D3241',
+  [ChainId.BOTANIX]: '0x29eE6138DD4C9815f46D34a4A1ed48F46758A402',
 } as const
 
 export const USDT0_ADDRESS = {

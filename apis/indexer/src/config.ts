@@ -4,12 +4,15 @@ import { treaty } from '@oogabooga/core/edenTreaty'
 import { z } from '@oogabooga/core/zod'
 import type { ExtractorAPI } from '@oogabooga/extractor-api/types'
 import { ChainId } from '@oogabooga/graph/chain'
-import type { ExtractorSupportedChainId } from '@oogabooga/graph/config'
 import type { Address } from 'viem'
 
 export const zIndexerSupportedChainIds = z
   .enum(ChainId)
   .extract(['BERACHAIN', 'HYPER_EVM'])
+
+export const INDEXER_SUPPORTED_CHAIN_IDS = Object.values(
+  zIndexerSupportedChainIds.enum,
+)
 
 export const {
   CHAIN_ID,
@@ -40,10 +43,7 @@ export const {
   PONDER_SCHEMA_ID: z.string(),
 })
 
-export const ANALYTICS_SUPPORTED_CHAIN_IDS = [
-  ChainId.HYPER_EVM,
-  ChainId.BERACHAIN,
-] as const
+export type IndexerSupportedChainIds = z.infer<typeof zIndexerSupportedChainIds>
 
 export const STATS_CACHE_INTERVALS = 60 * 60 // 1hr
 
@@ -61,13 +61,11 @@ export const OB_TRADING_LEDGER_CONTRACT =
 export const OB_TRADING_DISTRIBUTION_AMOUNT =
   globalConfigs[NODE_ENV].tradingCompetitionStartingBalance
 
-export const ExtractorUrlToChainId: Record<ExtractorSupportedChainId, string> =
-  {
-    [ChainId.BERACHAIN]: EXTRACTOR_URL,
-    [ChainId.BERACHAIN_BEPOLIA]: EXTRACTOR_URL,
-    [ChainId.HYPER_EVM]: EXTRACTOR_URL_HYPER_EVM,
-  }
-export const getExtractorClient = (chainId: ExtractorSupportedChainId) => {
+export const ExtractorUrlToChainId: Record<IndexerSupportedChainIds, string> = {
+  [ChainId.BERACHAIN]: EXTRACTOR_URL,
+  [ChainId.HYPER_EVM]: EXTRACTOR_URL_HYPER_EVM,
+}
+export const getExtractorClient = (chainId: IndexerSupportedChainIds) => {
   return treaty<ExtractorAPI>(ExtractorUrlToChainId[chainId])
 }
 

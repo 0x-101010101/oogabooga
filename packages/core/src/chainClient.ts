@@ -71,54 +71,15 @@ export const hyperEvm = defineChain({
   },
 })
 
-export const berachainTestnetcArtio = defineChain({
-  id: 80000,
-  name: 'Berachain cArtio',
-  nativeCurrency: {
-    decimals: 18,
-    name: 'BERA Token',
-    symbol: 'BERA',
-  },
-  contracts: {
-    multicall3: {
-      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
-      blockCreated: 121028,
-    },
-  },
-  rpcUrls: {
-    default: {
-      http: ['https://woodbeard-eth-cartio.berachain.com/'],
-    },
-    public: {
-      http: ['https://woodbeard-eth-cartio.berachain.com/'],
-    },
-  },
-  blockExplorers: {
-    default: { name: 'BeraTrail', url: 'https://80000.testnet.routescan.io/' },
-  },
-  testnet: true,
-})
-
 export const getAccount = (privateKey: Hex) => privateKeyToAccount(privateKey)
 
 export const getChain = (chainId: number) => {
-  for (const chain of Object.values(chains)) {
-    if (chainId === hyperEvm.id) return hyperEvm
+  // Exception as hyperevm cannot be found
+  if (chainId === hyperEvm.id) return hyperEvm
 
-    if ('id' in chain) {
-      if (chain.id === chainId) {
-        return chain
-      } else if (chainId === berachainTestnetcArtio.id) {
-        return berachainTestnetcArtio
-      } else if (chainId === chains.berachain.id) {
-        return chains.berachain
-      } else if (chainId === hyperEvm.id) {
-        return hyperEvm
-      }
-    }
-  }
-
-  throw new Error(`Chain with id ${chainId} not found`)
+  const chain = Object.values(chains).find((chain) => chain.id === chainId)
+  if (!chain) throw new Error(`Chain with id ${chainId} not found`)
+  return chain
 }
 
 export const getDebugClient = (chainId: number, rpcUrl: string) => {

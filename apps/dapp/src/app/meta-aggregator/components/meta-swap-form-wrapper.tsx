@@ -15,7 +15,7 @@ const MetaSwapFormWrapper = ({
 }: MetaSwapFormWrapperProps) => {
   const { data: tradeData, gasEstimation } = useMetaAggTradeData()
 
-  useFetchTokenList({})
+  useFetchTokenList()
 
   const isRefreshing = useOBStore.use.isRefreshing()
   const isUserOutOfTab = useOBStore.use.isUserOutOfTab()

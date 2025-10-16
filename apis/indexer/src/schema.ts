@@ -1,11 +1,13 @@
-import { t, tAddress, tEnumNumberLiteral, tHex } from '@oogabooga/core/elysia'
-import { ChainId } from '@oogabooga/graph/chain'
-import { ANALYTICS_SUPPORTED_CHAIN_IDS } from './config'
+import { t, tAddress, tHex } from '@oogabooga/core/elysia'
+import { ChainId } from '@oogabooga/graph'
+import { zIndexerSupportedChainIds } from './config'
 import { timeUnit } from './types'
 
-export const analyticsSupportedchainIdschema = tEnumNumberLiteral(
-  ANALYTICS_SUPPORTED_CHAIN_IDS,
-  ChainId.BERACHAIN,
+export const analyticsSupportedchainIdschema = t.Enum(
+  zIndexerSupportedChainIds.enum,
+  {
+    default: ChainId.BERACHAIN,
+  },
 )
 
 export const analyticsChainIdQuery = t.Optional(

@@ -11,7 +11,7 @@ import useDebouncedValue from '@/hooks/use-debounced-value'
 import { useFetchTokenList } from '@/hooks/use-fetch-token-list'
 
 const Page = () => {
-  useFetchTokenList({})
+  useFetchTokenList()
 
   const [currentTab, setCurrentTab] = useState(HISTORY_TABLE_TABS[0].value)
 

@@ -105,6 +105,11 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     Nabla: 'Nabla',
     VKHYPE: 'vkHYPE',
   },
+  [ChainId.BOTANIX]: {
+    NativeWrap: 'NativeWrap',
+    Arch: 'Arch',
+    BitzyV3: 'BitzyV3',
+  },
 } as const
 
 export type ChainLiquidityProviders<T extends ChainId = ChainId> =
@@ -121,6 +126,9 @@ export function tLiquidityProvidersSchema(chainId: ChainId) {
       return t.Array(t.Enum(LIQUIDITY_PROVIDERS_BY_CHAIN[chainId]))
     }
     case ChainId.HYPER_EVM: {
+      return t.Array(t.Enum(LIQUIDITY_PROVIDERS_BY_CHAIN[chainId]))
+    }
+    case ChainId.BOTANIX: {
       return t.Array(t.Enum(LIQUIDITY_PROVIDERS_BY_CHAIN[chainId]))
     }
     default: {

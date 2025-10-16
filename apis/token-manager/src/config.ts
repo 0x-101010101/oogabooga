@@ -5,7 +5,7 @@ import { createCoreDb } from '@oogabooga/database'
 import { ChainId } from '@oogabooga/graph/chain'
 import { type TokenListSupportedChain, TokenService } from '@oogabooga/tokens'
 import { createPublicClient, http, type PublicClient } from 'viem'
-import { berachain, berachainBepolia } from 'viem/chains'
+import { berachain, berachainBepolia, botanix } from 'viem/chains'
 
 export const {
   NODE_ENV,
@@ -42,6 +42,10 @@ export const publicClients = {
   [ChainId.HYPER_EVM]: createPublicClient({
     chain: hyperEvm,
     transport: http(RPC_URL_HYPEREVM),
+  }),
+  [ChainId.BOTANIX]: createPublicClient({
+    chain: botanix,
+    transport: http(),
   }),
 } satisfies Record<TokenListSupportedChain, PublicClient>
 

@@ -10,4 +10,5 @@ export const STABLES: { [chain in ChainId]: Token[] } = {
   ],
   [ChainId.BERACHAIN_BEPOLIA]: [HONEY[ChainId.BERACHAIN_BEPOLIA]],
   [ChainId.HYPER_EVM]: [USDT0[ChainId.HYPER_EVM]],
+  [ChainId.BOTANIX]: [USDC[ChainId.BOTANIX]],
 } as const

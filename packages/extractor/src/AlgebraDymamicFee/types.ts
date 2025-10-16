@@ -62,6 +62,7 @@ export interface AlgebraDymamicFeePoolSelfState {
 export const AlgebraDymamicFeeSupportedChainIds = [
   ChainId.BERACHAIN,
   ChainId.HYPER_EVM,
+  ChainId.BOTANIX,
 ] as const
 
 export type AlgebraDymamicFeeSupportedChainIds =
