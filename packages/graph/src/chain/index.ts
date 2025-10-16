@@ -47,7 +47,6 @@ const RAW = [
       decimals: 18,
       name: 'BTC',
       symbol: 'BTC',
-      tokenURI: 'https://images.oogabooga.io/botanix-btc.png',
     },
     name: 'Botanix',
     shortName: 'btc',
