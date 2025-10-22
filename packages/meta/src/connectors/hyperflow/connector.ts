@@ -21,7 +21,7 @@ export class HyperflowConnector implements AggregatorConnector {
     const { tokenIn, tokenOut, amount, to, maxSlippage, timeout } = params
 
     const queryParams = new URLSearchParams({
-      slippage: (maxSlippage / 100).toString(),
+      slippage: maxSlippage.toString(),
       tokenIn: isAddressEqual(tokenIn, zeroAddress)
         ? NATIVE_TOKEN_ADDRESS
         : tokenIn,
