@@ -171,7 +171,7 @@ export function brownFiV2Factory(chainId: BrownFiV2ChainId): BrownFiV2Factory {
     router: BROWNFI_ROUTER_V2_ADDRESS[chainId],
     address: BROWNFI_FACTORY_V2_ADDRESS[chainId],
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BrownFiV2,
-    priceUpdateInterval: 5_000,
+    priceUpdateInterval: 1_000,
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
     pythRetryInterval: PYTH_RETRY_INTERVAL,
     updatePriceFromApi: BROWNFI_V2_UPDATE_PRICE_FROM_API[chainId],
