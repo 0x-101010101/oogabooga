@@ -233,7 +233,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryHybraV2(),
       factoryRamsesV2(),
     ],
-    factoryBrownFiV2: IS_PROD ? undefined : brownFiV2Factory(ChainId.HYPER_EVM),
+    factoryBrownFiV2: brownFiV2Factory(ChainId.HYPER_EVM),
     factoryCurveV2: factoryCurveV2(),
     factoryWoofi: IS_PROD ? undefined : factoryWoofi(ChainId.HYPER_EVM),
     factoryKhype: factoryKHype(),
