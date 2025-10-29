@@ -250,7 +250,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryWHLP(),
       factoryVKHype(),
     ],
-    factoryBlueberry: IS_PROD ? undefined : factoryBlueberry(),
+    factoryBlueberry: factoryBlueberry(),
     factoryBalancerV3Weighted: factoryBalancerV3Weighted(),
     factoryNabla: factoryNabla(ChainId.HYPER_EVM),
     tickHelperContractV3: '0x8F1eA97FfDfEDA3bE7EabfED95eF49f909b2975A',

@@ -80,6 +80,24 @@ describe('BlueberryRPool', () => {
     expect(value.out).toBe(Number('10118470.000000002'))
   })
 
+  it('should throw error calcOutByIn bbHLP->USDT0 amount > maxRedeemable', () => {
+    const maxRedeemable = BigInt('386089228867769850520')
+    pool = new BlueberryRPool(
+      zeroAddress, // router
+      tokenBase(
+        'Blueberry HLP',
+        '0x4bB19336C973506B9405Db586b7AEE302a7CbCFc',
+        18,
+      ),
+      tokenBase('USDT0', '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb', 6),
+      1.0118470000000002,
+      maxRedeemable, // maxRedeemable
+      10000000000000000000n, // minDeposit
+    )
+    // Calculate amountIn that will result in out > maxRedeemable
+    expect(() => pool.calcOutByIn(Number(maxRedeemable) + 1, true)).toThrow()
+  })
+
   it('should calcInByOut USDeOFT->bbHLP', () => {
     pool = new BlueberryRPool(
       zeroAddress, // router

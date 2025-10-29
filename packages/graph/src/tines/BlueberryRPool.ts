@@ -74,7 +74,7 @@ export class BlueberryRPool extends RPool {
     // redeem
     if (
       this.token0.address === BBHLP_ADDRESS[ChainId.HYPER_EVM] &&
-      out > this.maxRedeemable
+      amountIn > this.maxRedeemable
     ) {
       throw new LowLiquidityError(
         this.uniqueID(),
