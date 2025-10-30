@@ -607,6 +607,31 @@ export function factoryKittenSwapV3(): FactoryV3 {
   }
 }
 
+export function factoryHybraV4(): FactoryV3 {
+  return {
+    address: '0x32b9dA73215255d50D84FeB51540B75acC1324c2',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].Hybra4,
+    useTickSpacingAsKey: true,
+    feeSpacingMap: {
+      100: 1,
+      500: 10,
+      2500: 50,
+      5000: 100,
+      10000: 200,
+      // TODO: consider what to do with super high tick spacing
+      // 10000: 2000,
+    },
+    // TODO: remove
+    deploymentConfig: {
+      kind: 'clone',
+      poolImplementation: '0x0',
+    },
+    tickLens: OB_READER_ADDRESS[ChainId.HYPER_EVM],
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
+  }
+}
+
 /**
  * Algebra v1.2.2
  */

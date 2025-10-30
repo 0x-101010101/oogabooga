@@ -3,10 +3,7 @@ import { logger } from '@oogabooga/core/logger'
 import { slot0Abi, slot0KittenSwapV3PoolAbi } from '@oogabooga/graph/abi'
 import { ChainId } from '@oogabooga/graph/chain'
 import type { Token } from '@oogabooga/graph/currency'
-import {
-  LIQUIDITY_PROVIDERS_BY_CHAIN,
-  UniV3PoolCode,
-} from '@oogabooga/graph/router'
+import { UniV3PoolCode } from '@oogabooga/graph/router'
 import { type CLTick, UniV3Pool } from '@oogabooga/graph/tines'
 import { type Address, parseAbiItem } from 'abitype'
 import { decodeEventLog, erc20Abi, type Log } from 'viem'
@@ -126,11 +123,9 @@ export class UniV3PoolWatcher extends EventEmitter {
       if (this.busyCounter) this.busyCounter.inc()
       try {
         for (;;) {
-          const abi =
-            this.factory.provider ===
-            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapV3
-              ? slot0KittenSwapV3PoolAbi
-              : slot0Abi
+          const abi = this.factory.useTickSpacingAsKey
+            ? slot0KittenSwapV3PoolAbi
+            : slot0Abi
           const {
             blockNumber,
             returnValues: [

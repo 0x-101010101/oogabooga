@@ -104,6 +104,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     UltrasolidV2: 'UltrasolidV2',
     Nabla: 'Nabla',
     VKHYPE: 'vkHYPE',
+    Hybra4: 'HybraV4',
   },
   [ChainId.BOTANIX]: {
     NativeWrap: 'NativeWrap',
