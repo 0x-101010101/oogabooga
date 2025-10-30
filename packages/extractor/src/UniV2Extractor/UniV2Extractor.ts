@@ -671,6 +671,9 @@ export class UniV2Extractor {
 
     const startTime =
       args.startTime === undefined ? performance.now() : args.startTime
+    if (args.factory === undefined) {
+      logger.error('Univ2: Factory is undefined', undefined, { args })
+    }
     const pool = new ConstantProductRPool(
       args.address,
       t0.toRToken,
