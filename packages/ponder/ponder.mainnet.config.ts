@@ -137,7 +137,10 @@ export const getConfig = (
         ],
         chain: {
           hyperliquid: {
-            address: '0x2E08F5Ff603E4343864B14599CAeDb19918BDCaF',
+            address: [
+              '0x2E08F5Ff603E4343864B14599CAeDb19918BDCaF', // KittenswapV3
+              '0x32b9dA73215255d50D84FeB51540B75acC1324c2', // HybraV4
+            ],
             startBlock: 12314,
           },
         },
