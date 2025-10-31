@@ -2,11 +2,6 @@ import { AddressMap, reliableFetchJson } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import { z } from '@oogabooga/core/zod'
 import type { Token } from '@oogabooga/graph/currency'
-import {
-  computeRamsesPoolAddress,
-  computeSushiSwapV3PoolAddress,
-  computeUniV3ClonePoolAddress,
-} from '@oogabooga/graph/pool'
 import type { ChainLiquidityProviders, PoolCode } from '@oogabooga/graph/router'
 import IUniswapV3Factory from '@uniswap/v3-core/artifacts/contracts/UniswapV3Factory.sol/UniswapV3Factory.json' with {
   type: 'json',
@@ -15,8 +10,7 @@ import IUniswapV3Pool from '@uniswap/v3-core/artifacts/contracts/UniswapV3Pool.s
   type: 'json',
 }
 import type { Abi } from 'abitype'
-import invariant from 'tiny-invariant'
-import type { Address, Hex, Log, PublicClient } from 'viem'
+import type { Address, Log, PublicClient } from 'viem'
 import { Counter } from '../Counter.js'
 import { KITTENSWAPV3_FACTORY_ABI } from '../Kittenswap/KittenSwapV3Factory.abi.js'
 import type { LogFilter2 } from '../LogFilter2.js'
@@ -50,20 +44,8 @@ export interface FactoryV3 {
   provider: ChainLiquidityProviders<UniV3SupportedChainIds>
   feeSpacingMap?: FeeSpacingMap
   useTickSpacingAsKey?: boolean
-  deploymentConfig:
-    | {
-        kind: 'standard'
-        initCodeHash: Hex
-        deployer?: Address
-      }
-    | {
-        kind: 'clone'
-        poolImplementation: Address
-      }
-    | {
-        kind: 'ramses'
-        deployer: Address
-      }
+  /** Alternative slot0abi that omits protocolFee */
+  useAlternativeSlot0Abi?: boolean
   tickLens?: Address
   buyGasCost: number
   sellGasCost: number
@@ -715,57 +697,6 @@ export class UniV3Extractor {
   }
 
   readonly addressCache: Map<string, Address> = new Map()
-  computeV3Address(
-    factory: FactoryV3,
-    tokenA: Token,
-    tokenB: Token,
-    fee: number,
-  ): Address {
-    const key = `${tokenA.address}${tokenB.address}${fee}${factory.address}`
-    const cached = this.addressCache.get(key)
-    if (cached) return cached
-
-    let addr: Address
-    // Due to addr being potentially unassigned this code becomes safe if new kinds get added
-    switch (factory.deploymentConfig.kind) {
-      case 'clone': {
-        const tickSpacing = factory.feeSpacingMap?.[fee]
-        invariant(tickSpacing, 'Tick spacing not found')
-        addr = computeUniV3ClonePoolAddress({
-          factoryAddress: factory.address,
-          tokenA,
-          tokenB,
-          tickSpacing,
-          poolImplementation: factory.deploymentConfig.poolImplementation,
-        })
-        break
-      }
-      case 'standard': {
-        const poolCreator = factory.deploymentConfig.deployer ?? factory.address
-        addr = computeSushiSwapV3PoolAddress({
-          factoryAddress: poolCreator,
-          tokenA,
-          tokenB,
-          fee,
-          initCodeHashManualOverride: factory.deploymentConfig.initCodeHash,
-        })
-        break
-      }
-      case 'ramses': {
-        const tickSpacing = factory.feeSpacingMap?.[fee]
-        invariant(tickSpacing, 'Tick spacing not found')
-        addr = computeRamsesPoolAddress({
-          deployer: factory.deploymentConfig.deployer,
-          tokenA,
-          tokenB,
-          tickSpacing,
-        })
-        break
-      }
-    }
-    this.addressCache.set(key, addr)
-    return addr
-  }
 
   pairKey = (a: Address, b: Address) => {
     const [x, y] = [a.toLowerCase(), b.toLowerCase()]

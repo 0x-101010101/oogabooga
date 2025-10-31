@@ -123,7 +123,7 @@ export class UniV3PoolWatcher extends EventEmitter {
       if (this.busyCounter) this.busyCounter.inc()
       try {
         for (;;) {
-          const abi = this.factory.useTickSpacingAsKey
+          const abi = this.factory.useAlternativeSlot0Abi
             ? slot0KittenSwapV3PoolAbi
             : slot0Abi
           const {
