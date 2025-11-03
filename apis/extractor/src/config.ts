@@ -30,7 +30,6 @@ import {
   factoryCurveV2,
   factoryERC4626,
   factoryGliquid,
-  factoryHoneySwapV2,
   factoryHxFinance,
   factoryHybraV2,
   factoryHybraV3,
@@ -131,7 +130,7 @@ export const EXTRACTOR_CONFIG: Record<
     // TO-DO combine wasabee and algebra factories
     factoryAlgebraDynamicfee: [wasabeeFactory(ChainId.BERACHAIN)],
     poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN)],
-    factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN),
+    // factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN),
     factoryMarginal: factoryMarginal(ChainId.BERACHAIN),
     // factoriesWeightedBalancerV2: [
     //   factoryBurrBearGeneralized(ChainId.BERACHAIN),
