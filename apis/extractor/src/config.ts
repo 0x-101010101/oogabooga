@@ -161,7 +161,7 @@ export const EXTRACTOR_CONFIG: Record<
     // todo uncomment this when woofi is healthy again
     // factoryWoofi: IS_PROD ? undefined : factoryWoofi(ChainId.BERACHAIN),
     factoryERC4626: factoryERC4626(ChainId.BERACHAIN),
-    factoryBurve: factoryBurve(),
+    factoryBurve: IS_PROD ? undefined : factoryBurve(),
     tickHelperContractV3: '0xa73C6F1FeC76D5487dC30bdB8f11d1F390394b48',
     OBReader: OB_READER_ADDRESS[ChainId.BERACHAIN],
     tickHelperContractAlgebra: '0x5e50a44E2939A6AFCe31129d261eb63B704C2630',
