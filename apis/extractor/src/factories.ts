@@ -141,6 +141,7 @@ import {
 } from '@oogabooga/graph/config'
 import { ERC4626SupportedDirection } from '@oogabooga/graph/tines'
 import type { Address } from 'viem'
+import { IS_PROD } from './config'
 
 // Kodiak V2
 export function kodiakV2Factory(chainId: KodiakV2ChainId): FactoryV2 {
@@ -759,14 +760,16 @@ export function factoryERC4626(
           // Not used
           swapGasCostSell: 0,
         },
-        {
-          address: eWBERA4_ADDRESS[ChainId.BERACHAIN],
-          supportedDirection: ERC4626SupportedDirection.BOTH,
-          liquidityProvider:
-            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Euler,
-          swapGasCostBuy: routeGasEstimates.eWBERA4_DEPOSIT,
-          swapGasCostSell: routeGasEstimates.eWBERA4_REDEEM,
-        },
+        IS_PROD
+          ? undefined
+          : {
+              address: eWBERA4_ADDRESS[ChainId.BERACHAIN],
+              supportedDirection: ERC4626SupportedDirection.BOTH,
+              liquidityProvider:
+                LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Euler,
+              swapGasCostBuy: routeGasEstimates.eWBERA4_DEPOSIT,
+              swapGasCostSell: routeGasEstimates.eWBERA4_REDEEM,
+            },
         {
           address: WBYUSD_ADDRESS[ChainId.BERACHAIN],
           supportedDirection: ERC4626SupportedDirection.BOTH,
@@ -783,7 +786,7 @@ export function factoryERC4626(
           swapGasCostBuy: routeGasEstimates.WIBGT_DEPOSIT,
           swapGasCostSell: routeGasEstimates.WIBGT_WITHDRAW,
         },
-      ],
+      ].filter((vault) => vault !== undefined),
     },
     [ChainId.HYPER_EVM]: {
       vaults: [
