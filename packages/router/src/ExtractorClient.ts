@@ -562,6 +562,11 @@ export class ExtractorClient implements IExtractorClient {
       return false
     }
 
+    // TODO temporary fix
+    if ((pc.pool.closure.cid & 16) > 0) {
+      return false
+    }
+
     const multiPool = pc.pool.multiPool
 
     if (
@@ -598,6 +603,7 @@ export class ExtractorClient implements IExtractorClient {
 
     // If prices are not available, treat all Burve pools as having insufficient liquidity
     // This prevents them from being included in routes that might later fail
+
     if (!prices || Object.keys(prices).length === 0) {
       return pools.filter((pc) => !(pc instanceof BurvePoolCode))
     }
