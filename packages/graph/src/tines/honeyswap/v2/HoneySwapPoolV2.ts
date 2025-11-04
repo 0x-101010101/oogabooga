@@ -346,7 +346,7 @@ export class HoneySwapRPoolV2 extends RPool {
         ? this.applyFee(amount, direction, true)
         : this.applyFee(amount, direction, false)
 
-      this.checkBasketModeAndCaps(direction, BigInt(amount))
+      this.checkBasketModeAndCaps(direction, amountBi)
       this.checkInvariants(direction, amountBi)
       return {
         value: value,
