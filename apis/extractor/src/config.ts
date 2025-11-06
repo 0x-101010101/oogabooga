@@ -23,8 +23,6 @@ import {
   factoryBalancerV3Stable,
   factoryBalancerV3Weighted,
   factoryBeradrome,
-  factoryBexV2ComposableStable,
-  factoryBexV2Weighted,
   factoryBitzyV3,
   factoryBlueberry,
   factoryBurrBearGeneralized,
@@ -137,18 +135,14 @@ export const EXTRACTOR_CONFIG: Record<
     poolsBeradrome: [factoryBeradrome(ChainId.BERACHAIN)],
     factoryHoneySwapV2: factoryHoneySwapV2(ChainId.BERACHAIN),
     factoryMarginal: factoryMarginal(ChainId.BERACHAIN),
-    factoriesWeightedBalancerV2: IS_PROD
-      ? []
-      : [
-          factoryBurrBearGeneralized(ChainId.BERACHAIN),
-          factoryBexV2Weighted(ChainId.BERACHAIN),
-        ],
-    factoriesComposableStableBalancerV2: IS_PROD
-      ? []
-      : [
-          factoryBurrBearMultiStable(ChainId.BERACHAIN),
-          factoryBexV2ComposableStable(ChainId.BERACHAIN),
-        ],
+    factoriesWeightedBalancerV2: [
+      factoryBurrBearGeneralized(ChainId.BERACHAIN),
+      // factoryBexV2Weighted(ChainId.BERACHAIN),
+    ],
+    factoriesComposableStableBalancerV2: [
+      factoryBurrBearMultiStable(ChainId.BERACHAIN),
+      // factoryBexV2ComposableStable(ChainId.BERACHAIN),
+    ],
     factoryWeBera: IS_PROD ? undefined : factoryWeBera(ChainId.BERACHAIN),
     factoryPanda: factoryPanda(ChainId.BERACHAIN),
     factoryOrigamiV2: factoryOrigamiV2(),
