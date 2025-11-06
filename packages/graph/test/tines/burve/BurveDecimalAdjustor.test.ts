@@ -5,7 +5,7 @@ import { DecimalAdjustor } from '../../../src/tines/burve'
 const tokenBase = (name: string, address: Address, decimals = 18) => ({
   address: address,
   decimals,
-  chainId: 80084,
+  chainId: 80094,
   tokenId: '123',
   name: name,
   symbol: name,

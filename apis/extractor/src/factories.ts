@@ -751,15 +751,6 @@ export function factoryERC4626(
           swapGasCostSell: 0,
         },
         {
-          address: STPBERA_ADDRESS[ChainId.BERACHAIN],
-          supportedDirection: ERC4626SupportedDirection.DEPOSIT,
-          liquidityProvider:
-            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].STPBERA,
-          swapGasCostBuy: routeGasEstimates.STPBERA_DEPOSIT,
-          // Not used
-          swapGasCostSell: 0,
-        },
-        {
           address: eWBERA4_ADDRESS[ChainId.BERACHAIN],
           supportedDirection: ERC4626SupportedDirection.BOTH,
           liquidityProvider:

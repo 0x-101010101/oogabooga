@@ -22,12 +22,15 @@ import {
   PBERA_ADDRESS,
   PBTC_ADDRESS,
   ST_HYPE_ADDRESS,
+  STLBGT_ADDRESS,
+  STPBERA_ADDRESS,
   SWBERA_ADDRESS,
   UBTC_ADDRESS,
   USDC_ADDRESS,
   USDT0_ADDRESS,
   WBERA_ADDRESS,
   WBTC_ADDRESS,
+  WBYUSD_ADDRESS,
   WEHONEY_ADDRESS,
   WEIBERA_ADDRESS,
   WENECT_ADDRESS,
@@ -318,6 +321,15 @@ export const WIBGT = addressMapToTokenMap(
   WIBGT_ADDRESS,
 ) as Record<keyof typeof WIBGT_ADDRESS, Token>
 
+export const WBYUSD = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'WBYUSD',
+    name: 'Wrapped BYUSD',
+  },
+  WBYUSD_ADDRESS,
+) as Record<keyof typeof WBYUSD_ADDRESS, Token>
+
 export const OSBGT = addressMapToTokenMap(
   {
     decimals: 18,
@@ -371,6 +383,24 @@ export const SWBERA = addressMapToTokenMap(
   },
   SWBERA_ADDRESS,
 ) as Record<keyof typeof SWBERA_ADDRESS, Token>
+
+export const STPBERA = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'STPBERA',
+    name: 'Staked pBERA',
+  },
+  STPBERA_ADDRESS,
+) as Record<keyof typeof STPBERA_ADDRESS, Token>
+
+export const STLBGT = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'STLBGT',
+    name: 'Staked LBGT',
+  },
+  STLBGT_ADDRESS,
+) as Record<keyof typeof STLBGT_ADDRESS, Token>
 
 export const eWBERA4 = addressMapToTokenMap(
   {
