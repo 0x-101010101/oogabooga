@@ -26,7 +26,6 @@ import {
   factoryBitzyV3,
   factoryBlueberry,
   factoryBurrBearGeneralized,
-  factoryBurrBearMultiStable,
   factoryBurve,
   factoryCurveStable,
   factoryCurveV2,
@@ -140,7 +139,7 @@ export const EXTRACTOR_CONFIG: Record<
       // factoryBexV2Weighted(ChainId.BERACHAIN),
     ],
     factoriesComposableStableBalancerV2: [
-      factoryBurrBearMultiStable(ChainId.BERACHAIN),
+      // factoryBurrBearMultiStable(ChainId.BERACHAIN),
       // factoryBexV2ComposableStable(ChainId.BERACHAIN),
     ],
     factoryWeBera: IS_PROD ? undefined : factoryWeBera(ChainId.BERACHAIN),
