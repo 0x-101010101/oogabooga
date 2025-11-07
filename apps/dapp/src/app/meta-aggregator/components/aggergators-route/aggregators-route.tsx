@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import Aggregators from '@/app/meta-aggregator/components/aggergators-route/aggregators'
 import UserOutOfTab from '@/app/meta-aggregator/components/aggergators-route/user-out-of-tab'
 import MobileNavButton from '@/components/mobile-nav-button/mobile-nav-button'
@@ -20,15 +21,19 @@ const AggregatorsRoute = ({
   const setIsFrozenTradeData = useOBStore.use.setIsFrozenTradeData()
   const setDisableForm = useOBStore.use.setDisableForm()
 
+  const queryClient = useQueryClient()
+
   const { isMobile } = usePageSize()
 
   const handleUserOutOfTab = () => {
+    queryClient.invalidateQueries({ queryKey: ['balance'] })
     setIsUserOutOfTab(true)
     setIsFrozenTradeData(true)
     setDisableForm(true)
   }
 
   const handleRefresh = () => {
+    queryClient.invalidateQueries({ queryKey: ['balance'] })
     setIsUserOutOfTab(false)
     setIsFrozenTradeData(false)
     setDisableForm(false)
