@@ -562,11 +562,6 @@ export class ExtractorClient implements IExtractorClient {
       return false
     }
 
-    // TODO temporary fix
-    if ((pc.pool.closure.cid & 16) > 0) {
-      return false
-    }
-
     const multiPool = pc.pool.multiPool
 
     if (
