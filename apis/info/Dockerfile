@@ -1,4 +1,4 @@
-FROM oven/bun:1.3.0@sha256:00cccad6e9c66bbacc250851f689168606aaea551ac473e908bbcf00a5645025 as build
+FROM oven/bun:1.3.2 as build
 
 WORKDIR /app
 COPY . .
