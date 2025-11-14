@@ -8,6 +8,7 @@ import { HyperflowConnector } from './hyperflow/connector'
 import { KyberSwapConnector } from './kyberswap/connector'
 import { LiFiConnector } from './lifi/connector'
 import { LiquidSwapConnector } from './liquid-swap/connector'
+import { NordsternConnector } from './nordstern/connector'
 import { OBRouterConnector } from './ob-router/connector'
 import { OpenOceanConnector } from './openocean/connector'
 
@@ -22,6 +23,7 @@ export {
   KyberSwapConnector,
   LiFiConnector,
   LiquidSwapConnector,
+  NordsternConnector,
   OBRouterConnector,
   OpenOceanConnector,
 }

@@ -62,6 +62,7 @@ export const querySwapSchema = t.Object({
         'kyberSwap',
         'liquidSwap',
         'openOcean',
+        'nordstern',
       ],
     }),
   ),

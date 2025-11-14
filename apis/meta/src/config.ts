@@ -20,6 +20,7 @@ import {
   KyberSwapConnector,
   LiFiConnector,
   LiquidSwapConnector,
+  NordsternConnector,
   OBRouterConnector,
   OpenOceanConnector,
   QuoteFetcher,
@@ -185,5 +186,6 @@ export const CONNECTORS: Record<
     eisen: new EisenConnector(ChainId.HYPER_EVM, EISEN_API_KEY),
     hyperflow: new HyperflowConnector(),
     fibrous: new FibrousConnector(ChainId.HYPER_EVM, FIBROUS_API_KEY),
+    nordstern: new NordsternConnector(ChainId.HYPER_EVM),
   },
 }
