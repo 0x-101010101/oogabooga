@@ -27,9 +27,9 @@ export const BOND_FORM_DEFAULT_VALUES: BondFormFields = {
   styledBondedTokenAmount: '',
   formType: 'bond',
   bondFormStep: BOND_FORM_STEPS[0].name,
-  bondFormSubStep: BOND_FORM_STEPS[0].subSteps?.[0]!,
+  bondFormSubStep: BOND_FORM_STEPS[0].subSteps![0]!,
   redeemFormStep: UN_BOND_FORM_STEPS[0].name,
-  redeemFormSubStep: UN_BOND_FORM_STEPS[1].subSteps?.[0]!,
+  redeemFormSubStep: UN_BOND_FORM_STEPS[1].subSteps![0]!,
   duration: '7',
   cooldownRatio: 0,
   durationInSeconds: 600,
@@ -51,6 +51,8 @@ const schema = z
     cooldownRatio: z.number(),
     maxDuration: z.number(),
     minDuration: z.number(),
+    bondFormSubStep: z.string(),
+    redeemFormSubStep: z.string(),
   })
   .superRefine((data, ctx) => {
     const { redeemFormStep, formType, duration, maxDuration, minDuration } =

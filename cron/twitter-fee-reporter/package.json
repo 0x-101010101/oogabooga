@@ -11,7 +11,7 @@
     "viem": "catalog:",
     "drizzle-orm": "catalog:",
     "@oogabooga/graph": "workspace:*",
-    "twitter-api-v2": "1.27.0",
+    "twitter-api-v2": "1.28.0",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/ponder": "workspace:*",
     "@oogabooga/config-manager": "workspace:*"

@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from '@oogabooga/core/zod'
 import { useForm } from 'react-hook-form'
-import type { FrequencyType } from '@/app/twap/lib/types'
+import { type FrequencyType, TwapFrequency } from '@/app/twap/lib/types'
 import { DEFAULT_SLIPPAGE } from '@/lib/constants/constants'
 
 export type DcaFormFields = {
@@ -26,7 +26,12 @@ export const DCA_FORM_DEFAULT_VALUES: DcaFormFields = {
 
 const schema = z.object({
   fromTokenAmount: z.string(),
-  toTokenAmount: z.string(),
+  styledFromTokenAmount: z.string(),
+  frequency: z.string(),
+  frequencyType: z.enum(TwapFrequency),
+  quantity: z.string(),
+  slippage: z.string(),
+  styledQuantity: z.string(),
 })
 
 export const useDcaForm = () => {

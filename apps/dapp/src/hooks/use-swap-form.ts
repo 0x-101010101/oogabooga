@@ -25,12 +25,18 @@ export const SWAP_FORM_DEFAULT_VALUES: SwapFormFields = {
 }
 
 const schema = z.object({
-  fromTokenAmount: z.string(),
-  toTokenAmount: z.string(),
-  isGaslessTx: z.boolean().default(true),
-  airdropAddress: z.string().refine((val) => isAddress(val), {
-    message: 'Not an address',
-  }),
+  fromTokenAmount: z.string().optional(),
+  fromTokenStyledAmount: z.string().optional(),
+  toTokenStyledAmount: z.string().optional(),
+  toTokenAmount: z.string().optional(),
+  isGaslessTx: z.boolean(),
+  isAgreedWithHighPriceImpact: z.boolean().optional(),
+  airdropAddress: z
+    .string()
+    .optional()
+    .refine((val) => val && isAddress(val), {
+      message: 'Not an address',
+    }),
 })
 
 export const useSwapForm = () => {

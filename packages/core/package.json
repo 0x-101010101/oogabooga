@@ -13,16 +13,16 @@
   "dependencies": {
     "@elysiajs/eden": "1.3.2",
     "@elysiajs/swagger": "1.3.1",
-    "@sentry/bun": "10.0.0",
-    "@sentry/deno": "10.0.0",
+    "@sentry/bun": "10.25.0",
+    "@sentry/deno": "10.25.0",
     "@sinclair/typebox": "0.34.35",
     "elysia": "1.3.8",
-    "msw": "2.11.5",
+    "msw": "2.12.2",
     "pino": "10.1.0",
     "radash": "12.1.1",
     "tiny-invariant": "1.3.3",
     "viem": "catalog:",
-    "zod": "4.1.8"
+    "zod": "4.1.12"
   },
   "devDependencies": {
     "vitest": "3.2.4",

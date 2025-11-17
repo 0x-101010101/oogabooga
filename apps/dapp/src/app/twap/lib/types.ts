@@ -101,7 +101,8 @@ export type TwapTradeHistory = Array<
   AutomationSubscription<Metadata> & { trades: AutomationLogResponse[] }
 >
 
-export type FrequencyType = 'minute' | 'hour' | 'day' | 'month'
+export const TwapFrequency = ['minute', 'hour', 'day', 'month'] as const
+export type FrequencyType = (typeof TwapFrequency)[number]
 
 export enum DcaControlTypes {
   Allocate = 'sell',

@@ -14,10 +14,10 @@
   "dependencies": {
     "@oogabooga/core": "workspace:*",
     "@oogabooga/graph": "workspace:*",
-    "ioredis": "5.8.1",
+    "ioredis": "5.8.2",
     "tiny-invariant": "1.3.3",
     "viem": "catalog:",
-    "workerpool": "9.3.4"
+    "workerpool": "10.0.0"
   },
   "devDependencies": {
     "@oogabooga/typescript-config": "workspace:*"
