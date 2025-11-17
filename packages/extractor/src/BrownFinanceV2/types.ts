@@ -31,6 +31,5 @@ export interface BrownFiV2Factory {
   pythRetryInterval: number
   // specific to hyperevm which uses a custom formula to calculate the price
   priceUpdateInterval: number
-  updatePriceFromApi: boolean
   brownFiV2BaseEndpoint: string
 }

@@ -77,7 +77,6 @@ import {
   BROWNFI_FACTORY_V2_ADDRESS,
   BROWNFI_ROUTER_ADDRESSES,
   BROWNFI_ROUTER_V2_ADDRESS,
-  BROWNFI_V2_UPDATE_PRICE_FROM_API,
   type BrownFiChainId,
   type BrownFiV2ChainId,
   BULLA_FACTORY_ADDRESS,
@@ -172,7 +171,6 @@ export function brownFiV2Factory(chainId: BrownFiV2ChainId): BrownFiV2Factory {
     priceUpdateInterval: 1_000,
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
     pythRetryInterval: PYTH_RETRY_INTERVAL,
-    updatePriceFromApi: BROWNFI_V2_UPDATE_PRICE_FROM_API[chainId],
     brownFiV2BaseEndpoint: 'https://bf-v2-api.brownfi.io',
   } as const
 }

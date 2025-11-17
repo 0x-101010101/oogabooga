@@ -40,7 +40,7 @@ export class BrownFiV2Extractor {
 
   readonly logFilter: LogFilter2
   readonly pythConnection: HermesClient
-  private priceWatcher: PythPriceWatcher
+  private readonly priceWatcher: PythPriceWatcher
   public watchedPools = 0
   public started = false
   readonly acceptableStaleness = 5_000 // 5 s
@@ -121,15 +121,14 @@ export class BrownFiV2Extractor {
         blockNumber: await this.client.getBlockNumber(),
       })
     }
+
     this.priceWatcher.addCallback(this.handlePriceUpdate)
 
-    if (this.factory.updatePriceFromApi) {
-      // start a price updater loop
-      loopInterval(
-        () => this.updateAssetPricesFromApi(),
-        this.factory.priceUpdateInterval,
-      )
-    }
+    // start a price updater loop
+    loopInterval(
+      () => this.updateAssetPricesFromApi(),
+      this.factory.priceUpdateInterval,
+    )
 
     logger.extractorInfo(
       `BrownFiV2 Extractor is started and ready(${Math.round(
@@ -140,10 +139,12 @@ export class BrownFiV2Extractor {
     this.started = true
   }
 
-  private handlePriceUpdate = (priceRes: z.infer<typeof PriceResSchema>) => {
+  private readonly handlePriceUpdate = (
+    priceRes: z.infer<typeof PriceResSchema>,
+  ) => {
     if (this.poolState.size === 0) return
 
-    for (const { id, price } of priceRes.parsed) {
+    for (const { id } of priceRes.parsed) {
       const feedId: Hex = `0x${id}`
 
       const asset = this.priceWatcher.poolToFeedIdMap.get(feedId)
@@ -151,44 +152,8 @@ export class BrownFiV2Extractor {
 
       for (const pc of this.poolState.values()) {
         pc.updateFeeData = `0x${priceRes.binary.data[0]}`
-        if (!this.factory.updatePriceFromApi) {
-          const newPrice = price.price
-          const expo = BigInt(price.expo)
-          if (feedId === pc.priceFeedId0) {
-            pc.price0 = this.fullMathMulDiv(2n ** 64n, newPrice, 10n ** -expo)
-          }
-          if (feedId === pc.priceFeedId1) {
-            pc.price1 = this.fullMathMulDiv(2n ** 64n, newPrice, 10n ** -expo)
-          }
-        }
       }
     }
-  }
-
-  /**
-   * Implements Solidity's FullMath.mulDiv function
-   * @param a First multiplicand
-   * @param b Second multiplicand
-   * @param denominator Divisor
-   * @returns (a * b) / denominator with overflow protection
-   */
-  private fullMathMulDiv(a: bigint, b: bigint, denominator: bigint): bigint {
-    // Handle division by zero
-    if (denominator === 0n) {
-      throw new Error('FullMath: DIVISION_BY_ZERO')
-    }
-
-    // Handle overflow: if a * b overflows, we need to check before division
-    // In Solidity, this would revert on overflow
-    const product = a * b
-
-    // Check if the result is less than a (overflow check)
-    if (a !== 0n && product / a !== b) {
-      throw new Error('FullMath: OVERFLOW')
-    }
-
-    // Perform the division
-    return product / denominator
   }
 
   private async updateAssetPricesFromApi() {
