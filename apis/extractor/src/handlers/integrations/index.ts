@@ -3,9 +3,9 @@ import { Elysia } from 'elysia'
 import { extractor } from '../../extractor'
 import { extractorChainIdQuery } from './schema'
 
-export const integrations = new Elysia().decorate({ extractor }).get(
+export const integrations = new Elysia().get(
   '/integrations',
-  ({ extractor, query }) => {
+  ({ query }) => {
     const providers = new Set(
       extractor
         .getCurrentPoolCodes()

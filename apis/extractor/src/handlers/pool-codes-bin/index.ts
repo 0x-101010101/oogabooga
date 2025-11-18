@@ -31,83 +31,71 @@ interface State {
 const states: State[] = []
 let AllPoolsState: State | undefined
 
-export const poolCodesBin = new Elysia()
-  .decorate({
-    extractor,
-  })
-  .get(
-    '/pool-codes-bin',
-    async ({ query, set, error, extractor }) => {
-      set.headers['Cache-Control'] =
-        'maxage=1, s-maxage=1, stale-while-revalidate=59'
+export const poolCodesBin = new Elysia().get(
+  '/pool-codes-bin',
+  async ({ query, set, error }) => {
+    set.headers['Cache-Control'] =
+      'maxage=1, s-maxage=1, stale-while-revalidate=59'
 
-      if (INCREMENTAL_MODE) {
-        const { stateId } = query
-        const blockNumber = extractor.logFilter.lastProcessedBlock?.number
+    if (INCREMENTAL_MODE) {
+      const { stateId } = query
+      const blockNumber = extractor.logFilter.lastProcessedBlock?.number
 
-        if (!blockNumber) {
-          set.status = 400
-          return error(
-            400,
-            'Block number is undefined. Cannot serialize pools.',
-          )
-        }
-
-        const start = performance.now()
-        const stateList = getStateList(blockNumber, stateId ?? 0)
-        const data = concatUint8Arrays(stateList.map((s) => s.diff))
-        const poolString = stateList.map((s) => s.poolNum.toString()).join('+')
-        const timing = Math.round(performance.now() - start)
-        logger.info(
-          `Pools binary serialization: ${poolString} pools ${timing}ms`,
-        )
-
-        set.headers['Content-Type'] = 'application/octet-stream'
-        return data
+      if (!blockNumber) {
+        set.status = 400
+        return error(400, 'Block number is undefined. Cannot serialize pools.')
       }
-      if (
-        Date.now() - lastPoolsSerializationTime >
-        POOLS_SERIALIZATION_INTERVAL(CHAIN_ID)
-      ) {
-        const start = performance.now()
-        const poolCodes = extractor.getCurrentPoolCodes()
 
-        const blockNumber = extractor.logFilter.lastProcessedBlock?.number
-        const gasPrice = extractor.gasPriceProvider.getCurrentGasPrice()
-
-        if (!blockNumber) {
-          set.status = 400
-          return error(
-            400,
-            'Block number is undefined. Cannot serialize pools.',
-          )
-        }
-
-        if (!gasPrice) {
-          set.status = 401
-          return error(401, 'Gas Price is undefined. Cannot serialize pools.')
-        }
-
-        lastPoolsBlob = serializePoolsBinary(poolCodes, blockNumber, gasPrice, {
-          stateId: 1,
-          prevStateId: 0,
-        })
-        lastPoolsSerializationTime = Date.now()
-        logger.info(
-          `Pools binary serialization: ${poolCodes.length} pools ${Math.round(performance.now() - start)}ms`,
-        )
-      }
+      const start = performance.now()
+      const stateList = getStateList(blockNumber, stateId ?? 0)
+      const data = concatUint8Arrays(stateList.map((s) => s.diff))
+      const poolString = stateList.map((s) => s.poolNum.toString()).join('+')
+      const timing = Math.round(performance.now() - start)
+      logger.info(`Pools binary serialization: ${poolString} pools ${timing}ms`)
 
       set.headers['Content-Type'] = 'application/octet-stream'
-      return lastPoolsBlob
+      return data
+    }
+    if (
+      Date.now() - lastPoolsSerializationTime >
+      POOLS_SERIALIZATION_INTERVAL(CHAIN_ID)
+    ) {
+      const start = performance.now()
+      const poolCodes = extractor.getCurrentPoolCodes()
+
+      const blockNumber = extractor.logFilter.lastProcessedBlock?.number
+      const gasPrice = extractor.gasPriceProvider.getCurrentGasPrice()
+
+      if (!blockNumber) {
+        set.status = 400
+        return error(400, 'Block number is undefined. Cannot serialize pools.')
+      }
+
+      if (!gasPrice) {
+        set.status = 401
+        return error(401, 'Gas Price is undefined. Cannot serialize pools.')
+      }
+
+      lastPoolsBlob = serializePoolsBinary(poolCodes, blockNumber, gasPrice, {
+        stateId: 1,
+        prevStateId: 0,
+      })
+      lastPoolsSerializationTime = Date.now()
+      logger.info(
+        `Pools binary serialization: ${poolCodes.length} pools ${Math.round(performance.now() - start)}ms`,
+      )
+    }
+
+    set.headers['Content-Type'] = 'application/octet-stream'
+    return lastPoolsBlob
+  },
+  {
+    query: querySchema,
+    detail: {
+      tags: ['Pool Codes Between Binary'],
     },
-    {
-      query: querySchema,
-      detail: {
-        tags: ['Pool Codes Between Binary'],
-      },
-    },
-  )
+  },
+)
 
 function updateLastState(blockNumber: number, force = false): number {
   let newStateId = Date.now()
