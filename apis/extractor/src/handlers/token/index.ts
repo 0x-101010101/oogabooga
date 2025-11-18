@@ -7,7 +7,7 @@ import { extractor } from '../../extractor'
 
 export const token = new Elysia().get(
   '/token/:address',
-  async ({ params: { address }, set, error }) => {
+  async ({ params: { address }, set, status }) => {
     set.headers['Cache-Control'] = 's-maxage=3600'
 
     const tokenManager = extractor.tokenManager
@@ -19,7 +19,7 @@ export const token = new Elysia().get(
         tokenManager.findToken(address as Address),
       )
 
-      if (err) return error(400, `Error fetching token ${err.message}`)
+      if (err) return status(400, `Error fetching token ${err.message}`)
       token = tokenRes
     }
 
@@ -32,8 +32,7 @@ export const token = new Elysia().get(
         name: token.name,
       }
     } else {
-      set.status = 422
-      return `Unknown token ${address}`
+      return status(422, `Unknown token ${address}`)
     }
   },
   {

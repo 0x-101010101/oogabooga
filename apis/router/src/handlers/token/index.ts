@@ -13,7 +13,7 @@ export const token = new Elysia()
   })
   .get(
     `/token/v1/:address`,
-    async ({ error, set, extractor, params: { address } }) => {
+    async ({ status, set, extractor, params: { address } }) => {
       set.headers['cache-control'] = 's-maxage=3600'
 
       let token: Type | undefined | Promise<Type | undefined> =
@@ -22,7 +22,7 @@ export const token = new Elysia()
 
       if (token === undefined) {
         tokenStatistics.addUnKnownRequest()
-        return error(422, `Unknown token ${address}`)
+        return status(422, `Unknown token ${address}`)
       }
 
       tokenStatistics.addKnownRequest()

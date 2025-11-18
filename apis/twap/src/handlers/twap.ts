@@ -41,18 +41,18 @@ export const twap = new Elysia()
     user
       .get(
         '/account',
-        async ({ set, error, query: { owner, chainId, feeToken } }) => {
+        async ({ set, status, query: { owner, chainId, feeToken } }) => {
           set.headers['cache-control'] = 'no-store, s-maxage=200'
 
           if (!isSupportedChainId(chainId)) {
-            return error(400, '[Twap API]: invalid chainId')
+            return status(400, '[Twap API]: invalid chainId')
           }
 
           const [consoleError, consoleAccount] =
             await twapService.fetchExistingBrahmaAccounts(owner, chainId)
 
           if (consoleError) {
-            return error(
+            return status(
               400,
               `[Twap API]: fetch console account ${consoleError.message}`,
             )
@@ -62,7 +62,7 @@ export const twap = new Elysia()
             await twapService.getUserAddress(owner, chainId, feeToken)
 
           if (precomputeError) {
-            return error(
+            return status(
               400,
               `[Twap API]: fetch precomputed account ${precomputeError.message}`,
             )
@@ -73,7 +73,7 @@ export const twap = new Elysia()
             chainId,
           )
           if (balanceError) {
-            return error(
+            return status(
               400,
               `[Twap API]: fetch booga balance ${balanceError.message}`,
             )
@@ -89,14 +89,18 @@ export const twap = new Elysia()
       )
       .get(
         '/automations',
-        async ({ set, error, query: { eoa, registryId, status } }) => {
+        async ({
+          set,
+          status,
+          query: { eoa, registryId, status: twapStatus },
+        }) => {
           set.headers['cache-control'] = 'no-store, s-maxage=200'
 
           const [automationsError, automations] =
             await twapService.fetchUserAutomations(
               eoa,
               registryId,
-              status !== 0 ? status : undefined,
+              twapStatus !== 0 ? twapStatus : undefined,
             )
 
           if (automationsError) {
@@ -104,7 +108,7 @@ export const twap = new Elysia()
               `[Twap API]: ${automationsError.message}`,
               automationsError,
             )
-            return error(
+            return status(
               400,
               `[Twap API]: fetch automatios ${automationsError.message}`,
             )
@@ -116,7 +120,7 @@ export const twap = new Elysia()
       )
       .get(
         '/trade-history',
-        async ({ set, error, query: { subscriptionId } }) => {
+        async ({ set, status, query: { subscriptionId } }) => {
           set.headers['cache-control'] = 'no-store, s-maxage=200'
 
           const [tradesError, trades] =
@@ -124,7 +128,10 @@ export const twap = new Elysia()
 
           if (tradesError) {
             logger.error(`[Twap API]: ${tradesError.message}`, tradesError)
-            return error(400, `[Twap API]: fetch trades ${tradesError.message}`)
+            return status(
+              400,
+              `[Twap API]: fetch trades ${tradesError.message}`,
+            )
           }
 
           return trades
@@ -133,18 +140,22 @@ export const twap = new Elysia()
       )
       .get(
         '/full-trade-history',
-        async ({ set, error, query: { eoa, registryId, status } }) => {
+        async ({
+          set,
+          status,
+          query: { eoa, registryId, status: twapStatus },
+        }) => {
           set.headers['cache-control'] = 'no-store, s-maxage=200'
 
           const [automationsError, automationsResponse] =
             await twapService.fetchUserAutomations(
               eoa,
               registryId,
-              status !== 0 ? status : undefined,
+              twapStatus !== 0 ? twapStatus : undefined,
             )
 
           if (automationsError) {
-            return error(
+            return status(
               400,
               `[Twap API]: fetch automations ${automationsError.message}`,
             )
@@ -169,7 +180,7 @@ export const twap = new Elysia()
       )
       .post(
         '/cancel-metadata',
-        async ({ set, error, body }) => {
+        async ({ set, status, body }) => {
           set.headers['cache-control'] = 'no-store, s-maxage=200'
 
           const [cancelError, cancelMeta] = await twapService.withdrawAmount(
@@ -184,7 +195,7 @@ export const twap = new Elysia()
 
           if (cancelError) {
             logger.error(`[Twap API]: ${cancelError.message}`, cancelError)
-            return error(400, `[Twap API]: cancel twap ${cancelError.message}`)
+            return status(400, `[Twap API]: cancel twap ${cancelError.message}`)
           }
 
           return cancelMeta
@@ -193,11 +204,11 @@ export const twap = new Elysia()
       )
       .post(
         '/withdraw',
-        async ({ set, error, body }) => {
+        async ({ set, status, body }) => {
           set.headers['cache-control'] = 'no-store, s-maxage=200'
 
           if (!isSupportedChainId(body.chainId)) {
-            return error(400, '[Twap API]: invalid chainId')
+            return status(400, '[Twap API]: invalid chainId')
           }
 
           const [withdrawError, result] =
@@ -210,7 +221,7 @@ export const twap = new Elysia()
             )
 
           if (withdrawError) {
-            return error(
+            return status(
               400,
               `[Twap API]: Withdraw failed - ${withdrawError.message}`,
             )
@@ -225,11 +236,11 @@ export const twap = new Elysia()
     user
       .get(
         '/get-new-account-subscription-meta',
-        async ({ set, error, query }) => {
+        async ({ set, status, query }) => {
           set.headers['cache-control'] = 'no-store, s-maxage=200'
 
           if (!isSupportedChainId(query.chainId)) {
-            return error(400, '[Twap API]: invalid chainId')
+            return status(400, '[Twap API]: invalid chainId')
           }
 
           const [parseError, parsedMetadata] = _.try(() =>
@@ -238,21 +249,21 @@ export const twap = new Elysia()
 
           if (parseError) {
             logger.error(`[Twap API] ${parseError.message}`, parseError)
-            return error(
+            return status(
               400,
               `[Twap API]: failed to parse metadata ${parseError.message}`,
             )
           }
 
           if (!parsedMetadata.data) {
-            return error(400, `[Twap API]: parsed metadata is undefined`)
+            return status(400, `[Twap API]: parsed metadata is undefined`)
           }
 
           const [boogaBalanceError, meetsBoogaThreshold] =
             await checkBoogaBalanceThreshold(query.eoa, query.chainId)
 
           if (boogaBalanceError) {
-            return error(
+            return status(
               400,
               `[Twap API]: fetch booga balance ${boogaBalanceError.message}`,
             )
@@ -282,7 +293,7 @@ export const twap = new Elysia()
           )
           if (metaError) {
             logger.error(`[Twap API]: ${metaError.message}`, metaError)
-            return error(
+            return status(
               400,
               `[Twap API]: new subscription ${metaError.message}`,
             )
@@ -294,18 +305,18 @@ export const twap = new Elysia()
       )
       .get(
         '/get-existing-account-subscription-meta',
-        async ({ set, error, query }) => {
+        async ({ set, status, query }) => {
           set.headers['cache-control'] = 'no-store, s-maxage=200'
 
           if (!isSupportedChainId(query.chainId)) {
-            return error(400, '[Twap API]: invalid chainId')
+            return status(400, '[Twap API]: invalid chainId')
           }
 
           const [boogaBalanceError, meetsBoogaThreshold] =
             await checkBoogaBalanceThreshold(query.eoa, query.chainId)
 
           if (boogaBalanceError) {
-            return error(
+            return status(
               400,
               `[Twap API]: fetch booga balance ${boogaBalanceError.message}`,
             )
@@ -326,14 +337,14 @@ export const twap = new Elysia()
 
           if (parseError) {
             logger.error(`[Twap API] ${parseError.message}`, parseError)
-            return error(
+            return status(
               400,
               `[Twap API]: failed to parse metadata ${parseError.message}`,
             )
           }
 
           if (!parsedMetadata.data) {
-            return error(400, `[Twap API]: parsed metadata is undefined`)
+            return status(400, `[Twap API]: parsed metadata is undefined`)
           }
 
           const [metaError, metaData] =
@@ -351,7 +362,7 @@ export const twap = new Elysia()
             )
           if (metaError) {
             logger.error(`[Twap API]: ${metaError.message}`, metaError)
-            return error(
+            return status(
               400,
               `[Twap API]: existing subscription ${metaError.message}`,
             )
@@ -366,18 +377,18 @@ export const twap = new Elysia()
     user
       .post(
         '/sub-account',
-        async ({ set, error, body }) => {
+        async ({ set, status, body }) => {
           set.headers['cache-control'] = 'no-store, s-maxage=200'
 
           if (!isSupportedChainId(body.chainId)) {
-            return error(400, '[Twap API]: invalid chainId')
+            return status(400, '[Twap API]: invalid chainId')
           }
 
           const [boogaBalanceError, meetsBoogaThreshold] =
             await checkBoogaBalanceThreshold(body.eoa, body.chainId)
 
           if (boogaBalanceError) {
-            return error(
+            return status(
               400,
               `[Twap API]: fetch booga balance ${boogaBalanceError.message}`,
             )
@@ -409,7 +420,7 @@ export const twap = new Elysia()
               `[Twap API]: ${deploymentError.message}`,
               deploymentError,
             )
-            return error(
+            return status(
               400,
               `[Twap API]: account deployment ${deploymentError.message}`,
             )
@@ -421,18 +432,18 @@ export const twap = new Elysia()
       )
       .get(
         '/status',
-        async ({ set, error, query: { taskId, chainId } }) => {
+        async ({ set, status, query: { taskId, chainId } }) => {
           set.headers['cache-control'] = 'no-store, s-maxage=200'
 
           if (!isSupportedChainId(chainId)) {
-            return error(400, '[Twap API]: invalid chainId')
+            return status(400, '[Twap API]: invalid chainId')
           }
           const [pollingError, pollStatus] =
             await twapService.pollDeploymentStatus(taskId, chainId)
 
           if (pollingError) {
             logger.error(`[Twap API]: ${pollingError.message}`, pollingError)
-            return error(
+            return status(
               400,
               `[Twap API]: deployment status ${pollingError.message}`,
             )
@@ -443,11 +454,11 @@ export const twap = new Elysia()
       )
       .post(
         '/index-transaction',
-        async ({ set, error, body: { txHash, chainId } }) => {
+        async ({ set, status, body: { txHash, chainId } }) => {
           set.headers['cache-control'] = 'no-store, s-maxage=200'
 
           if (!isSupportedChainId(chainId)) {
-            return error(400, '[Twap API]: invalid chainId')
+            return status(400, '[Twap API]: invalid chainId')
           }
           // retry if too soon after txnHash is generated (which can happen)
           const [retryError, _] = await safeReliableTry(
@@ -456,7 +467,7 @@ export const twap = new Elysia()
           )
 
           if (retryError) {
-            return error(
+            return status(
               400,
               `[Twap API]: index transaction ${retryError.message}`,
             )

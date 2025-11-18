@@ -1,6 +1,7 @@
 import { adminPanelAuth } from '@oogabooga/auth'
 import { createElysiaCore, t } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
+import { notificationBanners } from '@oogabooga/database'
 import { erc20Abi } from 'viem'
 import {
   client,
@@ -40,22 +41,32 @@ export const app = createElysiaCore({
   .decorate({
     db,
   })
-  .get('/notifications', async ({ db, set }) => {
-    try {
+  .get(
+    '/notifications',
+    async ({ db, set, status }) => {
       set.headers['cache-control'] = 'no-cache'
-      const res = await db.query.notificationBanners.findMany()
+      try {
+        const res = await db.select().from(notificationBanners)
 
-      if (!res) {
-        logger.error('Failed to fetch notification banners')
-        return []
+        return res
+      } catch (e) {
+        logger.error('Notifications getting failed', e)
+        return status(422, 'Error displaying notifications')
       }
-
-      return res
-    } catch (e) {
-      logger.error(JSON.stringify(e))
-      return []
-    }
-  })
+    },
+    {
+      response: {
+        200: t.Array(
+          t.Object({
+            id: t.Number(),
+            header: t.Nullable(t.String()),
+            message: t.String(),
+          }),
+        ),
+        422: t.String(),
+      },
+    },
+  )
   .group('/admin', (app) =>
     app.guard(
       {

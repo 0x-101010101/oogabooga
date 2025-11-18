@@ -30,7 +30,7 @@ const app = new Elysia({
   tags: ['Tokens'],
 }).get(
   '',
-  async ({ error }) => {
+  async ({ status }) => {
     const { data: tokens, error: tokenErr } = await tokenListApi[
       'token-list'
     ].tokens.get({
@@ -40,7 +40,7 @@ const app = new Elysia({
     })
     if (!tokens) {
       logger.error('Token list not found', tokenErr)
-      return error(500, 'Token list unavailable')
+      return status(500, 'Token list unavailable')
     }
 
     return tokens.map((token) => {

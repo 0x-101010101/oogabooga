@@ -23,33 +23,33 @@ export const verifyApiKey = (apiKey: string, hashedApiKey: string) => {
 export const adminPanelAuth = (validHashedKeys: string[]) =>
   new Elysia()
     .use(bearer())
-    .derive({ as: 'scoped' }, ({ bearer, error }) => {
+    .derive({ as: 'scoped' }, ({ bearer, status }) => {
       if (!bearer) {
-        return error('Unauthorized')
+        return status(401, 'Unauthorized')
       }
       return {
         hashedApiKey: hashApiKey(bearer),
       }
     })
-    .onBeforeHandle({ as: 'scoped' }, async ({ hashedApiKey, error }) => {
+    .onBeforeHandle({ as: 'scoped' }, async ({ hashedApiKey, status }) => {
       if (!validHashedKeys.includes(hashedApiKey)) {
-        return error('Unauthorized')
+        return status(401, 'Unauthorized')
       }
     })
 
 export const passwordAuth = (hashedKey: string) =>
   new Elysia()
     .use(bearer())
-    .derive({ as: 'scoped' }, ({ bearer, error }) => {
+    .derive({ as: 'scoped' }, ({ bearer, status }) => {
       if (!bearer) {
-        return error('Unauthorized')
+        return status(401, 'Unauthorized')
       }
       return {
         hashedApiKey: hashApiKey(bearer),
       }
     })
-    .onBeforeHandle({ as: 'scoped' }, async ({ hashedApiKey, error }) => {
+    .onBeforeHandle({ as: 'scoped' }, async ({ hashedApiKey, status }) => {
       if (hashedApiKey !== hashedKey) {
-        return error('Unauthorized')
+        return status(401, 'Unauthorized')
       }
     })

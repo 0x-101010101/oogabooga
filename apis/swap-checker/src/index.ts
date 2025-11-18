@@ -43,7 +43,7 @@ createElysiaCore({
 })
   .get(
     'swap',
-    async ({ error, query }) => {
+    async ({ status, query }) => {
       const config = CONFIG[query.chainId]
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
@@ -84,10 +84,10 @@ createElysiaCore({
       }
 
       if (res.some(([, msg]) => msg.includes('timed out'))) {
-        return error(408, ['Some timeout', res])
+        return status(408, ['Some timeout', res])
       }
 
-      return error(400, ['Some failed', res])
+      return status(400, ['Some failed', res])
     },
     {
       query: t.Object({
@@ -106,7 +106,7 @@ createElysiaCore({
   )
   .get(
     'swap/single',
-    async ({ error, query }) => {
+    async ({ status, query }) => {
       const config = CONFIG[query.chainId]
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
@@ -139,12 +139,12 @@ createElysiaCore({
 
       if (!success) {
         if (res.includes('timed out')) {
-          return error(408, ['Swap timeout', res])
+          return status(408, ['Swap timeout', res])
         }
         if (query.expectNoWay && res.includes('No way')) {
           return ['Swap expected NoWay', res]
         }
-        return error(400, ['Swap failed', res])
+        return status(400, ['Swap failed', res])
       }
       return ['Swap successful', res]
     },
@@ -165,7 +165,7 @@ createElysiaCore({
   )
   .get(
     'gas',
-    async ({ error, query }) => {
+    async ({ status, query }) => {
       const config = CONFIG[query.chainId]
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
@@ -192,7 +192,7 @@ createElysiaCore({
         return 'All gas estimates successful'
       }
       logger.error(`Gas estimate failed`, undefined, res)
-      return error(400, ['Some gas estimates failed', res])
+      return status(400, ['Some gas estimates failed', res])
     },
     {
       query: t.Object({
@@ -206,7 +206,7 @@ createElysiaCore({
   )
   .get(
     'gas/single',
-    async ({ error, query }) => {
+    async ({ status, query }) => {
       const config = CONFIG[query.chainId]
       const router = getRouterAPIClient(
         query.env === 'production' ? config.prodRouter : config.devRouter,
@@ -227,7 +227,7 @@ createElysiaCore({
 
       if (!success) {
         logger.error(`Gas estimate failed`, undefined, res)
-        return error(400, ['Swap failed', res])
+        return status(400, ['Swap failed', res])
       }
       return ['Gas estimate successful', res]
     },
@@ -258,7 +258,7 @@ createElysiaCore({
       }),
     },
   )
-  .get('balances', async ({ error }) => {
+  .get('balances', async ({ status }) => {
     try {
       const [allBalancesBera, insufficientBalancesBera] = await checkBalances(
         CONFIG[ChainId.BERACHAIN].client,
@@ -279,7 +279,7 @@ createElysiaCore({
           insufficientBalancesBera,
           insufficientBalancesHype,
         })
-        return error(400, {
+        return status(400, {
           insufficientBalancesBera,
           insufficientBalancesHype,
         })
@@ -292,10 +292,10 @@ createElysiaCore({
       }
     } catch (err) {
       logger.error('Error occurred while checking balances:', err)
-      return error(500, 'An unexpected error occurred while checking balances')
+      return status(500, 'An unexpected error occurred while checking balances')
     }
   })
-  .get('balances/max', async ({ error }) => {
+  .get('balances/max', async ({ status }) => {
     try {
       const [allBalances, exceededBalances] = await checkBalancesMaximum(
         CONFIG[ChainId.BERACHAIN].client,
@@ -305,7 +305,7 @@ createElysiaCore({
 
       if (exceededBalances.length > 0) {
         logger.warning('Balances exceeded maximum threshold:', exceededBalances)
-        return error(400, exceededBalances)
+        return status(400, exceededBalances)
       }
 
       return {
@@ -314,14 +314,14 @@ createElysiaCore({
       }
     } catch (err) {
       logger.error('Error occurred while checking balances:', err)
-      return error(500, 'An unexpected error occurred while checking balances')
+      return status(500, 'An unexpected error occurred while checking balances')
     }
   })
   /* this endpoint is currently meant to be called only for
   amount 1 in the token in decimals denomination */
   .get(
     'prices',
-    async ({ error, query }) => {
+    async ({ status, query }) => {
       const config = CONFIG[query.chainId]
 
       const [success, res] = await testPricesReliability(
@@ -342,7 +342,7 @@ createElysiaCore({
 
       if (!success) {
         logger.error(`Price reliability test failed`, undefined, res)
-        return error(400, ['Price reliability test failed', res])
+        return status(400, ['Price reliability test failed', res])
       }
       return ['Price reliability test successful', res]
     },

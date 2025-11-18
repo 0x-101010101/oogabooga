@@ -50,7 +50,7 @@ export const swapController = new Elysia({
       set,
       extractorClient,
       swapService,
-      error,
+      status,
     }) => {
       set.headers['cache-control'] = 's-maxage=1, stale-while-revalidate=6'
 
@@ -66,7 +66,7 @@ export const swapController = new Elysia({
         swapRequestStatistics.requestRejected(
           ResponseRejectReason.NO_FRESH_DATA,
         )
-        return error(500, `Network ${CHAIN_ID} data timeout`)
+        return status(500, `Network ${CHAIN_ID} data timeout`)
       }
 
       const tokenIn = await extractorClient.getToken(_tokenIn)
@@ -76,7 +76,7 @@ export const swapController = new Elysia({
         swapRequestStatistics.requestRejected(
           ResponseRejectReason.UNSUPPORTED_TOKENS,
         )
-        return error(
+        return status(
           422,
           `Unknown token ${tokenIn === undefined ? _tokenIn : _tokenOut}`,
         )
@@ -86,7 +86,7 @@ export const swapController = new Elysia({
       const gasPrice = extractorClient.currentGasPrice ?? 0
 
       if (blockNumber === undefined || gasPrice === undefined) {
-        return error(422, 'Router not initialized')
+        return status(422, 'Router not initialized')
       }
 
       try {
@@ -143,7 +143,7 @@ export const swapController = new Elysia({
           ResponseRejectReason.UNKNOWN_EXCEPTION,
         )
         logger.error('Swap error', e)
-        return error(500, 'Error computing path')
+        return status(500, 'Error computing path')
       }
     },
     {

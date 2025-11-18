@@ -14,7 +14,7 @@ const priceApi = new Elysia({
   })
   .get(
     '',
-    async ({ query: { currency = 'USD' }, error, priceProvider, set }) => {
+    async ({ query: { currency = 'USD' }, status, priceProvider, set }) => {
       set.headers['cache-control'] = 'no-cache'
 
       try {
@@ -36,9 +36,9 @@ const priceApi = new Elysia({
       } catch (e) {
         logger.error('Issues computing the price object', e)
         if (e instanceof Error) {
-          return error(422, e.message)
+          return status(422, e.message)
         }
-        return error(422, 'Unknown error')
+        return status(422, 'Unknown error')
       }
     },
     {

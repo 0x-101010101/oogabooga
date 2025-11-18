@@ -33,7 +33,7 @@ let AllPoolsState: State | undefined
 
 export const poolCodesBin = new Elysia().get(
   '/pool-codes-bin',
-  async ({ query, set, error }) => {
+  async ({ query, set, status }) => {
     set.headers['Cache-Control'] =
       'maxage=1, s-maxage=1, stale-while-revalidate=59'
 
@@ -43,7 +43,7 @@ export const poolCodesBin = new Elysia().get(
 
       if (!blockNumber) {
         set.status = 400
-        return error(400, 'Block number is undefined. Cannot serialize pools.')
+        return status(400, 'Block number is undefined. Cannot serialize pools.')
       }
 
       const start = performance.now()
@@ -68,12 +68,12 @@ export const poolCodesBin = new Elysia().get(
 
       if (!blockNumber) {
         set.status = 400
-        return error(400, 'Block number is undefined. Cannot serialize pools.')
+        return status(400, 'Block number is undefined. Cannot serialize pools.')
       }
 
       if (!gasPrice) {
         set.status = 401
-        return error(401, 'Gas Price is undefined. Cannot serialize pools.')
+        return status(401, 'Gas Price is undefined. Cannot serialize pools.')
       }
 
       lastPoolsBlob = serializePoolsBinary(poolCodes, blockNumber, gasPrice, {

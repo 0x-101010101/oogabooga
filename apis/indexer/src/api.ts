@@ -107,6 +107,10 @@ export const index = new Elysia()
             return status(500, 'Analytics could not be calculated')
           }
 
+          if (volumesByToken === undefined) {
+            return status(404, 'No data found')
+          }
+
           return volumesByToken
         },
         { query: timeBasedAnalyticsQuerySchema },
@@ -217,7 +221,7 @@ export const index = new Elysia()
             query.chainId,
           )
 
-          if (generalStats === null) {
+          if (generalStats === undefined) {
             return status(500, 'Analytics could not be calculated')
           }
 

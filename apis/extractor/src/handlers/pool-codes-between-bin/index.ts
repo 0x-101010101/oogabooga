@@ -13,7 +13,7 @@ export const poolCodesbetweenBinary = new Elysia()
   })
   .get(
     '/pool-codes-between-bin/:addr0/:addr1',
-    async ({ params: { addr0, addr1 }, set, error, extractor }) => {
+    async ({ params: { addr0, addr1 }, set, status, extractor }) => {
       set.headers['Cache-Control'] = 's-maxage=60'
       const start = performance.now()
 
@@ -22,12 +22,12 @@ export const poolCodesbetweenBinary = new Elysia()
 
       if (!blockNumber) {
         set.status = 400
-        return error(400, 'Block number is undefined. Cannot serialize pools.')
+        return status(400, 'Block number is undefined. Cannot serialize pools.')
       }
 
       if (!gasPrice) {
         set.status = 401
-        return error(401, 'Gas Price is undefined. Cannot serialize pools.')
+        return status(401, 'Gas Price is undefined. Cannot serialize pools.')
       }
 
       const tokenManager = extractor.tokenManager
@@ -43,7 +43,7 @@ export const poolCodesbetweenBinary = new Elysia()
 
       if (!token0 || !token1) {
         set.status = 422
-        return error(422, `Unknown token ${token0 ? addr1 : addr0}`)
+        return status(422, `Unknown token ${token0 ? addr1 : addr0}`)
       }
 
       const [err, poolCodes] = await safeTry(
@@ -53,7 +53,7 @@ export const poolCodesbetweenBinary = new Elysia()
         ),
       )
 
-      if (err) return error(400, `Failed to get pool codes ${err.message}`)
+      if (err) return status(400, `Failed to get pool codes ${err.message}`)
 
       extractor.addRequestedPair(token0, token1)
       const serializedPools = serializePoolsBinary(

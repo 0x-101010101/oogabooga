@@ -42,11 +42,11 @@ const fetchGasFeesOnChain = async (chainId: GasApiSupportedChainId) => {
 export const gas = new Elysia()
   .get(
     '/gas-price',
-    async ({ set, error, query: { chainId } }) => {
+    async ({ set, status, query: { chainId } }) => {
       set.headers['cache-control'] = 'no-store, s-maxage=200'
 
       if (!isGasApiSupportedChainId(chainId)) {
-        return error(422, '[GAS API]: Unsupported chainId')
+        return status(422, '[GAS API]: Unsupported chainId')
       }
 
       const cachedGasPrice = cachedGasPriceResult.get(chainId)
@@ -62,7 +62,7 @@ export const gas = new Elysia()
         if (cachedGasPrice) return cachedGasPrice.gasResult
 
         const [gasError, gasResult] = await fetchGasPriceOnChain(chainId)
-        return gasError ? error(400, gasError) : gasResult
+        return gasError ? status(400, gasError) : gasResult
       }
 
       priceLock.add(chainId)
@@ -71,7 +71,7 @@ export const gas = new Elysia()
         const [gasPricesError, gasResult] = await fetchGasPriceOnChain(chainId)
         if (gasPricesError) {
           logger.error('[Gas API]: ', gasPricesError)
-          return error(400, gasPricesError)
+          return status(400, gasPricesError)
         }
 
         cachedGasPriceResult.set(chainId, { timestamp: Date.now(), gasResult })
@@ -84,11 +84,11 @@ export const gas = new Elysia()
   )
   .get(
     '/gas-fees',
-    async ({ set, error, query: { chainId } }) => {
+    async ({ set, status, query: { chainId } }) => {
       set.headers['cache-control'] = 'no-store, s-maxage=200'
 
       if (!isGasApiSupportedChainId(chainId)) {
-        return error(422, '[GAS API]: Unsupported chainId')
+        return status(422, '[GAS API]: Unsupported chainId')
       }
 
       const cachedGas = cachedGasFeeResult.get(chainId)
@@ -100,7 +100,7 @@ export const gas = new Elysia()
       if (feeLock.has(chainId)) {
         if (cachedGas) return cachedGas.gasResult
         const [gasError, gasResult] = await fetchGasFeesOnChain(chainId)
-        return gasError ? error(400, gasError) : gasResult
+        return gasError ? status(400, gasError) : gasResult
       }
 
       feeLock.add(chainId)
@@ -109,7 +109,7 @@ export const gas = new Elysia()
         const [gasPricesError, gasResult] = await fetchGasFeesOnChain(chainId)
         if (gasPricesError) {
           logger.error('[Gas API]: ', gasPricesError)
-          return error(400, gasPricesError)
+          return status(400, gasPricesError)
         }
 
         cachedGasFeeResult.set(chainId, { timestamp: Date.now(), gasResult })

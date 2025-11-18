@@ -36,9 +36,7 @@ export class TokenPriceWatcher {
     })
 
     if (error) {
-      return safeError(
-        new Error(error.value?.message ?? 'Failed to fetch price'),
-      )
+      return safeError(new Error(error.value ?? 'Failed to fetch price'))
     }
 
     if (!data) {

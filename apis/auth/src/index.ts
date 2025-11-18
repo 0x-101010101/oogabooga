@@ -63,7 +63,7 @@ createElysiaCore({
   .use(bearer())
   .get('/auth', async (c) => {
     if (!c.bearer) {
-      return c.error(401, 'Unauthorized')
+      return c.status(401, 'Unauthorized')
     }
 
     const start = performance.now()
@@ -71,7 +71,7 @@ createElysiaCore({
     logger.info(`Time passed ${performance.now() - start}`)
 
     if (!hashedApiKey) {
-      return c.error(401, 'Unauthorized')
+      return c.status(401, 'Unauthorized')
     }
 
     analytics.saveUsageData({
@@ -83,7 +83,7 @@ createElysiaCore({
   })
   .get('/auth/pro', async (c) => {
     if (!c.bearer) {
-      return c.error(401, 'Unauthorized')
+      return c.status(401, 'Unauthorized')
     }
 
     const start = performance.now()
@@ -91,7 +91,7 @@ createElysiaCore({
     logger.info(`Time passed ${performance.now() - start}`)
 
     if (!hashedApiKey) {
-      return c.error(401, 'Unauthorized')
+      return c.status(401, 'Unauthorized')
     }
 
     analytics.saveUsageData({

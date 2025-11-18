@@ -41,7 +41,7 @@ const app = new Elysia({
   })
   .get(
     '',
-    async ({ query, error, extractorClient, swapService, set }) => {
+    async ({ query, status, extractorClient, swapService, set }) => {
       const amount = query.amount ?? 10n ** 18n
       set.headers['cache-control'] = 'no-cache'
 
@@ -61,7 +61,7 @@ const app = new Elysia({
         const tokenOut = await extractorClient.getToken(query.tokenOut)
 
         if (!tokenIn || !tokenOut) {
-          return error(
+          return status(
             422,
             `Unknown token ${
               tokenIn === undefined ? query.tokenIn : query.tokenOut
@@ -73,7 +73,7 @@ const app = new Elysia({
         const gasPrice = extractorClient.currentGasPrice
 
         if (blockNumber === undefined || gasPrice === undefined) {
-          return error(422, 'Router not initialized')
+          return status(422, 'Router not initialized')
         }
 
         const swapInfo = await swapService.swap({
@@ -150,9 +150,9 @@ const app = new Elysia({
       } catch (e) {
         logger.error('Unexpected swap issue', e)
         if (e instanceof Error) {
-          return error(422, e.message)
+          return status(422, e.message)
         }
-        return error(422, 'Unknown error')
+        return status(422, 'Unknown error')
       }
     },
     {

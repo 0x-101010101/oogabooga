@@ -89,9 +89,9 @@ export function createElysiaCore<T extends string>({
           ...swaggerOptions,
         }),
       )
-      .get('/health', ({ error }) => {
+      .get('/health', ({ status }) => {
         if (isHealthy === undefined) return 'ok'
-        return isHealthy() ? 'ok' : error(503)
+        return isHealthy() ? 'ok' : status(503)
       })
   )
 }

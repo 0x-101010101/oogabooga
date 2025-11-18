@@ -16,9 +16,9 @@ export const extractorInsights = new Elysia()
   })
   .get(
     '/provider-insights',
-    ({ query: { providers }, error }) => {
+    ({ query: { providers }, status }) => {
       if (!providers || providers.length === 0) {
-        return error(400, 'At least one provider must be specified')
+        return status(400, 'At least one provider must be specified')
       }
       const blockNumber = extractor.logFilter.lastProcessedBlock
       const poolCodes = _.group(

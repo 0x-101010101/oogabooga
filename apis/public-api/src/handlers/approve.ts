@@ -64,7 +64,7 @@ const app = new Elysia({
   )
   .get(
     '/allowance',
-    async ({ query: { token, from }, client, error }) => {
+    async ({ query: { token, from }, client, status }) => {
       const [err, allowance] = await safeTry(
         client.readContract({
           abi: erc20Abi,
@@ -74,7 +74,7 @@ const app = new Elysia({
         }),
       )
       if (err) {
-        return error(422, 'Invalid token address')
+        return status(422, 'Invalid token address')
       }
       return {
         allowance: allowance.toString(),
