@@ -78,7 +78,8 @@ export const {
 })
 
 // previous PK: 0xb0f54e740815a75d643d609a6dfe4025ca23bce0da5fe5acaa0824c762774548:0xE1c73b54DDe8dF5EB6472160F3648305Be0A2826
-export const ACCOUNT = '0x009aB009A009Ab009A009aB009a009ab009A009a'
+// Mock address for swap checker (5CA1E = swap checker in hex pattern)
+export const ACCOUNT = '0x5CA1E5CA1E5CA1E5CA1E5CA1E5CA1E5CA1E5CA1E'
 
 export type Trades = {
   tokenIn: Address
