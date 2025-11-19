@@ -1,6 +1,7 @@
 import invariant from 'tiny-invariant'
 import { zeroAddress } from 'viem'
-import { natives } from '../chain/index.js'
+import type { ChainId } from '../chain/index.js'
+import { natives } from '../config/viem.js'
 import type { RToken } from '../tines/types'
 import { Currency } from './Currency'
 import type { Token } from './Token.js'
@@ -46,7 +47,7 @@ export class Native extends Currency {
 
   private static cache: Record<number, Native> = {}
 
-  public static onChain(chainId: number): Native {
+  public static onChain(chainId: ChainId): Native {
     const cached = this.cache[chainId]
 
     if (typeof cached !== 'undefined') {
@@ -57,7 +58,7 @@ export class Native extends Currency {
 
     invariant(!!nativeCurrency, 'NATIVE_CURRENCY')
 
-    const { decimals, name, symbol, tokenURI } = nativeCurrency
+    const [{ decimals, name, symbol }, tokenURI] = nativeCurrency
 
     const native = new Native({
       chainId,
@@ -96,7 +97,7 @@ export class Native extends Currency {
   }
 
   public static deserialize(native: SerializedNative): Native {
-    return Native.onChain(native.chainId)
+    return Native.onChain(native.chainId as ChainId)
   }
 
   public get toRToken(): RToken {

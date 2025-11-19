@@ -3,7 +3,7 @@ export * from './router'
 // gap to prevent ordering of exports
 
 export * from './chain'
-// export * from './config.js'
+export * from './config'
 export * from './currency'
 export * from './math'
 export * from './pool'

@@ -5,7 +5,7 @@ import {
   zPort,
 } from '@oogabooga/config-manager'
 import { z, zBoolean } from '@oogabooga/core/zod'
-import { ChainId } from '@oogabooga/graph/chain'
+import type { ChainId } from '@oogabooga/graph/chain'
 import { zRouterSupportedChainIds } from '@oogabooga/graph/config'
 import { ioredis } from '@oogabooga/router'
 
@@ -47,9 +47,6 @@ export const {
   ENABLE_POOL_WATCHING: zBoolean({ defaultValue: false }),
   BROADCAST_URL: z.url(),
 })
-
-export const ALL_TOKENS_AS_BASE =
-  CHAIN_ID === ChainId.HYPER_EVM || CHAIN_ID === ChainId.BOTANIX
 
 export const workerPath =
   NODE_ENV === 'local'

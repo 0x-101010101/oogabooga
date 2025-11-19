@@ -36,10 +36,5 @@ describe('Currency', () => {
         ),
       ).toStrictEqual(true)
     })
-    it('throws if chain id is not known', () => {
-      expect(() => Native.onChain(Number.MAX_SAFE_INTEGER)).toThrow(
-        'NATIVE_CURRENCY',
-      )
-    })
   })
 })

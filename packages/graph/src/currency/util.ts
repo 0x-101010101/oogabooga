@@ -1,5 +1,6 @@
 import { _ } from '@oogabooga/core/radash'
 import { zeroAddress } from 'viem'
+import type { ChainId } from '../chain'
 import type { RToken } from '../tines'
 import { Native } from './Native'
 import { Token } from './Token'
@@ -26,7 +27,7 @@ export function containsTokens(
 
 export const formatToken = (token: Type | RToken): Type => {
   if (token.address === zeroAddress) {
-    return Native.onChain(Number(token.chainId))
+    return Native.onChain(Number(token.chainId) as ChainId)
   }
   return new Token({
     chainId: Number(token.chainId),

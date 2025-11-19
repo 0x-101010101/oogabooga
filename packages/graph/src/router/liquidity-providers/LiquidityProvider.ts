@@ -1,5 +1,5 @@
 import { type Static, t } from '@oogabooga/core/elysia'
-import { ChainId, chainShortName } from '../../chain/index.js'
+import { ChainId } from '../../chain/index.js'
 import type { Token } from '../../currency/index.js'
 import type { PoolCode } from '../pool-codes/index.js'
 
@@ -112,6 +112,9 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     STBTC: 'STBTC',
     Arch: 'Arch',
   },
+  [ChainId.MONAD]: {
+    NativeWrap: 'NativeWrap',
+  },
 } as const
 
 export type ChainLiquidityProviders<T extends ChainId = ChainId> =
@@ -133,8 +136,11 @@ export function tLiquidityProvidersSchema(chainId: ChainId) {
     case ChainId.BOTANIX: {
       return t.Array(t.Enum(LIQUIDITY_PROVIDERS_BY_CHAIN[chainId]))
     }
+    case ChainId.MONAD: {
+      return t.Array(t.Enum(LIQUIDITY_PROVIDERS_BY_CHAIN[chainId]))
+    }
     default: {
-      throw new Error(`ChainId ${chainId} not supported`)
+      throw chainId satisfies never
     }
   }
 }
@@ -206,17 +212,6 @@ export abstract class LiquidityProvider<T extends ChainId = ChainId> {
    */
   getLastUpdateBlock(): number {
     return this.lastUpdateBlock
-  }
-
-  /**
-   * Logs a message with the following format:
-   * <chainId>~<lastUpdateBlock>~<providerName>
-   * @returns string
-   */
-  getLogPrefix(): string {
-    return `${chainShortName[this.chainId]}/${this.chainId}~${
-      this.lastUpdateBlock
-    }~${this.getType()}`
   }
 
   getTradeId = (t0: Token, t1: Token) =>

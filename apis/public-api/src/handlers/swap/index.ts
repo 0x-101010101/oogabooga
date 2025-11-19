@@ -8,7 +8,6 @@ import {
 import { SwapService } from '@oogabooga/router'
 import type { Hex } from 'viem'
 import {
-  ALL_TOKENS_AS_BASE,
   CHAIN_ID,
   ENABLE_CACHE,
   ENABLE_WORKERS,
@@ -90,7 +89,7 @@ const app = new Elysia({
           routerConfig: ROUTER_CONFIG,
           additionalPoolBlacklist: query.poolBlacklist,
           config: {
-            useAllTokenAsBase: ALL_TOKENS_AS_BASE,
+            useAllTokenAsBase: ROUTER_CONFIG.useAllTokenAsBase,
             obFlow: OB_FLOW,
           },
         })

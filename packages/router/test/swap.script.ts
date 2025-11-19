@@ -36,6 +36,7 @@ async function test() {
     gasPrice: 1039260,
     amountIn: AMOUNT_IN,
     routerConfig: {
+      useAllTokenAsBase: true,
       blacklistPools: [],
       pricingMode: pricingMode,
       // pricingMode: 'stable',
@@ -91,6 +92,7 @@ async function test() {
       referralCode: 0,
       competitors: result.competitors,
       routerConfig: {
+        useAllTokenAsBase: true,
         blacklistPools: [],
         gasMargin: 40,
         pricingMode: 'optimal',

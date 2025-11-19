@@ -272,7 +272,7 @@ export const EXTRACTOR_CONFIG: Record<
       batch: {
         multicall: true,
       },
-      pollingInterval: 500,
+      pollingInterval: 1000,
     }),
     factoriesV3: [factoryBitzyV3()],
     factoryAlgebraDynamicfee: [factoryArch()],
@@ -280,6 +280,28 @@ export const EXTRACTOR_CONFIG: Record<
     tickHelperContractV3: '0xB74000942188634F5A219cB5c422d9d19A29eB9E',
     OBReader: OB_READER_ADDRESS[ChainId.BOTANIX],
     tickHelperContractAlgebra: '0xaE0872740c2844A0AC6C76A6955176FF392e4E02',
+    pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
+    pythRetryInterval: PYTH_RETRY_INTERVAL,
+    cacheDir: './cache',
+    logDepth: 50,
+    ponderSubgraphUrl: PONDER_URL,
+    debug: !IS_PROD,
+    redstoneBaseEndpoint: REDSTONE_ORACLE_ENDPOINT,
+    redstoneRetryInterval: REDSTONE_RETRY_INTERVAL,
+    enableLiquidityFilter: true,
+  },
+  [ChainId.MONAD]: {
+    client: createPublicClient({
+      ...publicClientConfig[ChainId.MONAD],
+      transport: http(RPC_URL),
+      batch: {
+        multicall: true,
+      },
+      pollingInterval: 200,
+    }),
+    tickHelperContractV3: zeroAddress, // TODO: update
+    OBReader: OB_READER_ADDRESS[ChainId.MONAD],
+    tickHelperContractAlgebra: zeroAddress, // TODO: update
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
     pythRetryInterval: PYTH_RETRY_INTERVAL,
     cacheDir: './cache',

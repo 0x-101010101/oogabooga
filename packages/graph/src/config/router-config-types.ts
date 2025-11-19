@@ -3,6 +3,7 @@ import type { Address } from 'viem'
 import type { PricingMode } from '../tines'
 
 export type RouterConfig = {
+  useAllTokenAsBase: boolean
   blacklistPools: Address[]
   gasLimit?: {
     /** Used to trim edges during routing */

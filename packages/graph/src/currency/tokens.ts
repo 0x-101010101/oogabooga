@@ -41,6 +41,7 @@ import {
   WGBERA_ADDRESS,
   WHYPE_ADDRESS,
   WIBGT_ADDRESS,
+  WMON_ADDRESS,
   YBERA_ADDRESS,
 } from './token-addresses.js'
 
@@ -206,10 +207,21 @@ export const PBTC = addressMapToTokenMap(
   PBTC_ADDRESS,
 ) as Record<keyof typeof PBTC_ADDRESS, Token>
 
+export const WMON = addressMapToTokenMap(
+  {
+    decimals: 18,
+    symbol: 'WMON',
+    name: 'Wrapped MON',
+    tags: ['bluechip'],
+  },
+  WMON_ADDRESS,
+) as Record<keyof typeof WMON_ADDRESS, Token>
+
 export const WNATIVE = {
   ...WBERA,
   ...WHYPE,
   ...PBTC,
+  ...WMON,
 }
 
 export const HONEY: Record<keyof typeof HONEY_ADDRESS, Token> =

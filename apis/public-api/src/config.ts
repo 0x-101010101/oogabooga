@@ -14,7 +14,6 @@ import {
 } from '@oogabooga/graph/config'
 import { ioredis } from '@oogabooga/router'
 import type { TokenListAPI } from '@oogabooga/token-list-api/types'
-import type { Address } from 'viem'
 // How often to update pools from extractor
 export const POOL_UPDATE_INTERVAL = 3_000
 
@@ -55,13 +54,9 @@ export const {
   ENABLE_POOL_WATCHING: zBoolean({ defaultValue: false }),
 })
 
-export const ROUTER_ADDRESS: Address = OB_ROUTER_ADDRESS[CHAIN_ID]
-export const EXECUTOR_ADDRESS: Address = OB_EXECUTOR_ADDRESS[CHAIN_ID]
+export const ROUTER_ADDRESS = OB_ROUTER_ADDRESS[CHAIN_ID]
+export const EXECUTOR_ADDRESS = OB_EXECUTOR_ADDRESS[CHAIN_ID]
 export const IS_PROD = NODE_ENV === 'production'
-
-// TODO: move this to config-manager
-export const ALL_TOKENS_AS_BASE =
-  CHAIN_ID === ChainId.HYPER_EVM || CHAIN_ID === ChainId.BOTANIX
 
 export const workerPath =
   NODE_ENV === 'local'
@@ -87,6 +82,10 @@ export const PROD_DOMAIN: Record<
   [ChainId.BOTANIX]: {
     url: 'https://botanix.api.oogabooga.io',
     description: 'Botanix API',
+  },
+  [ChainId.MONAD]: {
+    url: 'https://monad.api.oogabooga.io',
+    description: 'MONAD API',
   },
 }
 

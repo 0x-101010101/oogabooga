@@ -3,7 +3,6 @@ import { logger } from '@oogabooga/core/logger'
 import { OB_EXECUTOR_ADDRESS, OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
 import { SwapService } from '@oogabooga/router'
 import {
-  ALL_TOKENS_AS_BASE,
   CHAIN_ID,
   ENABLE_CACHE,
   ENABLE_WORKERS,
@@ -103,7 +102,7 @@ export const swapController = new Elysia({
           routerConfig: ROUTER_CONFIG,
           gasPrice,
           config: {
-            useAllTokenAsBase: ALL_TOKENS_AS_BASE,
+            useAllTokenAsBase: ROUTER_CONFIG.useAllTokenAsBase,
             obFlow: OB_FLOW,
           },
         })

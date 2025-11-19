@@ -3,6 +3,7 @@ import { hyperEvm } from '@oogabooga/core'
 import { z } from '@oogabooga/core/zod'
 import { createCoreDb } from '@oogabooga/database'
 import { ChainId } from '@oogabooga/graph/chain'
+import { monad } from '@oogabooga/graph/config'
 import { type TokenListSupportedChain, TokenService } from '@oogabooga/tokens'
 import { createPublicClient, http, type PublicClient } from 'viem'
 import { berachain, berachainBepolia, botanix } from 'viem/chains'
@@ -15,13 +16,13 @@ export const {
   CORE_DB_URL,
   S3_ACCESS_KEY_ID,
   S3_SECRET_ACCESS_KEY,
-  RPC_URL_HYPEREVM,
+  RPC_URL_MONAD,
 } = getEnvVarsWithBase({
   CORE_DB_URL: z.url(),
   PORT: zPort(82),
   S3_ACCESS_KEY_ID: z.string(),
   S3_SECRET_ACCESS_KEY: z.string(),
-  RPC_URL_HYPEREVM: z.url(),
+  RPC_URL_MONAD: z.url(),
 })
 
 export const db = createCoreDb(CORE_DB_URL)
@@ -41,11 +42,15 @@ export const publicClients = {
   }),
   [ChainId.HYPER_EVM]: createPublicClient({
     chain: hyperEvm,
-    transport: http(RPC_URL_HYPEREVM),
+    transport: http(),
   }),
   [ChainId.BOTANIX]: createPublicClient({
     chain: botanix,
     transport: http(),
+  }),
+  [ChainId.MONAD]: createPublicClient({
+    chain: monad,
+    transport: http(RPC_URL_MONAD),
   }),
 } satisfies Record<TokenListSupportedChain, PublicClient>
 

@@ -1,7 +1,7 @@
 import { ChainId } from '../chain/index.js'
 import { HONEY, type Token, USDC, USDT0 } from '../currency/index.js'
 
-export const STABLES: { [chain in ChainId]: Token[] } = {
+export const STABLES = {
   [ChainId.BERACHAIN]: [
     HONEY[ChainId.BERACHAIN],
     USDC[ChainId.BERACHAIN],
@@ -11,4 +11,5 @@ export const STABLES: { [chain in ChainId]: Token[] } = {
   [ChainId.BERACHAIN_BEPOLIA]: [HONEY[ChainId.BERACHAIN_BEPOLIA]],
   [ChainId.HYPER_EVM]: [USDT0[ChainId.HYPER_EVM]],
   [ChainId.BOTANIX]: [USDC[ChainId.BOTANIX]],
-} as const
+  [ChainId.MONAD]: [USDC[ChainId.MONAD], USDT0[ChainId.MONAD]],
+} as const satisfies Record<ChainId, Token[]>

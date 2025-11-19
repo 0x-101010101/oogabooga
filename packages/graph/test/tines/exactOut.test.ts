@@ -15,6 +15,7 @@ import { defaultRouterConfig } from './utils.js'
 const gasPrice = 1 * 200 * 1e-9
 
 const MOCK_ROUTER_CONFIG: RouterConfig = {
+  useAllTokenAsBase: true,
   blacklistPools: [
     '0x02e5f501d658dded33af7a6f6c330a4be21f5a82',
     '0x71651368C85916710C4CB6E464a456c4e00273e8',

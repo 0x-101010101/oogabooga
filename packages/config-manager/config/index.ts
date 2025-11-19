@@ -143,6 +143,7 @@ export const feeRelayerConfigs = {
 
 const nonProdRouterConfig = {
   [ChainId.BERACHAIN]: {
+    useAllTokenAsBase: false,
     blacklistPools: [
       '0x02e5f501d658dded33af7a6f6c330a4be21f5a82',
       '0x71651368C85916710C4CB6E464a456c4e00273e8',
@@ -167,6 +168,7 @@ const nonProdRouterConfig = {
     },
   },
   [ChainId.BOTANIX]: {
+    useAllTokenAsBase: true,
     blacklistPools: [].map((x) => getAddress(x)),
     gasLimit: undefined,
     gasMargin: 35,
@@ -178,7 +180,21 @@ const nonProdRouterConfig = {
     // No fees set up yet
     swapFee: undefined,
   },
+  [ChainId.MONAD]: {
+    useAllTokenAsBase: true,
+    blacklistPools: [].map((x) => getAddress(x)),
+    gasLimit: undefined,
+    gasMargin: 35,
+    pricingMode: 'stable',
+    poolLiquidityFilter: {
+      minLiquidityUSD: 1_000,
+      stablePricingBase: USDC_ADDRESS[ChainId.MONAD],
+    },
+    // No fees set up yet
+    swapFee: undefined,
+  },
   [ChainId.HYPER_EVM]: {
+    useAllTokenAsBase: true,
     blacklistPools: [
       '0x78356c061BdA8FCe7959d04BCd59072B6F7b76A5',
       // usde<>usol
@@ -219,6 +235,7 @@ const nonProdRouterConfig = {
     // },
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
+    useAllTokenAsBase: true,
     blacklistPools: [].map((x) => getAddress(x)),
     gasLimit: undefined,
     gasMargin: 40,
@@ -232,6 +249,7 @@ const nonProdRouterConfig = {
 
 const prodRouterConfig = {
   [ChainId.BERACHAIN]: {
+    useAllTokenAsBase: false,
     blacklistPools: [
       '0x02e5f501d658dded33af7a6f6c330a4be21f5a82',
       '0x71651368C85916710C4CB6E464a456c4e00273e8',
@@ -258,6 +276,7 @@ const prodRouterConfig = {
     },
   },
   [ChainId.BOTANIX]: {
+    useAllTokenAsBase: true,
     blacklistPools: [].map((x) => getAddress(x)),
     gasLimit: undefined,
     gasMargin: 35,
@@ -269,7 +288,21 @@ const prodRouterConfig = {
     // No fees set up yet
     swapFee: undefined,
   },
+  [ChainId.MONAD]: {
+    useAllTokenAsBase: true,
+    blacklistPools: [].map((x) => getAddress(x)),
+    gasLimit: undefined,
+    gasMargin: 35,
+    pricingMode: 'stable',
+    poolLiquidityFilter: {
+      minLiquidityUSD: 1_000,
+      stablePricingBase: USDC_ADDRESS[ChainId.MONAD],
+    },
+    // No fees set up yet
+    swapFee: undefined,
+  },
   [ChainId.HYPER_EVM]: {
+    useAllTokenAsBase: true,
     blacklistPools: [
       '0x78356c061BdA8FCe7959d04BCd59072B6F7b76A5',
       // usde<>usol
@@ -303,6 +336,7 @@ const prodRouterConfig = {
     },
   },
   [ChainId.BERACHAIN_BEPOLIA]: {
+    useAllTokenAsBase: true,
     blacklistPools: [].map((x) => getAddress(x)),
     gasLimit: undefined,
     gasMargin: 40,

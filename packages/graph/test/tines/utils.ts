@@ -20,6 +20,7 @@ import {
 } from '../../src/tines/index.js'
 
 export const defaultRouterConfig = {
+  useAllTokenAsBase: true,
   gasLimit: undefined,
   pricingMode: 'stable',
   blacklistPools: [],

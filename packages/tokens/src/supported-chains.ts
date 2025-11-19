@@ -1,11 +1,6 @@
-import { ChainId } from '@oogabooga/graph/chain'
+import { EXTRACTOR_SUPPORTED_CHAIN_IDS } from '@oogabooga/graph/config'
 
-export const TOKEN_LIST_SUPPORTED_CHAIN_IDS = [
-  ChainId.BERACHAIN,
-  ChainId.BERACHAIN_BEPOLIA,
-  ChainId.HYPER_EVM,
-  ChainId.BOTANIX,
-] as const
+export const TOKEN_LIST_SUPPORTED_CHAIN_IDS = EXTRACTOR_SUPPORTED_CHAIN_IDS
 
 export type TokenListSupportedChain =
   (typeof TOKEN_LIST_SUPPORTED_CHAIN_IDS)[number]

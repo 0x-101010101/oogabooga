@@ -19,6 +19,7 @@ import {
   type Log,
   type PublicClient,
 } from 'viem'
+import { berachain } from 'viem/chains'
 import type {
   EventsPendingPatch,
   EventType,
@@ -318,13 +319,13 @@ export class IBeraExtractor {
 
     const [deposits, totalSupply, feeShareholders, shareholderFees] = stateData
 
-    invariant(this.client.chain !== undefined, 'Unsupported chain id')
+    invariant(this.client.chain?.id === berachain.id, 'Unsupported chain id')
 
     return safeResult({
       poolCode: new IBeraPoolCode(
         new IBeraRPool(
           this.factory.IBERA,
-          Native.onChain(this.client.chain.id),
+          Native.onChain(berachain.id),
           this.iberaRToken,
           deposits,
           totalSupply,
