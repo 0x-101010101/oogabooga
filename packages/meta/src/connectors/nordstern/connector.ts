@@ -49,6 +49,7 @@ export class NordsternConnector implements AggregatorConnector {
       new Request(requestUrl, {
         headers: {
           Accept: 'application/json',
+          Referer: 'oogaBooga',
         },
       }),
       undefined,
