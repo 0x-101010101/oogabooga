@@ -37,7 +37,7 @@ type ErrorEvent = {
 }
 
 type SSEEvent = {
-  event: 'connected' | 'quote' | 'error' | 'heartbeat'
+  event: 'connected' | 'quote' | 'error' | 'heartbeat' | 'complete'
   data: string
 }
 
@@ -186,7 +186,7 @@ async function* generateQuoteStream(
   params: QuerySwapParams,
   aggregators: AggregatorId[],
   signal?: AbortSignal,
-): AsyncGenerator<string> {
+): AsyncGenerator<SSEEvent> {
   yield formatSSEMessage(createConnectedEvent(aggregators))
 
   const streamStartTime = Date.now()
@@ -198,7 +198,7 @@ async function* generateQuoteStream(
     pollCounters.set(aggregator, 0)
   }
 
-  const resultQueue: string[] = []
+  const resultQueue: SSEEvent[] = []
 
   const pollAggregator = async (aggregatorId: AggregatorId) => {
     while (
@@ -276,9 +276,7 @@ async function* generateQuoteStream(
   })
 }
 
-function formatSSEMessage(
-  event: SSEEvent | { event: string; data: string },
-): string {
+function formatSSEMessage(event: SSEEvent): SSEEvent {
   return sse(event)
 }
 
