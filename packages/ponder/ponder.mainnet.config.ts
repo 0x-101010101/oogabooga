@@ -14,6 +14,7 @@ export const getConfig = (
   berachainRpc: HttpTransport,
   hyperliquidRpc: HttpTransport,
   botanixRpc: HttpTransport,
+  monadRpc: HttpTransport,
 ) => {
   return createConfig({
     ordering: 'multichain',
@@ -29,6 +30,10 @@ export const getConfig = (
       botanix: {
         id: 3637,
         rpc: botanixRpc,
+      },
+      monad: {
+        id: 143,
+        rpc: monadRpc,
       },
     },
     contracts: {
@@ -126,6 +131,15 @@ export const getConfig = (
             // bitzy
             address: ['0xa8C00286d8d37131c1d033dEeE2F754148932800'],
             startBlock: 186643,
+          },
+          monad: {
+            address: [
+              // PancakeV3
+              '0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865',
+              // UniswapV3
+              '0x204faca1764b154221e35c0d20abb3c525710498',
+            ],
+            startBlock: 23058782,
           },
         },
       },
