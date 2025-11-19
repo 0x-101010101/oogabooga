@@ -77,9 +77,8 @@ export const {
   PUBLIC_API_KEY: z.string(),
 })
 
-// previous PK: 0xb0f54e740815a75d643d609a6dfe4025ca23bce0da5fe5acaa0824c762774548:0xE1c73b54DDe8dF5EB6472160F3648305Be0A2826
-// Mock address for swap checker (5CA1E = swap checker in hex pattern)
-export const ACCOUNT = '0x5ca1e5Ca1e5ca1e5cA1E5Ca1E5CA1e5CA1e5ca1e'
+// FO NOT CHANGE THIS. ITS NEEDED FOR STHYPE OVERRIDES ON HYPER-EVM FOR VALANTIS POOL STAATE OVERIDES
+export const ACCOUNT = '0x009aB009A009Ab009A009aB009a009ab009A009a'
 
 export type Trades = {
   tokenIn: Address
