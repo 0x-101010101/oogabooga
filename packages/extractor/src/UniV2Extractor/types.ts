@@ -5,6 +5,7 @@ import type { Address } from 'abitype'
 export const UniV2SupportedChainIds = [
   ChainId.BERACHAIN,
   ChainId.HYPER_EVM,
+  ChainId.MONAD,
 ] as const
 
 export type UniV2SupportedChainIds = (typeof UniV2SupportedChainIds)[number]

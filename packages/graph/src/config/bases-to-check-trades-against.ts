@@ -32,9 +32,7 @@ import {
   YBERA,
 } from '../currency/index.js'
 
-export const BASES_TO_CHECK_TRADES_AGAINST: {
-  readonly [chainId: number]: Token[]
-} = {
+export const BASES_TO_CHECK_TRADES_AGAINST = {
   [ChainId.BERACHAIN]: [
     WNATIVE[ChainId.BERACHAIN],
     HONEY[ChainId.BERACHAIN],
@@ -411,4 +409,9 @@ export const BASES_TO_CHECK_TRADES_AGAINST: {
     }),
   ],
   [ChainId.BOTANIX]: [WNATIVE[ChainId.BOTANIX], USDC[ChainId.BOTANIX]],
-}
+  [ChainId.MONAD]: [
+    WNATIVE[ChainId.MONAD],
+    USDC[ChainId.MONAD],
+    USDT0[ChainId.MONAD],
+  ],
+} as const satisfies Record<ChainId, Token[]>

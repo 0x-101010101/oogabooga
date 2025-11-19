@@ -1039,3 +1039,39 @@ export function factoryBitzyV3(): FactoryV3 {
     sellGasCost: routeGasEstimates.UNIV3_SELL,
   } as const
 }
+
+export function factoryPancakeV2(): FactoryV2 {
+  return {
+    address: '0x02a84c1b3BBD7401a5f7fa98a384EBC70bB5749E',
+    fee: 0.003,
+    initCodeHash: '0x',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].PancakeSwapV2,
+    // TODO: verify gas
+    buyGasCost: routeGasEstimates.UNIV2_BUY,
+    sellGasCost: routeGasEstimates.UNIV2_SELL,
+  }
+}
+
+export function factoryUniswapV2(): FactoryV2 {
+  return {
+    address: '0x182a927119d56008d921126764bf884221b10f59',
+    fee: 0.003,
+    initCodeHash: '0x',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].UniswapV2,
+    // TODO: verify gas
+    buyGasCost: routeGasEstimates.UNIV2_BUY,
+    sellGasCost: routeGasEstimates.UNIV2_SELL,
+  }
+}
+
+export function factoryPurpsV2(): FactoryV2 {
+  return {
+    address: '0xAfE4d3eB898591ACe6285176b26f0F5BEb894447',
+    fee: 0.003,
+    initCodeHash: '0x',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].PurpsV2,
+    // TODO: verify gas
+    buyGasCost: routeGasEstimates.UNIV2_BUY,
+    sellGasCost: routeGasEstimates.UNIV2_SELL,
+  }
+}

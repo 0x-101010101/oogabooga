@@ -114,6 +114,11 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
   },
   [ChainId.MONAD]: {
     NativeWrap: 'NativeWrap',
+    PancakeSwapV2: 'PancakeSwapV2',
+    UniswapV2: 'UniswapV2',
+    PancakeSwapV3: 'PancakeSwapV3',
+    UniswapV3: 'Uniswapv3',
+    PurpsV2: 'PurpsV2',
   },
 } as const
 
