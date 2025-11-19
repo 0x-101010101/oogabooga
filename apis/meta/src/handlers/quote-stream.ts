@@ -1,4 +1,4 @@
-import { Elysia } from '@oogabooga/core/elysia'
+import { Elysia, sse } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
 import { OB_EXECUTOR_ADDRESS } from '@oogabooga/graph/config'
@@ -279,7 +279,7 @@ async function* generateQuoteStream(
 function formatSSEMessage(
   event: SSEEvent | { event: string; data: string },
 ): string {
-  return `event: ${event.event}\ndata: ${event.data}\n\n`
+  return sse(event)
 }
 
 export const quoteStreamHandler = new Elysia({

@@ -3,7 +3,7 @@ import { TypeBoxError } from '@sinclair/typebox'
 import Elysia from 'elysia'
 import type { LoggerProvider } from '../logger'
 
-export { type Static, t } from 'elysia'
+export { type Static, sse, t } from 'elysia'
 export { Elysia }
 
 export * from './typebox'
