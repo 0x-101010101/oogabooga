@@ -70,12 +70,33 @@ export const hyperEvm = defineChain({
     },
   },
 })
+export const monad = defineChain({
+  id: 143,
+  name: 'Monad Mainnet',
+  nativeCurrency: {
+    decimals: 18,
+    name: 'MON',
+    symbol: 'MON',
+  },
+  rpcUrls: {
+    default: {
+      http: [],
+    },
+  },
+  contracts: {
+    multicall3: {
+      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
+      blockCreated: 9248132,
+    },
+  },
+})
 
 export const getAccount = (privateKey: Hex) => privateKeyToAccount(privateKey)
 
 export const getChain = (chainId: number) => {
   // Exception as hyperevm cannot be found
   if (chainId === hyperEvm.id) return hyperEvm
+  if (chainId === monad.id) return monad
 
   const chain = Object.values(chains).find((chain) => chain.id === chainId)
   if (!chain) throw new Error(`Chain with id ${chainId} not found`)

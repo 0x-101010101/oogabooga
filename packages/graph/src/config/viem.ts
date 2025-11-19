@@ -1,4 +1,4 @@
-import { hyperEvm } from '@oogabooga/core'
+import { hyperEvm, monad } from '@oogabooga/core'
 import { _ } from '@oogabooga/core/radash'
 import { type Chain, http, type PublicClientConfig, type Transport } from 'viem'
 import { botanix as _botanix, berachain, berachainBepolia } from 'viem/chains'
@@ -13,27 +13,6 @@ const botanix = {
     multicall3: {
       address: '0xcA11bde05977b3631167028862bE2a173976CA11',
       blockCreated: 516999,
-    },
-  },
-} as const satisfies Chain
-
-export const monad = {
-  id: 143,
-  name: 'Monad Mainnet',
-  nativeCurrency: {
-    decimals: 18,
-    name: 'MON',
-    symbol: 'MON',
-  },
-  rpcUrls: {
-    default: {
-      http: [],
-    },
-  },
-  contracts: {
-    multicall3: {
-      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
-      blockCreated: 9248132,
     },
   },
 } as const satisfies Chain
