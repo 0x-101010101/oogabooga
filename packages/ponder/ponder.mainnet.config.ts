@@ -161,6 +161,7 @@ export const getConfig = (
               '0x10253594A832f967994b44f33411940533302ACb', // GLiquid
               '0x5f95E92c338e6453111Fc55ee66D4AafccE661A7', // KittenSwapAlg
               '0x41ba59415eC75AC4242dd157F2a7A282F1e75652', // HxFinance
+              '0xF77Bd082c627aA54591cF2f2EaA811fd1AB3b1F3', // NestV3
             ],
             startBlock: 11648,
           },
