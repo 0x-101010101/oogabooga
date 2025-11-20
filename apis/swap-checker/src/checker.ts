@@ -1,6 +1,6 @@
 import { safeTry, type TokenSlotTracer } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import type { LiquidityProviders } from '@oogabooga/graph'
+import { type LiquidityProviders, WNATIVE_ADDRESS } from '@oogabooga/graph'
 import { OBRouterAbi } from '@oogabooga/graph/abi'
 
 import {
@@ -91,34 +91,24 @@ export const testSwapSingle = async (
       allowFailure: false,
       contracts: [
         {
-          address:
-            tokenIn === zeroAddress
-              ? '0x6969696969696969696969696969696969696969'
-              : tokenIn,
+          address: tokenIn === zeroAddress ? WNATIVE_ADDRESS[chainId] : tokenIn,
           abi: erc20Abi,
           functionName: 'symbol',
         },
         {
-          address:
-            tokenIn === zeroAddress
-              ? '0x6969696969696969696969696969696969696969'
-              : tokenIn,
+          address: tokenIn === zeroAddress ? WNATIVE_ADDRESS[chainId] : tokenIn,
           abi: erc20Abi,
           functionName: 'decimals',
         },
         {
           address:
-            tokenOut === zeroAddress
-              ? '0x6969696969696969696969696969696969696969'
-              : tokenOut,
+            tokenOut === zeroAddress ? WNATIVE_ADDRESS[chainId] : tokenOut,
           abi: erc20Abi,
           functionName: 'symbol',
         },
         {
           address:
-            tokenOut === zeroAddress
-              ? '0x6969696969696969696969696969696969696969'
-              : tokenOut,
+            tokenOut === zeroAddress ? WNATIVE_ADDRESS[chainId] : tokenOut,
           abi: erc20Abi,
           functionName: 'decimals',
         },
