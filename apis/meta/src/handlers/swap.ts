@@ -64,7 +64,7 @@ export const swapHandler = new Elysia({
 
       const notCachedAggregators = selectedAggregators.filter(
         (aggregator) =>
-          !cachedQuotes?.some((quote) => quote.aggregator === aggregator),
+          !cachedQuotes.some((quote) => quote.aggregator === aggregator),
       )
 
       // Step 1: Fetch quotes from all aggregators that are not cached
@@ -76,9 +76,9 @@ export const swapHandler = new Elysia({
         to,
         maxSlippage,
         oogaBoogaConnector: getConnector(CHAIN_ID, 'oogaBooga')!,
-        alwaysIncludeOogaBooga:
-          cachedQuotes?.some((quote) => quote.aggregator === 'oogaBooga') ??
-          true,
+        alwaysIncludeOogaBooga: !cachedQuotes.some(
+          (quote) => quote.aggregator === 'oogaBooga',
+        ),
         connectors: notCachedAggregators
           .map((id) => getConnector(CHAIN_ID, id))
           .filter((a) => a !== undefined)

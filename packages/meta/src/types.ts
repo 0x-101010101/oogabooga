@@ -73,6 +73,7 @@ export const AGGREGATORS_BY_CHAIN = {
     'nordstern',
   ],
   [ChainId.BERACHAIN]: ['oogaBooga'],
+  [ChainId.MONAD]: ['oogaBooga'],
 } as const satisfies Partial<Record<ChainId, AggregatorId[]>>
 
 export type ChainAggregators<T extends ChainId = ChainId> =

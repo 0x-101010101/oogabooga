@@ -1,22 +1,18 @@
 import { type Static, t, tAddress, tBigIntInput } from '@oogabooga/core/elysia'
-import { ChainId } from '@oogabooga/graph/chain'
 import { AGGREGATORS_BY_CHAIN } from '@oogabooga/meta/types'
+import type { AggregatorSupportedChainId } from '../config'
 import { CHAIN_ID } from '../config'
 
 export function tAggregatorSchema(
-  chainId: ChainId,
+  chainId: AggregatorSupportedChainId,
   options?: { description?: string; example?: string[] },
 ) {
-  if (chainId === ChainId.HYPER_EVM) {
-    const aggregators = AGGREGATORS_BY_CHAIN[chainId]
-    const enumObject = Object.fromEntries(aggregators.map((agg) => [agg, agg]))
-    return t.Array(t.Enum(enumObject), {
-      description: options?.description,
-      example: options?.example,
-    })
-  }
-
-  throw new Error(`ChainId ${chainId} not supported`)
+  const aggregators = AGGREGATORS_BY_CHAIN[chainId]
+  const enumObject = Object.fromEntries(aggregators.map((agg) => [agg, agg]))
+  return t.Array(t.Enum(enumObject), {
+    description: options?.description,
+    example: options?.example,
+  })
 }
 
 export const querySwapSchema = t.Object({

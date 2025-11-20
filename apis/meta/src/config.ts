@@ -1,6 +1,7 @@
 import {
   getCommonConfig,
   getEnvVarsWithBase,
+  isCommonConfigSupportedChainId,
   zPort,
 } from '@oogabooga/config-manager'
 import { getPublicClient } from '@oogabooga/core'
@@ -40,9 +41,11 @@ import { ComparisonDatabase } from './services/comparison-db'
 
 export const zAggregatorSupportedChainIds = z
   .enum(ChainId)
-  .extract(['HYPER_EVM', 'BERACHAIN'])
+  .extract(['HYPER_EVM', 'BERACHAIN', 'MONAD'])
 
-type AggregatorSupportedChainId = z.infer<typeof zAggregatorSupportedChainIds>
+export type AggregatorSupportedChainId = z.infer<
+  typeof zAggregatorSupportedChainIds
+>
 
 export const {
   PORT,
@@ -93,7 +96,9 @@ export const comparisonDb = new ComparisonDatabase()
 export const IS_DEV = NODE_ENV === 'development'
 export const IS_PROD = NODE_ENV === 'production'
 
-export const FEE_COLLECTOR = getCommonConfig(CHAIN_ID, NODE_ENV).feeCollector
+export const FEE_COLLECTOR = isCommonConfigSupportedChainId(CHAIN_ID)
+  ? getCommonConfig(CHAIN_ID, NODE_ENV).feeCollector
+  : undefined
 
 export const OOGA_DEPLOYER =
   '0xB009A55E7181fEe7f02BA80b85F0891945262351' satisfies Address
@@ -165,13 +170,17 @@ export const CONNECTORS: Record<
   [ChainId.BERACHAIN]: {
     oogaBooga: new OBRouterConnector(ChainId.BERACHAIN, PUBLIC_API_URL),
   },
+  [ChainId.MONAD]: {
+    oogaBooga: new OBRouterConnector(ChainId.MONAD, PUBLIC_API_URL),
+  },
   [ChainId.HYPER_EVM]: {
     oogaBooga: new OBRouterConnector(ChainId.HYPER_EVM, PUBLIC_API_URL),
     hyperBloom: new HyperbloomConnector(HYPERBLOOM_API_KEY),
     liquidSwap: new LiquidSwapConnector(
       ChainId.HYPER_EVM,
       tokenDecimalsCache,
-      FEE_COLLECTOR,
+      // HYPER_EVM is always supported by getCommonConfig, so FEE_COLLECTOR is always defined here
+      FEE_COLLECTOR!,
     ),
     openOcean: new OpenOceanConnector(
       ChainId.HYPER_EVM,
