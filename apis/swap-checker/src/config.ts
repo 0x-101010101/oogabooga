@@ -1,6 +1,7 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { getDebugClient, TokenSlotTracer } from '@oogabooga/core'
 import { treaty } from '@oogabooga/core/edenTreaty'
+import { _ } from '@oogabooga/core/radash'
 import { z } from '@oogabooga/core/zod'
 import type { ExtractorAPI } from '@oogabooga/extractor-api/types'
 import {
@@ -49,6 +50,12 @@ export const {
   EXTRACTOR_URL_BOTANIX_PROD,
   PUBLIC_ROUTER_BOTANIX_DEV,
   PUBLIC_ROUTER_BOTANIX_PROD,
+
+  RPC_URL_MONAD,
+  EXTRACTOR_URL_MONAD_DEV,
+  EXTRACTOR_URL_MONAD_PROD,
+  PUBLIC_ROUTER_MONAD_DEV,
+  PUBLIC_ROUTER_MONAD_PROD,
 } = getEnvVarsWithBase({
   PORT: zPort(95),
 
@@ -71,9 +78,15 @@ export const {
   PUBLIC_ROUTER_BOTANIX_DEV: z.url(),
   PUBLIC_ROUTER_BOTANIX_PROD: z.url(),
 
+  EXTRACTOR_URL_MONAD_PROD: z.url(),
+  EXTRACTOR_URL_MONAD_DEV: z.url(),
+  PUBLIC_ROUTER_MONAD_DEV: z.url(),
+  PUBLIC_ROUTER_MONAD_PROD: z.url(),
+
   RPC_URL_MAINNET: z.url(),
   RPC_URL_HYPE: z.url(),
   RPC_URL_BOTANIX: z.url(),
+  RPC_URL_MONAD: z.url(),
   PUBLIC_API_KEY: z.string(),
 })
 
@@ -86,13 +99,12 @@ export type Trades = {
   amount: bigint
 }[]
 
-export const swapCheckerSupportedChainId = [
-  ChainId.BERACHAIN,
-  ChainId.HYPER_EVM,
-  ChainId.BOTANIX,
-] as const
+export const swapCheckerSupportedChainId = _.omit(ChainId, [
+  'BERACHAIN_BEPOLIA',
+])
+
 export type SwapCheckerSupportedChainId =
-  (typeof swapCheckerSupportedChainId)[number]
+  (typeof swapCheckerSupportedChainId)[keyof typeof swapCheckerSupportedChainId]
 
 type Config = {
   trades: Trades
@@ -188,6 +200,34 @@ export const CONFIG = {
     devPublicRouter: PUBLIC_ROUTER_BOTANIX_DEV,
     prodPublicRouter: PUBLIC_ROUTER_BOTANIX_PROD,
   },
+  [ChainId.MONAD]: {
+    trades: [
+      {
+        tokenIn: WNATIVE_ADDRESS[ChainId.MONAD],
+        tokenOut: USDC_ADDRESS[ChainId.MONAD],
+        amount: parseEther('1'),
+      },
+      {
+        tokenIn: USDC_ADDRESS[ChainId.MONAD],
+        tokenOut: WNATIVE_ADDRESS[ChainId.MONAD],
+        amount: parseUnits('2', 6),
+      },
+    ],
+    client: createPublicClient({
+      transport: http(RPC_URL_MONAD),
+      batch: {
+        multicall: true,
+      },
+      chain: publicClientConfig[ChainId.MONAD].chain,
+    }),
+    // No router, only public api
+    prodRouter: '',
+    devRouter: '',
+    prodExtractor: EXTRACTOR_URL_MONAD_PROD,
+    devExtractor: EXTRACTOR_URL_MONAD_DEV,
+    devPublicRouter: PUBLIC_ROUTER_MONAD_DEV,
+    prodPublicRouter: PUBLIC_ROUTER_MONAD_PROD,
+  },
 } satisfies Record<SwapCheckerSupportedChainId, Config>
 
 export const getRouterAPIClient = (url: string) => treaty<RouterAPI>(url)
@@ -247,6 +287,12 @@ export function getTokenTracer(chainId: SwapCheckerSupportedChainId) {
       return new TokenSlotTracer({
         chainId: ChainId.HYPER_EVM,
         debugClient: getDebugClient(ChainId.HYPER_EVM, RPC_URL_HYPE),
+      })
+
+    case ChainId.MONAD:
+      return new TokenSlotTracer({
+        chainId: ChainId.MONAD,
+        debugClient: getDebugClient(ChainId.MONAD, RPC_URL_MONAD),
       })
 
     default:
