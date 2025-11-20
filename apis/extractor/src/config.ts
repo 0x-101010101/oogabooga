@@ -53,6 +53,7 @@ import {
   factoryLHype,
   factoryMarginal,
   factoryNabla,
+  factoryNestV3,
   factoryObric,
   factoryOpenState,
   factoryOrigamiV2,
@@ -221,7 +222,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryUltrasoundV3(),
       factoryHybraV4(),
     ],
-    factoriesAlgebra: [factoryHypercat()],
+    factoriesAlgebra: [factoryHypercat(), factoryNestV3()],
     factoryValantis: [factoryValantisStHype(), factoryValantisKHype()],
     factoryCurveStable: factoryCurveStable(),
     // TO-DO combine wasabee and algebra factories

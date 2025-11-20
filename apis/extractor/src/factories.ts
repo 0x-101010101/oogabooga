@@ -503,6 +503,15 @@ export function factoryGliquid(): FactoryAlgebraDymamicFee {
   }
 }
 
+export function factoryNestV3(): FactoryAlgebra {
+  return {
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].NestV3,
+    address: '0xF77Bd082c627aA54591cF2f2EaA811fd1AB3b1F3' satisfies Address,
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
+  }
+}
+
 export function factoryKittenSwap(): FactoryVelodrome {
   return {
     address: '0xDa12F450580A4cc485C3b501BAB7b0B3cbc3B31B',
