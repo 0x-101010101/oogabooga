@@ -1,7 +1,6 @@
 import { getEnvVarsWithBase, zPort } from '@oogabooga/config-manager'
 import { getDebugClient, TokenSlotTracer } from '@oogabooga/core'
 import { treaty } from '@oogabooga/core/edenTreaty'
-import { _ } from '@oogabooga/core/radash'
 import { z } from '@oogabooga/core/zod'
 import type { ExtractorAPI } from '@oogabooga/extractor-api/types'
 import {
@@ -99,13 +98,15 @@ export type Trades = {
   amount: bigint
 }[]
 
-export const swapCheckerSupportedChainId = _.listify(
-  _.omit(ChainId, ['BERACHAIN_BEPOLIA']),
-  (_, x) => x,
-)
+export const swapCheckerSupportedChainId = [
+  ChainId.BERACHAIN,
+  ChainId.HYPER_EVM,
+  ChainId.BOTANIX,
+  ChainId.MONAD,
+] as const
 
 export type SwapCheckerSupportedChainId =
-  (typeof swapCheckerSupportedChainId)[keyof typeof swapCheckerSupportedChainId]
+  (typeof swapCheckerSupportedChainId)[number]
 
 type Config = {
   trades: Trades
