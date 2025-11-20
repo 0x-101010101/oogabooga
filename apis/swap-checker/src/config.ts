@@ -99,9 +99,10 @@ export type Trades = {
   amount: bigint
 }[]
 
-export const swapCheckerSupportedChainId = _.omit(ChainId, [
-  'BERACHAIN_BEPOLIA',
-])
+export const swapCheckerSupportedChainId = _.listify(
+  _.omit(ChainId, ['BERACHAIN_BEPOLIA']),
+  (_, x) => x,
+)
 
 export type SwapCheckerSupportedChainId =
   (typeof swapCheckerSupportedChainId)[keyof typeof swapCheckerSupportedChainId]
