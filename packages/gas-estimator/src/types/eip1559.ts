@@ -1,5 +1,5 @@
+import type { ChainId } from '@oogabooga/graph'
 import type { FeeHistory } from 'viem'
-import type { ChainId } from '../config/constants'
 
 export const txSpeeds = ['slow', 'standard', 'fast', 'rapid'] as const
 export type GasTiers = (typeof txSpeeds)[number]

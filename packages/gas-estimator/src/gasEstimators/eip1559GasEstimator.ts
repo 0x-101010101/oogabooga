@@ -1,6 +1,10 @@
 import { safeErrorStr, safeResult, safeTry } from '@oogabooga/core'
+import { isSupportedChainId } from '@oogabooga/graph'
 import { type FeeHistory, formatUnits, type PublicClient } from 'viem'
-import { getDefaultChainOps, PRIORITY_FEE_BOUNDARY } from '../config/constants'
+import {
+  FEE_HISTORY_DEFAULTS,
+  PRIORITY_FEE_BOUNDARY,
+} from '../config/constants'
 import {
   type EstimateAllFeesOptions,
   type EstimateFeesOptions,
@@ -44,7 +48,10 @@ export abstract class Eip1559GasEstimator {
   public static async fetchFeeData(client: PublicClient | undefined) {
     if (!client || !client.chain) return safeErrorStr('Client is undefined')
 
-    const defaultOptions = getDefaultChainOps(client.chain.id)
+    if (!isSupportedChainId(client.chain.id))
+      return safeErrorStr('Invalid ChainId')
+
+    const defaultOptions = FEE_HISTORY_DEFAULTS[client.chain.id]
     const feeHistoryOptions = defaultOptions.feeHistoryOptions
 
     const [blockError, block] = await safeTry(client.getBlock())
@@ -66,7 +73,7 @@ export abstract class Eip1559GasEstimator {
     if (!baseFeePerGas) {
       return safeErrorStr('baseFeePerGas is undefined')
     }
-    const defaultOptions = getDefaultChainOps(chainId)
+    const defaultOptions = FEE_HISTORY_DEFAULTS[chainId]
     const { minPriority, blocksCount } = defaultOptions.feeHistoryOptions
 
     const [priorityErr, priorityRes] = this.getPriorityFromChain(feeHistory)

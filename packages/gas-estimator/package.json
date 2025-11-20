@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@oogabooga/core": "workspace:*",
+    "@oogabooga/graph": "workspace:*",
     "tiny-invariant": "1.3.3",
     "viem": "catalog:"
   },
