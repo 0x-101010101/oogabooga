@@ -1083,6 +1083,17 @@ export function factoryUniswapV2(): FactoryV2 {
   }
 }
 
+export function factoryOctoswapV1(): FactoryV2 {
+  return {
+    address: '0xCe104732685B9D7b2F07A09d828F6b19786cdA32',
+    fee: 0.003,
+    initCodeHash: '0x',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].OctoswapV2,
+    buyGasCost: routeGasEstimates.UNIV2_BUY,
+    sellGasCost: routeGasEstimates.UNIV2_SELL,
+  }
+}
+
 export function factoryPurpsV2(): FactoryV2 {
   return {
     address: '0xAfE4d3eB898591ACe6285176b26f0F5BEb894447',

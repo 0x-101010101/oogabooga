@@ -117,6 +117,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     NativeWrap: 'NativeWrap',
     PancakeSwapV2: 'PancakeSwapV2',
     UniswapV2: 'UniswapV2',
+    OctoswapV2: 'OctoswapV1',
     PancakeSwapV3: 'PancakeSwapV3',
     UniswapV3: 'Uniswapv3',
     PurpsV2: 'PurpsV2',
