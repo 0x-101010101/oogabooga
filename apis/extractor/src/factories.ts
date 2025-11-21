@@ -1125,3 +1125,30 @@ export function factoryUniswapV3(): FactoryV3 {
     sellGasCost: routeGasEstimates.UNIV3_SELL,
   } as const
 }
+
+export function factoryOctoSwapV3(): FactoryV3 {
+  return {
+    address: '0x30Db57A29ACf3641dfc3885AF2e5f1F5A408D9CB',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].UniswapV3,
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
+  } as const
+}
+
+export function factoryMoneySwapV3(): FactoryV3 {
+  return {
+    address: '0xC1e98D0A2a58fB8aBd10ccc30a58efff4080Aa21',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].UniswapV3,
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
+  } as const
+}
+
+export function factoryPinotFinanceV3(): FactoryV3 {
+  return {
+    address: '0xfd9c7369347E3b0a80e65223384831B2926ff4D0',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].UniswapV3,
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
+  } as const
+}

@@ -138,6 +138,12 @@ export const getConfig = (
               '0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865',
               // UniswapV3
               '0x204faca1764b154221e35c0d20abb3c525710498',
+              // OctoSwapV3
+              '0x30Db57A29ACf3641dfc3885AF2e5f1F5A408D9CB',
+              // MoneySwapV3
+              '0xC1e98D0A2a58fB8aBd10ccc30a58efff4080Aa21',
+              // PinotFinanceV3
+              '0xfd9c7369347E3b0a80e65223384831B2926ff4D0',
             ],
             startBlock: 23058782,
           },
