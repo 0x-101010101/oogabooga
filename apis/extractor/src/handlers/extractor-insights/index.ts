@@ -7,6 +7,7 @@ import { extractor } from '../../extractor'
 export const extractorInsights = new Elysia()
   .get('/extractor-insights', () => {
     const rawPools = extractor.getCurrentPoolCodes()
+
     const blockNumber = extractor.logFilter.lastProcessedBlock
     const poolCodes = _.group(
       rawPools,

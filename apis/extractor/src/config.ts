@@ -224,7 +224,7 @@ export const EXTRACTOR_CONFIG: Record<
     ],
     factoriesAlgebra: [factoryHypercat(), factoryNestV3()],
     factoryValantis: [factoryValantisStHype(), factoryValantisKHype()],
-    factoryCurveStable: factoryCurveStable(),
+    factoryCurveStable: factoryCurveStable(ChainId.HYPER_EVM),
     // TO-DO combine wasabee and algebra factories
     factoryAlgebraDynamicfee: [
       factoryGliquid(),
@@ -237,7 +237,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryRamsesV2(),
     ],
     factoryBrownFiV2: brownFiV2Factory(ChainId.HYPER_EVM),
-    factoryCurveV2: factoryCurveV2(),
+    factoryCurveV2: factoryCurveV2(ChainId.HYPER_EVM),
     factoryWoofi: IS_PROD ? undefined : factoryWoofi(ChainId.HYPER_EVM),
     factoryKhype: factoryKHype(),
     factoryLhype: factoryLHype(),
@@ -304,6 +304,8 @@ export const EXTRACTOR_CONFIG: Record<
       pollingInterval: 200,
     }),
     factoriesV2: [factoryPancakeV2(), factoryUniswapV2(), factoryPurpsV2()],
+    factoryCurveStable: factoryCurveStable(ChainId.MONAD),
+    factoryCurveV2: factoryCurveV2(ChainId.MONAD),
     tickHelperContractV3: zeroAddress, // TODO: update
     OBReader: OB_READER_ADDRESS[ChainId.MONAD],
     tickHelperContractAlgebra: zeroAddress, // TODO: update

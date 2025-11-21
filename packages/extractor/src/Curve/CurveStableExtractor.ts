@@ -8,8 +8,12 @@ import {
   safeResult,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
+import type { CurveStableSupportedChainIds } from '@oogabooga/graph'
 import { containsToken, type Token } from '@oogabooga/graph/currency'
-import { CurveStablePoolCode } from '@oogabooga/graph/router'
+import {
+  type ChainLiquidityProviders,
+  CurveStablePoolCode,
+} from '@oogabooga/graph/router'
 import { CurveAssetType, CurveStablePoolCore } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
 import invariant from 'tiny-invariant'
@@ -36,6 +40,7 @@ export type FactoryCurveStable = {
   stablePoolFactory: Address
   ratesPollingInterval: number
   balancePollingInterval: number
+  liquidityProvider: ChainLiquidityProviders<CurveStableSupportedChainIds>
 }
 
 enum PoolStatus {
@@ -683,7 +688,12 @@ export class CurveStableExtractor {
         core.tokens.some((t) => containsToken(tokens1, t))
       ) {
         prefetched.push(
-          ...core.createRPool().map((rPool) => new CurveStablePoolCode(rPool)),
+          ...core
+            .createRPool()
+            .map(
+              (rPool) =>
+                new CurveStablePoolCode(rPool, this.factory.liquidityProvider),
+            ),
         )
       }
     }
@@ -702,7 +712,9 @@ export class CurveStableExtractor {
       const rPools = poolState.core.createRPool()
 
       for (const rPool of rPools) {
-        poolCodes.push(new CurveStablePoolCode(rPool))
+        poolCodes.push(
+          new CurveStablePoolCode(rPool, this.factory.liquidityProvider),
+        )
       }
     }
 

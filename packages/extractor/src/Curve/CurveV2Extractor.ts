@@ -6,7 +6,13 @@ import {
   safeResult,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { CurveV2PoolCode, containsToken, type Token } from '@oogabooga/graph'
+import {
+  type ChainLiquidityProviders,
+  CurveV2PoolCode,
+  type CurveV2SupportedChainIds,
+  containsToken,
+  type Token,
+} from '@oogabooga/graph'
 import { CurveV2RPool } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
 import {
@@ -24,6 +30,7 @@ import type { EventTypes } from './types'
 
 export type FactoryCurveV2 = {
   twoCryptoPoolFactory: Address
+  liquidityProvider: ChainLiquidityProviders<CurveV2SupportedChainIds>
 }
 
 export type CurveV2PoolState = {
@@ -603,7 +610,9 @@ export class CurveV2Extractor {
         poolTokens.some((t) => containsToken(tokens0, t)) &&
         poolTokens.some((t) => containsToken(tokens1, t))
       ) {
-        prefetched.push(new CurveV2PoolCode(rPool))
+        prefetched.push(
+          new CurveV2PoolCode(rPool, this.factory.liquidityProvider),
+        )
       }
     }
 
@@ -616,7 +625,7 @@ export class CurveV2Extractor {
   getCurrentPoolCodes(): CurveV2PoolCode[] {
     const poolCodes: CurveV2PoolCode[] = []
     for (const { rPool } of this.pools.values()) {
-      poolCodes.push(new CurveV2PoolCode(rPool))
+      poolCodes.push(new CurveV2PoolCode(rPool, this.factory.liquidityProvider))
     }
     return poolCodes
   }

@@ -84,6 +84,10 @@ import {
   BURR_BEAR_VAULT,
   type BullaSupportedChainId,
   type BurrBearSupportedChainIds,
+  CURVE_STABLE_POOL_FACTORY_ADDRESS,
+  CURVE_TWO_CRYPTO_POOL_FACTORY_ADDRESS,
+  type CurveStableSupportedChainIds,
+  type CurveV2SupportedChainIds,
   HOLD_STATION_FACTORY_ADDRESS,
   HONEYSWAP_V2_FACTORY_ADDRESS,
   type HoldStationSupportedChainId,
@@ -695,11 +699,14 @@ export function factoryValantisKHype(): FactoryValantisKHype {
   }
 }
 
-export function factoryCurveStable(): FactoryCurveStable {
+export function factoryCurveStable(
+  chainId: CurveStableSupportedChainIds,
+): FactoryCurveStable {
   return {
-    stablePoolFactory: '0x604388Bb1159AFd21eB5191cE22b4DeCdEE2Ae22',
+    stablePoolFactory: CURVE_STABLE_POOL_FACTORY_ADDRESS[chainId],
     ratesPollingInterval: 5_000,
     balancePollingInterval: 5_000,
+    liquidityProvider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].Curve,
   }
 }
 
@@ -715,9 +722,12 @@ export function factoryWoofi(chainId: WoofiChainId): FactoryWoofi {
   }
 }
 
-export function factoryCurveV2(): FactoryCurveV2 {
+export function factoryCurveV2(
+  chainId: CurveV2SupportedChainIds,
+): FactoryCurveV2 {
   return {
-    twoCryptoPoolFactory: '0xc9Fe0C63Af9A39402e8a5514f9c43Af0322b665F',
+    twoCryptoPoolFactory: CURVE_TWO_CRYPTO_POOL_FACTORY_ADDRESS[chainId],
+    liquidityProvider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].CurveTwoCrypto,
   }
 }
 

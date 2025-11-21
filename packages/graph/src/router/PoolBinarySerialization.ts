@@ -8,6 +8,8 @@ import {
   isSupportedBrownFiV2Chainid,
 } from '../config/brownFiV2.js'
 import type {
+  CurveStableSupportedChainIds,
+  CurveV2SupportedChainIds,
   NablaSupportedChainIds,
   ValantisV2ChainId,
 } from '../config/index.js'
@@ -1333,7 +1335,10 @@ export function deserializePoolsBinary(
         readCurveStablePoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
-            pools[i++] = new CurveStablePoolCode(p)
+            pools[i++] = new CurveStablePoolCode(
+              p,
+              liquidityProvider as ChainLiquidityProviders<CurveStableSupportedChainIds>,
+            )
           })
         break
       case PoolTypeIndex.WooFi:
@@ -1344,7 +1349,10 @@ export function deserializePoolsBinary(
           })
         break
       case PoolTypeIndex.CurveV2:
-        pools[i++] = new CurveV2PoolCode(readCurveV2RPool(stream, tokensArray))
+        pools[i++] = new CurveV2PoolCode(
+          readCurveV2RPool(stream, tokensArray),
+          liquidityProvider as ChainLiquidityProviders<CurveV2SupportedChainIds>,
+        )
         break
       case PoolTypeIndex.ERC4626:
         pools[i++] = new ERC4626PoolCode(

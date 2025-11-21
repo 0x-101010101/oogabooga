@@ -1,24 +1,20 @@
 import { getAddress, isAddressEqual } from 'viem'
-import { ChainId } from '../../chain/index.js'
+import type { CurveStableSupportedChainIds } from '../../config/curveStable.js'
 import type { MultiRoute, RouteLeg } from '../../tines'
 import type { CurveStableRPool } from '../../tines/curve/CurveStableRPool'
 import { HEXer } from '../HEXer'
-import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/LiquidityProvider.js'
+import type { ChainLiquidityProviders } from '../liquidity-providers/LiquidityProvider.js'
 import { PoolCode } from './PoolCode'
-
-// Curve StableSwap pools - available on multiple chains
-type CurveStableChainId = typeof ChainId.HYPER_EVM
 
 export class CurveStablePoolCode extends PoolCode<
   CurveStableRPool,
-  CurveStableChainId
+  CurveStableSupportedChainIds
 > {
-  constructor(pool: CurveStableRPool) {
-    super(
-      pool,
-      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].Curve,
-      `${LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].Curve} StableSwap ${pool.fee}`,
-    )
+  constructor(
+    pool: CurveStableRPool,
+    liquidityProvider: ChainLiquidityProviders<CurveStableSupportedChainIds>,
+  ) {
+    super(pool, liquidityProvider, liquidityProvider)
   }
 
   override getStartPoint(): string {

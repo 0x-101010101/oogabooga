@@ -1,21 +1,20 @@
 import { getAddress, isAddressEqual } from 'viem'
-import { ChainId } from '../../chain/index.js'
+import type { CurveV2SupportedChainIds } from '../../config/curvev2.js'
 import type { MultiRoute, RouteLeg } from '../../tines'
 import type { CurveV2RPool } from '../../tines/curve/CurveV2RPool.js'
 import { HEXer } from '../HEXer'
-import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/LiquidityProvider.js'
+import type { ChainLiquidityProviders } from '../liquidity-providers/LiquidityProvider.js'
 import { PoolCode } from './PoolCode'
 
-// Curve TwoCrypto pools - available on multiple chains
-type CurveV2ChainId = typeof ChainId.HYPER_EVM
-
-export class CurveV2PoolCode extends PoolCode<CurveV2RPool, CurveV2ChainId> {
-  constructor(pool: CurveV2RPool) {
-    super(
-      pool,
-      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].CurveTwoCrypto,
-      `${LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].CurveTwoCrypto}`,
-    )
+export class CurveV2PoolCode extends PoolCode<
+  CurveV2RPool,
+  CurveV2SupportedChainIds
+> {
+  constructor(
+    pool: CurveV2RPool,
+    liquidityProvider: ChainLiquidityProviders<CurveV2SupportedChainIds>,
+  ) {
+    super(pool, liquidityProvider, liquidityProvider)
   }
 
   override getStartPoint(): string {
