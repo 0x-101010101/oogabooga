@@ -45,7 +45,12 @@ export class UniV3PoolCode extends PoolCode<
       .address(this.pool.address)
       .bool(leg.tokenFrom.address === this.pool.token0.address)
       .address(to)
-      .uint8(this.liquidityProvider === 'UpHeavalV3' ? 1 : 0)
+      .uint8(
+        this.liquidityProvider === 'UpHeavalV3' ||
+          this.liquidityProvider === 'PancakeSwapV3'
+          ? 1
+          : 0,
+      )
       .toString()
     return code
   }
