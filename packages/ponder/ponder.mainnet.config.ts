@@ -144,6 +144,8 @@ export const getConfig = (
               '0xC1e98D0A2a58fB8aBd10ccc30a58efff4080Aa21',
               // PinotFinanceV3
               '0xfd9c7369347E3b0a80e65223384831B2926ff4D0',
+              //  swyrlv3
+              '0x02a898F85a6984213Ac6d2577ff3406394172abf',
             ],
             startBlock: 23058782,
           },
