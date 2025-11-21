@@ -89,6 +89,11 @@ export const DEFAULT_TIMEOUT = 4_000 // 4 seconds
 // Constants for referral codes
 export const DEFAULT_REFERRAL_CODE = 3
 
+// Chains that don't support simulation
+export const SIMULATION_BLACKLIST: readonly AggregatorSupportedChainId[] = [
+  ChainId.MONAD,
+] as const
+
 logger.init('aggregator', CHAIN_ID.toString(), SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 export const comparisonDb = new ComparisonDatabase()

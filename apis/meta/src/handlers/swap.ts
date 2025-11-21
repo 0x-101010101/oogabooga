@@ -14,6 +14,7 @@ import {
   quoteFetcher,
   quoteProcessor,
   responseCache,
+  SIMULATION_BLACKLIST,
 } from '../config'
 import {
   errorResponseSchema,
@@ -39,7 +40,14 @@ export const swapHandler = new Elysia({
     },
     set,
   }) => {
-    // Initialize services
+    // Check if simulation is blacklisted for this chain
+    if (simulate && SIMULATION_BLACKLIST.includes(CHAIN_ID)) {
+      set.status = 400
+      return {
+        status: 'error',
+        error: 'Simulation is not supported on this chain',
+      }
+    }
 
     const selectedAggregators = _.unique(
       _.diff(

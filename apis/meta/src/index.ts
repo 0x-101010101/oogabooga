@@ -1,6 +1,6 @@
 import { createElysiaCore } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
-import { IS_DEV, PORT } from './config'
+import { CHAIN_ID, IS_DEV, PORT, SIMULATION_BLACKLIST } from './config'
 import {
   aggregatorsHandler,
   compareHandler,
@@ -29,7 +29,11 @@ const app = createElysiaCore({
 })
   .use(swapHandler)
   .use(aggregatorsHandler)
-  .use(quoteStreamHandler)
+
+// Only register quote stream handler if simulation is supported on this chain
+if (!SIMULATION_BLACKLIST.includes(CHAIN_ID)) {
+  app.use(quoteStreamHandler)
+}
 
 // Only include compare handlers in development mode
 if (IS_DEV) {
