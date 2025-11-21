@@ -1094,3 +1094,23 @@ export function factoryPurpsV2(): FactoryV2 {
     sellGasCost: routeGasEstimates.UNIV2_SELL,
   }
 }
+
+export function factoryPancakeV3(): FactoryV3 {
+  return {
+    address: '0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865',
+    // Uses default fee/tick spacing
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].PancakeSwapV3,
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
+  } as const
+}
+
+export function factoryUniswapV3(): FactoryV3 {
+  return {
+    address: '0x204faca1764b154221e35c0d20abb3c525710498',
+    // Uses default fee/tick spacing
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].UniswapV3,
+    buyGasCost: routeGasEstimates.UNIV3_BUY,
+    sellGasCost: routeGasEstimates.UNIV3_SELL,
+  } as const
+}

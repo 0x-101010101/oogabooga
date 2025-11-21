@@ -58,6 +58,7 @@ import {
   factoryOpenState,
   factoryOrigamiV2,
   factoryPancakeV2,
+  factoryPancakeV3,
   factoryPanda,
   factoryPendle,
   factoryProjectXV3,
@@ -69,6 +70,7 @@ import {
   factoryUltrasoundV2,
   factoryUltrasoundV3,
   factoryUniswapV2,
+  factoryUniswapV3,
   factoryUpHeavalV2,
   factoryUpHeavalV3,
   factoryValantisKHype,
@@ -306,7 +308,8 @@ export const EXTRACTOR_CONFIG: Record<
     factoriesV2: [factoryPancakeV2(), factoryUniswapV2(), factoryPurpsV2()],
     factoryCurveStable: factoryCurveStable(ChainId.MONAD),
     factoryCurveV2: factoryCurveV2(ChainId.MONAD),
-    tickHelperContractV3: zeroAddress, // TODO: update
+    factoriesV3: [factoryPancakeV3(), factoryUniswapV3()],
+    tickHelperContractV3: '0xf025e0fe9e331a0ef05c2ad3c4e9c64b625cda6f',
     OBReader: OB_READER_ADDRESS[ChainId.MONAD],
     tickHelperContractAlgebra: zeroAddress, // TODO: update
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
