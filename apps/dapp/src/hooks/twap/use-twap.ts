@@ -204,7 +204,7 @@ export const useTwap = () => {
     }
     setNotificationMessage(TwapNotificationMessages.Deposit)
     const account = twapAccount.consoleAddress ?? twapAccount.precomputedAddress
-    const amount = BigInt(totalAmount) - balance.value
+    const amount = BigInt(totalAmount) - balance
 
     await sendTransactionAsync({
       to: fromToken.address,
@@ -233,7 +233,7 @@ export const useTwap = () => {
     )
       return
 
-    const numBalance = balance.value
+    const numBalance = balance
     const needsDeposit = numBalance < totalAmount
     if (twapAccount?.consoleAddress && needsDeposit) {
       setConfirmations(1)
@@ -317,7 +317,7 @@ export const useTwap = () => {
         deploymentStatus === 'executing' ||
         deploymentError ||
         totalAmount === 0n ||
-        (twapAccount?.consoleAddress && Number(balance?.value) < totalAmount),
+        (twapAccount?.consoleAddress && Number(balance) < totalAmount),
     )
   }, [deploymentStatus, deploymentError, totalAmount, balance, twapAccount])
 

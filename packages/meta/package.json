@@ -11,7 +11,7 @@
   "dependencies": {
     "@oogabooga/core": "workspace:*",
     "@oogabooga/graph": "workspace:*",
-    "@lifi/sdk": "3.13.4",
+    "@lifi/sdk": "3.13.5",
     "@oogabooga/gas-api": "workspace:*",
     "@oogabooga/public-api": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",

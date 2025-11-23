@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import type { Address } from 'viem'
-import { useBalance } from 'wagmi'
+import { type Address, erc20Abi } from 'viem'
+import { useReadContract } from 'wagmi'
 import { useObConfig } from '../use-ob-config'
 import { useFetchTwapConsoleAccount } from './use-fetch-console-account'
 
@@ -14,13 +14,15 @@ export const useTwapBalance = (fromToken: { address: Address }) => {
     [twapAccount?.consoleAddress, twapAccount?.precomputedAddress],
   )
 
-  const twapAccountBalance = useBalance({
-    address: selectedAddress,
-    token: fromToken.address,
+  const twapAccountBalance = useReadContract({
+    address: fromToken.address,
     chainId,
     query: {
       enabled: !!selectedAddress && !isAccountFetching,
     },
+    abi: erc20Abi,
+    functionName: 'balanceOf',
+    args: selectedAddress && [selectedAddress],
   })
 
   return {

@@ -41,7 +41,7 @@ const TwapButton = ({
   const usdValue = useMemo(
     () =>
       Number(formatUnits(perIterationAmount, fromToken.decimals) || 0) *
-      (usdPrices?.[0]! || 0),
+      (usdPrices?.[0] ?? 0),
     [perIterationAmount, usdPrices, fromToken.decimals],
   )
 
@@ -56,7 +56,7 @@ const TwapButton = ({
     return (
       balance &&
       fromTokenBalance &&
-      balance.value < BigInt(totalAmount) &&
+      balance < BigInt(totalAmount) &&
       fromTokenBalance.value < BigInt(totalAmount)
     )
   }, [balance, fromTokenBalance, totalAmount])
@@ -92,10 +92,10 @@ const TwapButton = ({
     if (isInsufficientBalance) {
       return TwapButtonText.InsufficientWalletBalance
     }
-    const needsDeposit = balance && balance.value < BigInt(totalAmount)
+    const needsDeposit = balance && balance < BigInt(totalAmount)
     if (needsDeposit) {
       const totalAmountStr = formatBigIntTokenAmount(
-        BigInt(totalAmount) - balance.value,
+        BigInt(totalAmount) - balance,
         fromToken.decimals,
         undefined,
         true,

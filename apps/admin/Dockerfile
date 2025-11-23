@@ -1,4 +1,4 @@
-FROM oven/bun:1.3.2 as build
+FROM oven/bun:1.3.3 as build
 
 COPY . .
 RUN bun install --frozen-lockfile --prefer-offline --ignore-scripts
