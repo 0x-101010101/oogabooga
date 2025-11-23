@@ -121,6 +121,7 @@ export type SwapQuoteResponse =
       amountOut: bigint
       fee: bigint
       value: bigint
+      gas?: bigint
       internalData: {
         internalRouterAddr: Address // Internal aggregator router address
         oogaCalldata: {

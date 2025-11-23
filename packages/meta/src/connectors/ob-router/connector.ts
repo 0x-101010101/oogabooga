@@ -89,6 +89,7 @@ export class OBRouterConnector implements AggregatorConnector {
       value: swapData.routerParams.value
         ? BigInt(swapData.routerParams.value)
         : 0n,
+      gas: swapData.gas ? BigInt(swapData.gas) : undefined,
       internalData: {
         internalRouterAddr: swapData.routerAddr,
         oogaCalldata: {
