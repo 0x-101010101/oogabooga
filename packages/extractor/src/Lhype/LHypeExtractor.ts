@@ -149,7 +149,10 @@ export class LHypeExtractor {
       )
     }
 
-    for (const token0 of [this.factory.WHYPE, this.factory.KHYPE]) {
+    for (const token0 of [
+      this.factory.WHYPE,
+      // this.factory.KHYPE
+    ]) {
       const tokenObj0 = this.tokenManager.getKnownToken(token0)
       if (!tokenObj0) {
         return safeError(
