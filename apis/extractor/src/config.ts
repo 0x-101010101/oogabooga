@@ -128,7 +128,7 @@ export const EXTRACTOR_CONFIG: Record<
       pollingInterval: 250,
     }),
     factoriesV2: [kodiakV2Factory(ChainId.BERACHAIN), twinFactory()],
-    factoryBrownFiV2: brownFiV2Factory(ChainId.BERACHAIN),
+    factoryBrownFiV2: IS_PROD ? undefined : brownFiV2Factory(ChainId.BERACHAIN),
     factoriesV3: [
       kodiakV3Factory(ChainId.BERACHAIN),
       holdStationFactory(ChainId.BERACHAIN),
