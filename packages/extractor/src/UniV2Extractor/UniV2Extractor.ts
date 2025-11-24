@@ -26,7 +26,12 @@ import {
   PoolStatus,
   type UniV2SupportedChainIds,
 } from './types.js'
-import { UniV2EventsListenAbi, UniV2FactoryAbi } from './UniV2Events.js'
+import {
+  PinotEventsAbi,
+  PinotPairAbi,
+  UniV2EventsListenAbi,
+  UniV2FactoryAbi,
+} from './UniV2Events.js'
 
 export interface FactoryV2 {
   address: Address
@@ -35,6 +40,7 @@ export interface FactoryV2 {
   initCodeHash: string
   buyGasCost: number
   sellGasCost: number
+  settableFee?: boolean
 }
 
 export type PoolCacheFull = {
@@ -103,6 +109,7 @@ export class UniV2Extractor {
     )
 
     this.logFilter = logFilter
+
     logFilter.addFilter(UniV2EventsListenAbi, (logs?: Log[]) => {
       if (logs) {
         let eventKnown = 0
@@ -110,43 +117,48 @@ export class UniV2Extractor {
         let eventIgnore = 0
         let eventRemoved = 0
         logs.forEach((l) => {
-          const {
-            args: { reserve0, reserve1 },
-          } = decodeEventLog({
+          const { args, eventName } = decodeEventLog({
             abi: UniV2EventsListenAbi,
             data: l.data,
             topics: l.topics,
           })
           const poolState = this.poolMap.get(l.address.toLowerCase())
-          if (!poolState || poolState.status === PoolStatus.NoPool) {
-            ++eventUnknown
-            if (reserve0 !== undefined && reserve1 !== undefined)
-              this.addPoolByLog(l.address, reserve0, reserve1)
-            return
-          }
-          if (poolState.status === PoolStatus.IgnorePool) {
-            ++eventIgnore
-            return
-          }
-          if (l.removed) {
-            ++eventRemoved
-            this.updatePoolState(poolState)
-            return
-          }
-          if (reserve0 !== undefined && reserve1 !== undefined) {
-            if (poolState.status === PoolStatus.AddingPool) {
-              poolState.reserve0 = reserve0
-              poolState.reserve1 = reserve1
-            } else {
-              poolState.poolCode.pool.updateReserves(reserve0, reserve1)
-              poolState.status = PoolStatus.ValidPool
-              this.poolMapUpdated.set(
-                l.address.toLowerCase(),
-                poolState.poolCode,
-              )
+
+          if (eventName === 'Sync') {
+            const { reserve0, reserve1 } = args as {
+              reserve0: bigint
+              reserve1: bigint
             }
+            if (!poolState || poolState.status === PoolStatus.NoPool) {
+              ++eventUnknown
+              if (reserve0 !== undefined && reserve1 !== undefined)
+                this.addPoolByLog(l.address, reserve0, reserve1)
+              return
+            }
+            if (poolState.status === PoolStatus.IgnorePool) {
+              ++eventIgnore
+              return
+            }
+            if (l.removed) {
+              ++eventRemoved
+              this.updatePoolState(poolState)
+              return
+            }
+            if (reserve0 !== undefined && reserve1 !== undefined) {
+              if (poolState.status === PoolStatus.AddingPool) {
+                poolState.reserve0 = reserve0
+                poolState.reserve1 = reserve1
+              } else {
+                poolState.poolCode.pool.updateReserves(reserve0, reserve1)
+                poolState.status = PoolStatus.ValidPool
+                this.poolMapUpdated.set(
+                  l.address.toLowerCase(),
+                  poolState.poolCode,
+                )
+              }
+            }
+            ++eventKnown
           }
-          ++eventKnown
         })
         const blockNumber =
           logs.length > 0
@@ -169,6 +181,65 @@ export class UniV2Extractor {
         Array.from(this.poolMap.values()).forEach((pc) => {
           this.updatePoolState(pc)
         })
+      }
+    })
+
+    logFilter.addFilter(PinotEventsAbi, (logs?: Log[]) => {
+      if (logs) {
+        let eventKnown = 0
+        let eventUnknown = 0
+        let eventIgnore = 0
+        let eventRemoved = 0
+        logs.forEach((l) => {
+          const { args, eventName } = decodeEventLog({
+            abi: PinotEventsAbi,
+            data: l.data,
+            topics: l.topics,
+          })
+          const poolState = this.poolMap.get(l.address.toLowerCase())
+
+          if (eventName === 'Fee') {
+            const { newFee } = args
+            if (!poolState || poolState.status === PoolStatus.NoPool) {
+              ++eventUnknown
+              return
+            }
+            if (poolState.status === PoolStatus.IgnorePool) {
+              ++eventIgnore
+              return
+            }
+            if (l.removed) {
+              ++eventRemoved
+              return
+            }
+            if (poolState.status === PoolStatus.ValidPool) {
+              const feeInDecimal = Number(newFee) / 10000
+              poolState.poolCode.pool.updateFee(feeInDecimal)
+              logger.info(
+                `UniV2: Fee updated for pool ${l.address}: ${feeInDecimal}`,
+              )
+            }
+            ++eventKnown
+          }
+        })
+        const blockNumber =
+          logs.length > 0
+            ? Number(logs[logs.length - 1].blockNumber || 0)
+            : '<undefined>'
+        const eventInfo = [
+          eventKnown > 0 ? `${eventKnown} known` : '',
+          eventIgnore > 0 ? `${eventIgnore} ignore` : '',
+          eventUnknown > 0 ? `${eventUnknown} unknown` : '',
+          eventRemoved > 0 ? `${eventRemoved} removed` : '',
+        ]
+          .filter((e) => e !== '')
+          .join(', ')
+
+        this.consoleLog(
+          `Block ${blockNumber} ${logs.length} Fee events (${eventInfo}), jobs: ${this.taskCounter.counter}`,
+        )
+      } else {
+        logger.extractorError('UniV2: Fee log collecting failed')
       }
     })
   }
@@ -654,7 +725,7 @@ export class UniV2Extractor {
     })
   }
 
-  addPoolWatching(args: {
+  async addPoolWatching(args: {
     address: Address
     token0: Token
     token1: Token
@@ -674,11 +745,32 @@ export class UniV2Extractor {
     if (args.factory === undefined) {
       logger.error('Univ2: Factory is undefined', undefined, { args })
     }
+
+    let actualFee = args.factory.fee
+    if (args.factory.settableFee) {
+      try {
+        const feeBP = await this.multiCallAggregator.callValue(
+          args.address,
+          PinotPairAbi,
+          'feeBP',
+        )
+        actualFee = Number(feeBP) / 10000
+        logger.info(
+          `UniV2: Queried fee for pool ${args.address}: ${actualFee} (${feeBP} BP)`,
+        )
+      } catch (e) {
+        logger.extractorError(
+          `UniV2: Failed to query fee for pool ${args.address}, using default ${actualFee}`,
+          e,
+        )
+      }
+    }
+
     const pool = new ConstantProductRPool(
       args.address,
       t0.toRToken,
       t1.toRToken,
-      args.factory.fee,
+      actualFee,
       args.reserve0,
       args.reserve1,
       args.factory.buyGasCost,

@@ -14,7 +14,7 @@ export abstract class RPool {
   readonly address: Address
   token0: RToken
   token1: RToken
-  readonly fee: number
+  fee: number // Changed from readonly to support dynamic fee updates
   reserve0: bigint
   reserve1: bigint
   // flow0: number = 0

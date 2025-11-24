@@ -44,6 +44,10 @@ export class ConstantProductRPool extends RPool {
     this.reserve1Number = Number(res1)
   }
 
+  updateFee(newFee: number) {
+    this.fee = newFee
+  }
+
   addReserves(res0: bigint, res1: bigint): boolean {
     const updatedRes0 = this.reserve0 + res0
     const updatedRes1 = this.reserve1 + res1

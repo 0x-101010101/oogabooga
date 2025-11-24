@@ -1106,6 +1106,18 @@ export function factoryPurpsV2(): FactoryV2 {
   }
 }
 
+export function factoryPinotFinanceV2(): FactoryV2 {
+  return {
+    address: '0x6B7dD9D985BB9Cc42D01E6D9d1E6Ea3c082E61C4',
+    fee: 0.003,
+    initCodeHash: '0x',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].PinotFinanceV2,
+    buyGasCost: routeGasEstimates.UNIV2_BUY,
+    sellGasCost: routeGasEstimates.UNIV2_SELL,
+    settableFee: true,
+  }
+}
+
 export function factoryPancakeV3(): FactoryV3 {
   return {
     address: '0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865',
