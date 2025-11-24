@@ -151,17 +151,20 @@ export class QuoteProcessor {
       this.calculateCompetitorQuotes(quotesWithExecutionData)
 
     // Step 3: Wrap calldata for initial execution
-    const wrappedQuoteResults = this.wrapQuotesCalldata({
-      quotes: quotesWithExecutionData,
-      amount,
-      tokenIn,
-      tokenOut,
-      to,
-      maxSlippage,
-      competitorOneQuote,
-      competitorTwoQuote,
-      referralCode,
-    })
+    const wrappedQuoteResults = this.wrapQuotesCalldata(
+      {
+        quotes: quotesWithExecutionData,
+        amount,
+        tokenIn,
+        tokenOut,
+        to,
+        maxSlippage,
+        competitorOneQuote,
+        competitorTwoQuote,
+        referralCode,
+      },
+      true,
+    )
 
     const wrappedQuotes: WrappedQuote[] = []
     const wrappedQuoteErrors: Error[] = []
@@ -340,17 +343,20 @@ export class QuoteProcessor {
       this.calculateCompetitorQuotes(quotesWithExecutionData)
 
     //  Wrap calldata for initial execution
-    const wrappedQuoteResults = this.wrapQuotesCalldata({
-      quotes: quotesWithExecutionData,
-      amount,
-      tokenIn,
-      tokenOut,
-      to,
-      maxSlippage,
-      competitorOneQuote,
-      competitorTwoQuote,
-      referralCode,
-    })
+    const wrappedQuoteResults = this.wrapQuotesCalldata(
+      {
+        quotes: quotesWithExecutionData,
+        amount,
+        tokenIn,
+        tokenOut,
+        to,
+        maxSlippage,
+        competitorOneQuote,
+        competitorTwoQuote,
+        referralCode,
+      },
+      false,
+    )
 
     const wrappedQuotes: WrappedQuote[] = []
     const wrappedQuoteErrors: Error[] = []
@@ -454,35 +460,41 @@ export class QuoteProcessor {
     return { competitorOneQuote, competitorTwoQuote }
   }
 
-  private wrapQuotesCalldata(params: {
-    quotes: SuccessfulQuote[]
-    amount: bigint
-    tokenIn: Address
-    tokenOut: Address
-    to: Address
-    maxSlippage: number
-    competitorOneQuote: bigint
-    competitorTwoQuote: bigint
-    referralCode?: number
-  }): Safe<WrappedQuote>[] {
+  private wrapQuotesCalldata(
+    params: {
+      quotes: SuccessfulQuote[]
+      amount: bigint
+      tokenIn: Address
+      tokenOut: Address
+      to: Address
+      maxSlippage: number
+      competitorOneQuote: bigint
+      competitorTwoQuote: bigint
+      referralCode?: number
+    },
+    isSimulate: boolean,
+  ): Safe<WrappedQuote>[] {
     const { quotes, ...wrapParams } = params
 
     const wrappedQuotes = quotes.map((quote) => {
-      const [wrappedQuoteError, wrappedQuote] = wrapQuoteCalldata({
-        amountIn: wrapParams.amount,
-        quote,
-        tokenIn: wrapParams.tokenIn,
-        tokenOut: wrapParams.tokenOut,
-        to: wrapParams.to,
-        maxSlippage: wrapParams.maxSlippage,
-        competitorOneQuote: wrapParams.competitorOneQuote,
-        competitorTwoQuote: wrapParams.competitorTwoQuote,
-        referralCode: wrapParams.referralCode,
-        executor: this.executor,
-        routerAddr: this.router,
-        aggregatorType: AGGREGATOR_TYPE_MAP[quote.aggregator],
-        aggregatorCommandCode: AGGREGATOR_COMMAND_CODE,
-      })
+      const [wrappedQuoteError, wrappedQuote] = wrapQuoteCalldata(
+        {
+          amountIn: wrapParams.amount,
+          quote,
+          tokenIn: wrapParams.tokenIn,
+          tokenOut: wrapParams.tokenOut,
+          to: wrapParams.to,
+          maxSlippage: wrapParams.maxSlippage,
+          competitorOneQuote: wrapParams.competitorOneQuote,
+          competitorTwoQuote: wrapParams.competitorTwoQuote,
+          referralCode: wrapParams.referralCode,
+          executor: this.executor,
+          routerAddr: this.router,
+          aggregatorType: AGGREGATOR_TYPE_MAP[quote.aggregator],
+          aggregatorCommandCode: AGGREGATOR_COMMAND_CODE,
+        },
+        isSimulate,
+      )
 
       if (wrappedQuoteError) {
         return safeError(wrappedQuoteError) as Safe<WrappedQuote>

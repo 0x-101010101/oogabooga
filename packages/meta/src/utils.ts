@@ -36,14 +36,19 @@ const DEFAULT_REFERRAL_CODE = 3
  */
 export function wrapQuoteCalldata(
   params: WrapCalldataParams,
+  isSimulation: boolean,
 ): Safe<WrappedQuote> {
   const { quote, maxSlippage, ...baseParams } = params
 
   return createCalldata({
     quote,
     outputQuote:
-      quote.aggregator === 'oogaBooga' ? maxUint128 : quote.amountOut,
-    outputMin: 1n,
+      quote.aggregator === 'oogaBooga' && isSimulation
+        ? maxUint128
+        : quote.amountOut,
+    outputMin: isSimulation
+      ? 1n
+      : calculateSlippage(quote.amountOut, params.maxSlippage),
     maxSlippage,
     ...baseParams,
   })
