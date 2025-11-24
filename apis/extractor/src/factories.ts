@@ -877,6 +877,7 @@ export function factoryHyperBeatStable(): FactoryHyperBeat {
 
 export function factoryHyperBrick(): FactoryHyperBrick {
   return {
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HyperBrick,
     factory: HPERBRICK_FACTORY_ADDRESS[ChainId.HYPER_EVM],
     router: HPERBRICK_ROUTER_ADDRESS[ChainId.HYPER_EVM],
     pairImplementation: HYRBRICK_PAIR_IMPLEMENTATION_ADDRESS[ChainId.HYPER_EVM],
@@ -1216,6 +1217,7 @@ export function factoryPinotFinanceV3(): FactoryV3 {
 
 export function factoryLfj(): FactoryHyperBrick {
   return {
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].LFJ,
     factory: '0xb43120c4745967fa9b93E79C149E66B0f2D6Fe0c',
     router: '0x18556DA13313f3532c54711497A8FedAC273220E',
     pairImplementation: '0x7a5b4e301fc2B148ceFe57257A236EB845082797',

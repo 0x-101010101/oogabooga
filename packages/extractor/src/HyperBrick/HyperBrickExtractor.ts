@@ -728,6 +728,7 @@ export class HyperBrickExtractor {
         pool.binsF,
         pool.binsB,
       ),
+      this.factory.provider,
     )
   }
 

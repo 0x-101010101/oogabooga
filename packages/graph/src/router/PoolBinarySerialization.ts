@@ -1378,6 +1378,7 @@ export function deserializePoolsBinary(
       case PoolTypeIndex.HyperBrick:
         pools[i++] = new HyperBrickPoolCode(
           readHyperBrickRPool(stream, tokensArray),
+          liquidityProvider as ChainLiquidityProviders,
         )
         break
       case PoolTypeIndex.BalancerV3Stable:

@@ -1,21 +1,12 @@
-import { ChainId } from '../../chain/index.js'
+import type { ChainId } from '../../chain/index.js'
 import type { HyperBrickRPool, MultiRoute, RouteLeg } from '../../tines'
 import { HEXer } from '../HEXer'
-import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
+import type { ChainLiquidityProviders } from '../liquidity-providers'
 import { PoolCode } from './PoolCode.js'
 
-type HyperBrickChainId = typeof ChainId.HYPER_EVM
-
-export class HyperBrickPoolCode extends PoolCode<
-  HyperBrickRPool,
-  HyperBrickChainId
-> {
-  constructor(pool: HyperBrickRPool) {
-    super(
-      pool,
-      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HyperBrick,
-      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HyperBrick,
-    )
+export class HyperBrickPoolCode extends PoolCode<HyperBrickRPool, ChainId> {
+  constructor(pool: HyperBrickRPool, provider: ChainLiquidityProviders) {
+    super(pool, provider, provider)
   }
 
   override getStartPoint(): string {

@@ -1,3 +1,4 @@
+import type { ChainLiquidityProviders } from '@oogabooga/graph'
 import type { BinMap, RToken } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
 
@@ -7,6 +8,7 @@ export type FactoryHyperBrick = {
   pairImplementation: Address
   binSteps: number[]
   defaultBinThreshold: bigint
+  provider: ChainLiquidityProviders
 }
 
 export interface HyperBrickPoolCacheRecord {
