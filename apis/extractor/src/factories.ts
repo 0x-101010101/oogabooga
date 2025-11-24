@@ -731,6 +731,17 @@ export function factoryCurveV2(
   }
 }
 
+export function factoryDyorV2(): FactoryV2 {
+  return {
+    address: '0xA9F2c3E18E22F19E6c2ceF49A88c79bcE5b482Ac',
+    fee: 0.003,
+    initCodeHash: '0x',
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].DyorV2,
+    buyGasCost: routeGasEstimates.UNIV2_BUY,
+    sellGasCost: routeGasEstimates.UNIV2_SELL,
+  }
+}
+
 export function factoryERC4626(
   chainId:
     | typeof ChainId.BERACHAIN

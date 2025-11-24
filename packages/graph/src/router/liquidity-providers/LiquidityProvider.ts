@@ -122,6 +122,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     PancakeSwapV3: 'PancakeSwapV3',
     UniswapV3: 'UniswapV3',
     PurpsV2: 'PurpsV2',
+    DyorV2: 'DyorV2',
     CurveTwoCrypto: 'CurveTwoCrypto',
     Curve: 'CurveStableNG',
     SwyrlV3: 'SwyrlV3',
