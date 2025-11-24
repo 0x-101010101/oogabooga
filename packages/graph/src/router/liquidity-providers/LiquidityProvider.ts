@@ -130,6 +130,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     MoneySwapV3: 'MoneySwapV3',
     PinotFinanceV3: 'PinotFinanceV3',
     LFJ: 'LFJ',
+    BeanExchange: 'BeanExchange',
   },
 } as const
 

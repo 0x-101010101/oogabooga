@@ -143,7 +143,7 @@ import {
   type WoofiChainId,
 } from '@oogabooga/graph/config'
 import { ERC4626SupportedDirection } from '@oogabooga/graph/tines'
-import type { Address } from 'viem'
+import { type Address, zeroAddress } from 'viem'
 
 // Kodiak V2
 export function kodiakV2Factory(chainId: KodiakV2ChainId): FactoryV2 {
@@ -1238,6 +1238,17 @@ export function factoryLfj(): FactoryHyperBrick {
     router: '0x18556DA13313f3532c54711497A8FedAC273220E',
     pairImplementation: '0x7a5b4e301fc2B148ceFe57257A236EB845082797',
     binSteps: [1, 2, 5, 10, 15, 20, 25, 50, 100],
+    defaultBinThreshold: 298n,
+  }
+}
+
+export function factoryBeanExchange(): FactoryHyperBrick {
+  return {
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].BeanExchange,
+    factory: '0x8Bb9727Ca742C146563DccBAFb9308A234e1d242',
+    router: '0x721aC9E688E6b86F48b08DB2ba2D4B7bBBd12665',
+    pairImplementation: zeroAddress, // TO-D0
+    binSteps: [1, 2, 5, 10, 15, 20, 25],
     defaultBinThreshold: 298n,
   }
 }

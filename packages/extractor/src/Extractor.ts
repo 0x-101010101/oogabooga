@@ -128,6 +128,7 @@ export type ExtractorConfig = {
   factoryHyperBrick?: FactoryHyperBrick
   factoryBlueberry?: FactoryBluebery
   factoryLfj?: FactoryHyperBrick
+  factoryBeanExchange?: FactoryHyperBrick
   factoryBalancerV3Weighted?: FactoryBalancerV3Weighted
   boringVaultFactories?: FactoryBoringVault[]
   tickHelperContractV3: Address
@@ -195,6 +196,7 @@ export class Extractor {
   extractorHyperBeatStable?: HyperBeatStableVaultExtractor
   extractorHyperBrick?: HyperBrickExtractor
   extractorLfj?: HyperBrickExtractor
+  extractorBeanExchange?: HyperBrickExtractor
   extractorBalancerV3StablePool?: BalancerV3ExtractorStablePool
   extractorBurve?: BurveExtractor
   extractorBlueberry?: BlueberryExtractor
@@ -608,7 +610,16 @@ export class Extractor {
         this.tokenManager,
       )
     }
-
+    if (args.factoryBeanExchange) {
+      this.extractorBeanExchange = new HyperBrickExtractor(
+        this.client,
+        args.factoryBeanExchange,
+        args.cacheDir,
+        args.OBReader,
+        this.logFilter,
+        this.tokenManager,
+      )
+    }
     if (args.factoriesBalancerV3StablePool) {
       this.extractorBalancerV3StablePool = new BalancerV3ExtractorStablePool(
         this.client,
@@ -704,6 +715,7 @@ export class Extractor {
         this.extractorBoringVault?.start(),
         this.extractorBalancerV3Weighted?.start(),
         this.extractorLfj?.start(),
+        this.extractorBeanExchange?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -1418,6 +1430,8 @@ export class Extractor {
     const poolsBalV3Weighted =
       this.extractorBalancerV3Weighted?.getCurrentPoolCodes() ?? []
     const poolsLfj = this.extractorLfj?.getCurrentPoolCodes() ?? []
+    const poolsBeanExchange =
+      this.extractorBeanExchange?.getCurrentPoolCodes() ?? []
 
     return pools2
       .concat(pools3)
@@ -1460,6 +1474,7 @@ export class Extractor {
       .concat(poolsBoringVault)
       .concat(poolsBalV3Weighted)
       .concat(poolsLfj)
+      .concat(poolsBeanExchange)
       .filter(this.addPoolLiquidityFilter)
   }
 
@@ -1593,6 +1608,8 @@ export class Extractor {
     )
       return false
     if (this.extractorLfj && !this.extractorLfj.isStarted()) return false
+    if (this.extractorBeanExchange && !this.extractorBeanExchange.isStarted())
+      return false
 
     return true
   }
