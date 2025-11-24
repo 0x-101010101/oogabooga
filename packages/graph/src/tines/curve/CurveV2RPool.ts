@@ -45,6 +45,7 @@ export class CurveV2RPool extends RPool {
       0,
       reserve0,
       reserve1,
+      undefined,
       swapGasCostBuy,
       swapGasCostSell,
     )
