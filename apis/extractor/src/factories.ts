@@ -1138,12 +1138,19 @@ export function factoryUniswapV3(): FactoryV3 {
   } as const
 }
 
-export function factoryOctoSwapV3(): FactoryV3 {
+export function factoryOctoSwapV2(): FactoryV3 {
   return {
     address: '0x30Db57A29ACf3641dfc3885AF2e5f1F5A408D9CB',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].OctoSwapV3,
     buyGasCost: routeGasEstimates.UNIV3_BUY,
     sellGasCost: routeGasEstimates.UNIV3_SELL,
+    feeSpacingMap: {
+      100: 1,
+      500: 10,
+      3000: 60,
+      10000: 200,
+    },
+    useTickSpacingAsKey: true,
   } as const
 }
 
@@ -1171,6 +1178,13 @@ export function factoryMoneySwapV3(): FactoryV3 {
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].MoneySwapV3,
     buyGasCost: routeGasEstimates.UNIV3_BUY,
     sellGasCost: routeGasEstimates.UNIV3_SELL,
+    feeSpacingMap: {
+      100: 1,
+      500: 10,
+      3000: 60,
+      10000: 200,
+    },
+    useTickSpacingAsKey: true,
   } as const
 }
 
