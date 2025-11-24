@@ -451,6 +451,7 @@ export class UniV3DirectionalFeesPool extends UniV3Pool {
       ticks,
       buyGasCost,
       sellGasCost,
+      undefined,
       nearestTick,
     )
 
