@@ -1,10 +1,12 @@
 import { useMemo } from 'react'
-import type { Address } from 'viem'
-import { useBalance } from 'wagmi'
+import { type Address, erc20Abi } from 'viem'
+import { useBalance, useReadContract } from 'wagmi'
 import type { Token } from '@/api/ob-api/types'
 import { useObConfig } from '@/hooks/use-ob-config'
 import { useToastMessages } from '@/hooks/use-toast-messages'
 import { getErrorArray } from '@/lib/utils'
+
+const DEFAULT_DECIMALS = 18
 
 type useTokenBalanceParams = {
   token: Token | Address | undefined
@@ -18,21 +20,53 @@ export const useTokenBalance = ({
 }: useTokenBalanceParams) => {
   const { address, chainId } = useObConfig()
 
-  const { data, isFetching, error, isLoading } = useBalance({
+  const isNative = token && typeof token !== 'string' ? token.isNative : false
+  const tokenAddress =
+    token && typeof token === 'string' ? token : token?.address
+  const decimals =
+    typeof token === 'string'
+      ? DEFAULT_DECIMALS
+      : (token?.decimals ?? DEFAULT_DECIMALS)
+
+  const nativeBalance = useBalance({
     address,
-    ...(token && enabled
-      ? typeof token === 'string'
-        ? { token }
-        : token.isNative
-          ? {}
-          : { token: token!.address }
-      : undefined),
     chainId,
     query: {
-      enabled: !!address && enabled && !!token,
+      enabled: !!address && enabled && !!token && isNative,
       refetchInterval,
     },
   })
+
+  const erc20Balance = useReadContract({
+    address: tokenAddress,
+    chainId,
+    abi: erc20Abi,
+    functionName: 'balanceOf',
+    args: address ? [address] : undefined,
+    query: {
+      enabled: !!address && enabled && !!token && !isNative,
+      refetchInterval,
+    },
+  })
+
+  const data = isNative
+    ? nativeBalance.data
+    : erc20Balance.data !== undefined && token
+      ? {
+          decimals,
+          formatted: erc20Balance.data
+            ? (Number(erc20Balance.data) / 10 ** decimals).toString()
+            : '0',
+          symbol: typeof token === 'string' ? '' : token.symbol,
+          value: erc20Balance.data || 0n,
+        }
+      : undefined
+
+  const isFetching = isNative
+    ? nativeBalance.isFetching
+    : erc20Balance.isFetching
+  const error = isNative ? nativeBalance.error : erc20Balance.error
+  const isLoading = isNative ? nativeBalance.isLoading : erc20Balance.isLoading
 
   const errors = useMemo(() => getErrorArray(error), [error])
   useToastMessages({ type: 'apiError', errors })
