@@ -127,6 +127,7 @@ export type ExtractorConfig = {
   factoryHyperBeatStable?: FactoryHyperBeat
   factoryHyperBrick?: FactoryHyperBrick
   factoryBlueberry?: FactoryBluebery
+  factoryLfj?: FactoryHyperBrick
   factoryBalancerV3Weighted?: FactoryBalancerV3Weighted
   boringVaultFactories?: FactoryBoringVault[]
   tickHelperContractV3: Address
@@ -193,6 +194,7 @@ export class Extractor {
   extractorLhype?: LHypeExtractor
   extractorHyperBeatStable?: HyperBeatStableVaultExtractor
   extractorHyperBrick?: HyperBrickExtractor
+  extractorLfj?: HyperBrickExtractor
   extractorBalancerV3StablePool?: BalancerV3ExtractorStablePool
   extractorBurve?: BurveExtractor
   extractorBlueberry?: BlueberryExtractor
@@ -596,6 +598,17 @@ export class Extractor {
       )
     }
 
+    if (args.factoryLfj) {
+      this.extractorLfj = new HyperBrickExtractor(
+        this.client,
+        args.factoryLfj,
+        args.cacheDir,
+        args.OBReader,
+        this.logFilter,
+        this.tokenManager,
+      )
+    }
+
     if (args.factoriesBalancerV3StablePool) {
       this.extractorBalancerV3StablePool = new BalancerV3ExtractorStablePool(
         this.client,
@@ -690,6 +703,7 @@ export class Extractor {
         this.extractorBlueberry?.start(),
         this.extractorBoringVault?.start(),
         this.extractorBalancerV3Weighted?.start(),
+        this.extractorLfj?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -1403,6 +1417,7 @@ export class Extractor {
       this.extractorBoringVault?.getCurrentPoolCodes() ?? []
     const poolsBalV3Weighted =
       this.extractorBalancerV3Weighted?.getCurrentPoolCodes() ?? []
+    const poolsLfj = this.extractorLfj?.getCurrentPoolCodes() ?? []
 
     return pools2
       .concat(pools3)
@@ -1444,6 +1459,7 @@ export class Extractor {
       .concat(poolsBlueberry)
       .concat(poolsBoringVault)
       .concat(poolsBalV3Weighted)
+      .concat(poolsLfj)
       .filter(this.addPoolLiquidityFilter)
   }
 
@@ -1576,6 +1592,7 @@ export class Extractor {
       !this.extractorBalancerV3Weighted.isStarted()
     )
       return false
+    if (this.extractorLfj && !this.extractorLfj.isStarted()) return false
 
     return true
   }

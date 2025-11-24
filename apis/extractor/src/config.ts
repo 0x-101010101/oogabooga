@@ -51,6 +51,7 @@ import {
   factoryKittenSwapV3,
   factoryLaminarV2,
   factoryLaminarV3,
+  factoryLfj,
   factoryLHype,
   factoryMarginal,
   factoryMoneySwapV3,
@@ -289,6 +290,7 @@ export const EXTRACTOR_CONFIG: Record<
     }),
     factoriesV3: [factoryBitzyV3()],
     factoryAlgebraDynamicfee: [factoryArch()],
+
     factoryERC4626: factoryERC4626(ChainId.BOTANIX),
     tickHelperContractV3: '0xB74000942188634F5A219cB5c422d9d19A29eB9E',
     OBReader: OB_READER_ADDRESS[ChainId.BOTANIX],
@@ -330,6 +332,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryMoneySwapV3(),
       factoryPinotFinanceV3(),
     ],
+    factoryLfj: IS_PROD ? undefined : factoryLfj(),
     tickHelperContractV3: '0xf025e0fe9e331a0ef05c2ad3c4e9c64b625cda6f',
     OBReader: OB_READER_ADDRESS[ChainId.MONAD],
     tickHelperContractAlgebra: zeroAddress, // TODO: update

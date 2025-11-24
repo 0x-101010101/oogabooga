@@ -1213,3 +1213,13 @@ export function factoryPinotFinanceV3(): FactoryV3 {
     stepGasCost: routeGasEstimates.UNIV3_STEP_MONAD,
   } as const
 }
+
+export function factoryLfj(): FactoryHyperBrick {
+  return {
+    factory: '0xb43120c4745967fa9b93E79C149E66B0f2D6Fe0c',
+    router: '0x18556DA13313f3532c54711497A8FedAC273220E',
+    pairImplementation: '0x7a5b4e301fc2B148ceFe57257A236EB845082797',
+    binSteps: [1, 2, 5, 10, 15, 20, 25, 50, 100],
+    defaultBinThreshold: 298n,
+  }
+}
