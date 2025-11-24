@@ -1100,7 +1100,7 @@ export function factoryOctoswapV1(): FactoryV2 {
     address: '0xCe104732685B9D7b2F07A09d828F6b19786cdA32',
     fee: 0.003,
     initCodeHash: '0x',
-    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].OctoswapV2,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].OctoSwapV1,
     buyGasCost: routeGasEstimates.UNIV2_MONAD,
     sellGasCost: routeGasEstimates.UNIV2_MONAD,
   }
@@ -1155,7 +1155,7 @@ export function factoryUniswapV3(): FactoryV3 {
 export function factoryOctoSwapV2(): FactoryV3 {
   return {
     address: '0x30Db57A29ACf3641dfc3885AF2e5f1F5A408D9CB',
-    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].OctoSwapV3,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].OctoSwapV2,
     buyGasCost: routeGasEstimates.UNIV3_MONAD,
     sellGasCost: routeGasEstimates.UNIV3_MONAD,
     feeSpacingMap: {
