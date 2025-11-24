@@ -1077,8 +1077,8 @@ export function factoryPancakeV2(): FactoryV2 {
     initCodeHash: '0x',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].PancakeSwapV2,
     // TODO: verify gas
-    buyGasCost: routeGasEstimates.UNIV2_BUY,
-    sellGasCost: routeGasEstimates.UNIV2_SELL,
+    buyGasCost: routeGasEstimates.UNIV2_MONAD,
+    sellGasCost: routeGasEstimates.UNIV2_MONAD,
   }
 }
 
@@ -1089,8 +1089,8 @@ export function factoryUniswapV2(): FactoryV2 {
     initCodeHash: '0x',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].UniswapV2,
     // TODO: verify gas
-    buyGasCost: routeGasEstimates.UNIV2_BUY,
-    sellGasCost: routeGasEstimates.UNIV2_SELL,
+    buyGasCost: routeGasEstimates.UNIV2_MONAD,
+    sellGasCost: routeGasEstimates.UNIV2_MONAD,
   }
 }
 
@@ -1100,8 +1100,8 @@ export function factoryOctoswapV1(): FactoryV2 {
     fee: 0.003,
     initCodeHash: '0x',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].OctoswapV2,
-    buyGasCost: routeGasEstimates.UNIV2_BUY,
-    sellGasCost: routeGasEstimates.UNIV2_SELL,
+    buyGasCost: routeGasEstimates.UNIV2_MONAD,
+    sellGasCost: routeGasEstimates.UNIV2_MONAD,
   }
 }
 
@@ -1112,8 +1112,8 @@ export function factoryPurpsV2(): FactoryV2 {
     initCodeHash: '0x',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].PurpsV2,
     // TODO: verify gas
-    buyGasCost: routeGasEstimates.UNIV2_BUY,
-    sellGasCost: routeGasEstimates.UNIV2_SELL,
+    buyGasCost: routeGasEstimates.UNIV2_MONAD,
+    sellGasCost: routeGasEstimates.UNIV2_MONAD,
   }
 }
 
@@ -1123,8 +1123,8 @@ export function factoryPinotFinanceV2(): FactoryV2 {
     fee: 0.003,
     initCodeHash: '0x',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].PinotFinanceV2,
-    buyGasCost: routeGasEstimates.UNIV2_BUY,
-    sellGasCost: routeGasEstimates.UNIV2_SELL,
+    buyGasCost: routeGasEstimates.UNIV2_MONAD,
+    sellGasCost: routeGasEstimates.UNIV2_MONAD,
     settableFee: true,
   }
 }
@@ -1134,8 +1134,9 @@ export function factoryPancakeV3(): FactoryV3 {
     address: '0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865',
     // Uses default fee/tick spacing
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].PancakeSwapV3,
-    buyGasCost: routeGasEstimates.UNIV3_BUY,
-    sellGasCost: routeGasEstimates.UNIV3_SELL,
+    buyGasCost: routeGasEstimates.UNIV3_MONAD,
+    sellGasCost: routeGasEstimates.UNIV3_MONAD,
+    stepGasCost: routeGasEstimates.UNIV3_STEP_MONAD,
   } as const
 }
 
@@ -1144,8 +1145,9 @@ export function factoryUniswapV3(): FactoryV3 {
     address: '0x204faca1764b154221e35c0d20abb3c525710498',
     // Uses default fee/tick spacing
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].UniswapV3,
-    buyGasCost: routeGasEstimates.UNIV3_BUY,
-    sellGasCost: routeGasEstimates.UNIV3_SELL,
+    buyGasCost: routeGasEstimates.UNIV3_MONAD,
+    sellGasCost: routeGasEstimates.UNIV3_MONAD,
+    stepGasCost: routeGasEstimates.UNIV3_STEP_MONAD,
   } as const
 }
 
@@ -1153,8 +1155,8 @@ export function factoryOctoSwapV2(): FactoryV3 {
   return {
     address: '0x30Db57A29ACf3641dfc3885AF2e5f1F5A408D9CB',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].OctoSwapV3,
-    buyGasCost: routeGasEstimates.UNIV3_BUY,
-    sellGasCost: routeGasEstimates.UNIV3_SELL,
+    buyGasCost: routeGasEstimates.UNIV3_MONAD,
+    sellGasCost: routeGasEstimates.UNIV3_MONAD,
     feeSpacingMap: {
       100: 1,
       500: 10,
@@ -1162,6 +1164,7 @@ export function factoryOctoSwapV2(): FactoryV3 {
       10000: 200,
     },
     useTickSpacingAsKey: true,
+    stepGasCost: routeGasEstimates.UNIV3_STEP_MONAD,
   } as const
 }
 
@@ -1169,8 +1172,8 @@ export function factorySwyrlV3(): FactoryV3 {
   return {
     address: '0x02a898F85a6984213Ac6d2577ff3406394172abf',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].SwyrlV3,
-    buyGasCost: routeGasEstimates.UNIV3_BUY,
-    sellGasCost: routeGasEstimates.UNIV3_SELL,
+    buyGasCost: routeGasEstimates.UNIV3_MONAD,
+    sellGasCost: routeGasEstimates.UNIV3_MONAD,
     feeSpacingMap: {
       100: 1,
       250: 5,
@@ -1180,6 +1183,7 @@ export function factorySwyrlV3(): FactoryV3 {
       20000: 200,
     },
     useTickSpacingAsKey: true,
+    stepGasCost: routeGasEstimates.UNIV3_STEP_MONAD,
   } as const
 }
 
@@ -1187,8 +1191,8 @@ export function factoryMoneySwapV3(): FactoryV3 {
   return {
     address: '0xC1e98D0A2a58fB8aBd10ccc30a58efff4080Aa21',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].MoneySwapV3,
-    buyGasCost: routeGasEstimates.UNIV3_BUY,
-    sellGasCost: routeGasEstimates.UNIV3_SELL,
+    buyGasCost: routeGasEstimates.UNIV3_MONAD,
+    sellGasCost: routeGasEstimates.UNIV3_MONAD,
     feeSpacingMap: {
       100: 1,
       500: 10,
@@ -1196,6 +1200,7 @@ export function factoryMoneySwapV3(): FactoryV3 {
       10000: 200,
     },
     useTickSpacingAsKey: true,
+    stepGasCost: routeGasEstimates.UNIV3_STEP_MONAD,
   } as const
 }
 
@@ -1203,7 +1208,8 @@ export function factoryPinotFinanceV3(): FactoryV3 {
   return {
     address: '0xfd9c7369347E3b0a80e65223384831B2926ff4D0',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].PinotFinanceV3,
-    buyGasCost: routeGasEstimates.UNIV3_BUY,
-    sellGasCost: routeGasEstimates.UNIV3_SELL,
+    buyGasCost: routeGasEstimates.UNIV3_MONAD,
+    sellGasCost: routeGasEstimates.UNIV3_MONAD,
+    stepGasCost: routeGasEstimates.UNIV3_STEP_MONAD,
   } as const
 }

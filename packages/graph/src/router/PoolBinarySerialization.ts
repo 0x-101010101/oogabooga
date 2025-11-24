@@ -360,6 +360,7 @@ export function serializePoolsBinary(
         })
         stream.uint24(p.swapGasCostBuy)
         stream.uint24(p.swapGasCostSell)
+        stream.uint24(p.stepGasCost)
       } else if (pc instanceof NativeWrapBridgePoolCode) {
         const p = pc.pool as BridgeUnlimited
         // Native wrappers for example
@@ -1574,6 +1575,7 @@ function readUniV3Pool(
   }
   const swapBuyGas = stream.uint24()
   const swapSellGas = stream.uint24()
+  const stepGasCost = stream.uint24()
   return new UniV3Pool(
     address,
     token0,
@@ -1587,6 +1589,7 @@ function readUniV3Pool(
     ticks,
     swapBuyGas,
     swapSellGas,
+    stepGasCost,
     nearestTick,
   )
 }

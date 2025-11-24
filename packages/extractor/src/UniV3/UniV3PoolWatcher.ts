@@ -4,7 +4,11 @@ import { slot0Abi, slot0KittenSwapV3PoolAbi } from '@oogabooga/graph/abi'
 import { ChainId } from '@oogabooga/graph/chain'
 import type { Token } from '@oogabooga/graph/currency'
 import { UniV3PoolCode } from '@oogabooga/graph/router'
-import { type CLTick, UniV3Pool } from '@oogabooga/graph/tines'
+import {
+  type CLTick,
+  STEP_GAS_CONSUMPTION,
+  UniV3Pool,
+} from '@oogabooga/graph/tines'
 import { type Address, parseAbiItem } from 'abitype'
 import { decodeEventLog, erc20Abi, type Log } from 'viem'
 import type { Counter } from '../Counter.js'
@@ -355,6 +359,7 @@ export class UniV3PoolWatcher extends EventEmitter {
       ticks,
       this.factory.buyGasCost,
       this.factory.sellGasCost,
+      this.factory.stepGasCost ?? STEP_GAS_CONSUMPTION,
     )
     const pc = new UniV3PoolCode(v3Pool, this.factory.provider)
     this.lastPoolCode = pc

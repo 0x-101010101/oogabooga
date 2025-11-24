@@ -49,6 +49,7 @@ export interface FactoryV3 {
   tickLens?: Address
   buyGasCost: number
   sellGasCost: number
+  stepGasCost?: number
 }
 interface PoolInfo {
   address: Address

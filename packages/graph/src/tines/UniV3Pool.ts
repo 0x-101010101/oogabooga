@@ -5,7 +5,7 @@ import { RPool, TYPICAL_MINIMAL_LIQUIDITY } from './RPool.js'
 import { PoolType, type RToken } from './types'
 
 const ZERO = 0n
-const STEP_GAS_CONSUMPTION = 31_161
+export const STEP_GAS_CONSUMPTION = 31_161
 
 const c01 = BigInt('0xfffcb933bd6fad37aa2d162d1a594001')
 const c02 = BigInt('0x100000000000000000000000000000000')
@@ -69,6 +69,7 @@ export class UniV3Pool extends RPool {
   sqrtPriceX96: bigint
   nearestTick: number
   ticks: CLTick[]
+  stepGasCost: number
 
   /// @param address The address of the pool
   /// @param token0 The first token of the pool
@@ -93,6 +94,7 @@ export class UniV3Pool extends RPool {
     ticks: CLTick[],
     buyGasCost: number,
     sellGasCost: number,
+    stepGasCost = STEP_GAS_CONSUMPTION,
     nearestTick?: number,
   ) {
     super(
@@ -107,6 +109,7 @@ export class UniV3Pool extends RPool {
       sellGasCost,
     )
     this.ticks = ticks
+    this.stepGasCost = stepGasCost
     if (address !== undefined) {
       if (this.ticks.length === 0) {
         this.ticks.push({ index: CL_MIN_TICK, DLiquidity: ZERO })
@@ -182,7 +185,7 @@ export class UniV3Pool extends RPool {
           out: outAmount,
           gasSpent:
             (direction ? this.swapGasCostBuy : this.swapGasCostSell) +
-            STEP_GAS_CONSUMPTION, // dont multiply by counter here as no ticks crossed
+            this.stepGasCost, // dont multiply by counter here as no ticks crossed
         }
       }
 
@@ -283,7 +286,7 @@ export class UniV3Pool extends RPool {
       out: outAmount,
       gasSpent:
         (direction ? this.swapGasCostBuy : this.swapGasCostSell) +
-        stepCounter * STEP_GAS_CONSUMPTION,
+        stepCounter * this.stepGasCost,
     }
   }
 
@@ -323,7 +326,7 @@ export class UniV3Pool extends RPool {
           inp: Number.POSITIVE_INFINITY,
           gasSpent:
             (direction ? this.swapGasCostBuy : this.swapGasCostSell) +
-            STEP_GAS_CONSUMPTION, // dont multiply by counter here as no ticks crossed
+            this.stepGasCost, // dont multiply by counter here as no ticks crossed
         }
 
       ++stepCounter
@@ -402,7 +405,7 @@ export class UniV3Pool extends RPool {
       inp: input / (1 - this.fee),
       gasSpent:
         (direction ? this.swapGasCostBuy : this.swapGasCostSell) +
-        stepCounter * STEP_GAS_CONSUMPTION,
+        stepCounter * this.stepGasCost,
     }
   }
 
