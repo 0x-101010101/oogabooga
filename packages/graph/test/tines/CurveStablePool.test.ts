@@ -81,6 +81,8 @@ describe(`CurveStablePool - Two Token Pool Chain ${ChainId.HYPER_EVM}`, () => {
       initialATime: 0n,
       futureATime: 0n,
       poolAssetTypes: [0, 0],
+      swapGasCostBuy: 145_239,
+      swapGasCostSell: 145_239,
     })
     pools = core.createRPool()
   })
@@ -200,6 +202,8 @@ describe(`CurveStablePool - Three Token Pool ${ChainId.HYPER_EVM}`, () => {
       initialATime: 0n,
       futureATime: 0n,
       poolAssetTypes: [0, 0, 1],
+      swapGasCostBuy: 145_239,
+      swapGasCostSell: 145_239,
     }).createRPool()
   })
 

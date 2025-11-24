@@ -31,6 +31,8 @@ import type { EventTypes } from './types'
 export type FactoryCurveV2 = {
   twoCryptoPoolFactory: Address
   liquidityProvider: ChainLiquidityProviders<CurveV2SupportedChainIds>
+  buyGasCost: number
+  sellGasCost: number
 }
 
 export type CurveV2PoolState = {
@@ -575,6 +577,8 @@ export class CurveV2Extractor {
         (_A << 128n) | _gamma, // Pack A and gamma as futureAGamma (same as initial when not ramping)
         BigInt(Math.floor(Date.now() / 1000)), // initialAGammaTime (current timestamp)
         BigInt(Math.floor(Date.now() / 1000)), // futureAGammaTime (same as initial when not ramping)
+        this.factory.buyGasCost,
+        this.factory.sellGasCost,
       )
 
       this.pools.set(poolAddress, {

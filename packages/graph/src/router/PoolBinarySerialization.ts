@@ -813,6 +813,8 @@ export function serializePoolsBinary(
         p.core.poolAssetTypes.forEach((t) => {
           stream.uint8(t)
         })
+        stream.uint24(p.core.swapGasCostBuy)
+        stream.uint24(p.core.swapGasCostSell)
       } else if (pc instanceof WooFiPoolCode) {
         const p = pc.pool
 
@@ -859,6 +861,8 @@ export function serializePoolsBinary(
         stream.bigUInt(p.futureAGamma, p.address)
         stream.bigUInt(p.initialAGammaTime, p.address)
         stream.bigUInt(p.futureAGammaTime, p.address)
+        stream.uint24(p.swapGasCostBuy)
+        stream.uint24(p.swapGasCostSell)
       } else if (pc instanceof ERC4626PoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -2407,6 +2411,9 @@ function readCurveStablePoolCore(
     poolAssetTypes.push(stream.uint8() as CurveAssetType)
   }
 
+  const swapGasCostBuy = stream.uint24()
+  const swapGasCostSell = stream.uint24()
+
   const core = new CurveStablePoolCore({
     poolAddress,
     tokens,
@@ -2419,6 +2426,8 @@ function readCurveStablePoolCore(
     initialATime,
     futureATime,
     poolAssetTypes,
+    swapGasCostBuy,
+    swapGasCostSell,
   })
 
   return core
@@ -2491,6 +2500,8 @@ function readCurveV2RPool(
   const futureAGamma = stream.bigUInt()
   const initialAGammaTime = stream.bigUInt()
   const futureAGammaTime = stream.bigUInt()
+  const swapGasCostBuy = stream.uint24()
+  const swapGasCostSell = stream.uint24()
 
   return new CurveV2RPool(
     address,
@@ -2507,6 +2518,8 @@ function readCurveV2RPool(
     futureAGamma,
     initialAGammaTime,
     futureAGammaTime,
+    swapGasCostBuy,
+    swapGasCostSell,
   )
 }
 

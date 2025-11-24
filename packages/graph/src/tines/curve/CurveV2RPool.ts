@@ -1,5 +1,4 @@
 import type { Address } from 'viem'
-import { routeGasEstimates } from '../../router'
 import { RPool } from '../RPool'
 import type { RToken } from '../types'
 import { get_p, get_y, newton_D } from './CurveV2Math'
@@ -36,6 +35,8 @@ export class CurveV2RPool extends RPool {
     futureAGamma: bigint, // future_A_gamma (packed)
     initialAGammaTime: bigint, // initial_A_gamma_time
     futureAGammaTime: bigint, // future_A_gamma_time
+    swapGasCostBuy: number,
+    swapGasCostSell: number,
   ) {
     super(
       address,
@@ -44,8 +45,8 @@ export class CurveV2RPool extends RPool {
       0,
       reserve0,
       reserve1,
-      routeGasEstimates.CURVE_V2_SWAP,
-      routeGasEstimates.CURVE_V2_SWAP,
+      swapGasCostBuy,
+      swapGasCostSell,
     )
     this.D = D
     this.priceScale = priceScale

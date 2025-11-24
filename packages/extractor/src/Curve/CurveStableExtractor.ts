@@ -41,6 +41,8 @@ export type FactoryCurveStable = {
   ratesPollingInterval: number
   balancePollingInterval: number
   liquidityProvider: ChainLiquidityProviders<CurveStableSupportedChainIds>
+  buyGasCost: number
+  sellGasCost: number
 }
 
 enum PoolStatus {
@@ -581,6 +583,8 @@ export class CurveStableExtractor {
             poolAssetTypes: pool.poolAssetTypes.map(
               (type) => type as CurveAssetType,
             ),
+            swapGasCostBuy: this.factory.buyGasCost,
+            swapGasCostSell: this.factory.sellGasCost,
           })
 
           this.pools.set(poolAddress, {
@@ -659,6 +663,8 @@ export class CurveStableExtractor {
       poolAssetTypes: poolData.poolAssetTypes.map(
         (type) => type as CurveAssetType,
       ),
+      swapGasCostBuy: this.factory.buyGasCost,
+      swapGasCostSell: this.factory.sellGasCost,
     })
 
     this.pools.set(poolData.pool, {

@@ -707,6 +707,14 @@ export function factoryCurveStable(
     ratesPollingInterval: 5_000,
     balancePollingInterval: 5_000,
     liquidityProvider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].Curve,
+    buyGasCost:
+      chainId === ChainId.MONAD
+        ? routeGasEstimates.CURVE_SWAP_MONAD
+        : routeGasEstimates.CURVE_SWAP,
+    sellGasCost:
+      chainId === ChainId.MONAD
+        ? routeGasEstimates.CURVE_SWAP_MONAD
+        : routeGasEstimates.CURVE_SWAP,
   }
 }
 
@@ -728,6 +736,14 @@ export function factoryCurveV2(
   return {
     twoCryptoPoolFactory: CURVE_TWO_CRYPTO_POOL_FACTORY_ADDRESS[chainId],
     liquidityProvider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].CurveTwoCrypto,
+    buyGasCost:
+      chainId === ChainId.MONAD
+        ? routeGasEstimates.CURVE_V2_SWAP_MONAD
+        : routeGasEstimates.CURVE_V2_SWAP,
+    sellGasCost:
+      chainId === ChainId.MONAD
+        ? routeGasEstimates.CURVE_V2_SWAP_MONAD
+        : routeGasEstimates.CURVE_V2_SWAP,
   }
 }
 

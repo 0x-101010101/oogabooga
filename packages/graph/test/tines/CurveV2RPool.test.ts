@@ -35,6 +35,8 @@ describe('CurveV2RPool', () => {
       packedAGamma, // future_A_gamma (packed)
       0n, // initial_A_gamma_time
       0n, // future_A_gamma_time
+      158_531, // swapGasCostBuy
+      158_531, // swapGasCostSell
     )
   })
 

@@ -1,7 +1,6 @@
 import invariant from 'tiny-invariant'
 import type { Address } from 'viem'
 import LowLiquidityError from '../../error/LowLiquidityError'
-import { routeGasEstimates } from '../../router'
 import type { RToken } from '../types'
 import { CurveStableRPool } from './CurveStableRPool'
 
@@ -31,6 +30,8 @@ export type CurveStablePoolCoreConstructorParams = {
   initialATime: bigint
   futureATime: bigint
   poolAssetTypes: CurveAssetType[]
+  swapGasCostBuy: number
+  swapGasCostSell: number
 }
 
 export class CurveStablePoolCore {
@@ -47,6 +48,8 @@ export class CurveStablePoolCore {
   futureATime: bigint
   containsRebasingTokens: boolean
   poolAssetTypes: CurveAssetType[]
+  swapGasCostBuy: number
+  swapGasCostSell: number
 
   // Curve constants from the Vyper contract
   static readonly PRECISION = 10n ** 18n
@@ -66,6 +69,8 @@ export class CurveStablePoolCore {
     initialATime,
     futureATime,
     poolAssetTypes,
+    swapGasCostBuy,
+    swapGasCostSell,
   }: CurveStablePoolCoreConstructorParams) {
     this.poolAddress = poolAddress
     this.tokens = tokens
@@ -86,6 +91,8 @@ export class CurveStablePoolCore {
     this.futureA = futureA
     this.initialATime = initialATime
     this.futureATime = futureATime
+    this.swapGasCostBuy = swapGasCostBuy
+    this.swapGasCostSell = swapGasCostSell
 
     invariant(
       tokens.length <= CurveStablePoolCore.MAX_COINS,
@@ -427,8 +434,8 @@ export class CurveStablePoolCore {
             this,
             i,
             j,
-            routeGasEstimates.CURVE_SWAP,
-            routeGasEstimates.CURVE_SWAP,
+            this.swapGasCostBuy,
+            this.swapGasCostSell,
           ),
         )
       }
