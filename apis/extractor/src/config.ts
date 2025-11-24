@@ -332,7 +332,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryMoneySwapV3(),
       factoryPinotFinanceV3(),
     ],
-    factoryLfj: IS_PROD ? undefined : factoryLfj(),
+    factoryLfj: factoryLfj(),
     tickHelperContractV3: '0xf025e0fe9e331a0ef05c2ad3c4e9c64b625cda6f',
     OBReader: OB_READER_ADDRESS[ChainId.MONAD],
     tickHelperContractAlgebra: zeroAddress, // TODO: update
