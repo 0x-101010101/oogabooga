@@ -69,6 +69,7 @@ import {
   factoryRamsesV3,
   factoryStaticPoolsBeraChain,
   factoryStaticPoolsHyperEvm,
+  factorySwyrlV3,
   factoryUltrasoundV2,
   factoryUltrasoundV3,
   factoryUniswapV2,
@@ -316,7 +317,7 @@ export const EXTRACTOR_CONFIG: Record<
     ],
     factoryCurveStable: factoryCurveStable(ChainId.MONAD),
     factoryCurveV2: factoryCurveV2(ChainId.MONAD),
-    factoriesV3: [factoryPancakeV3(), factoryUniswapV3()],
+    factoriesV3: [factoryPancakeV3(), factoryUniswapV3(), factorySwyrlV3()],
     tickHelperContractV3: '0xf025e0fe9e331a0ef05c2ad3c4e9c64b625cda6f',
     OBReader: OB_READER_ADDRESS[ChainId.MONAD],
     tickHelperContractAlgebra: zeroAddress, // TODO: update

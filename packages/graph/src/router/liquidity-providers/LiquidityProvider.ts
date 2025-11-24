@@ -124,6 +124,10 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     PurpsV2: 'PurpsV2',
     CurveTwoCrypto: 'CurveTwoCrypto',
     Curve: 'CurveStableNG',
+    SwyrlV3: 'SwyrlV3',
+    OctoSwapV3: 'OctoSwapV3',
+    MoneySwapV3: 'MoneySwapV3',
+    PinotFinanceV3: 'PinotFinanceV3',
   },
 } as const
 
