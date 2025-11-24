@@ -184,7 +184,7 @@ const nonProdRouterConfig = {
     useAllTokenAsBase: true,
     blacklistPools: [].map((x) => getAddress(x)),
     gasLimit: undefined,
-    gasMargin: 35,
+    gasMargin: 100,
     pricingMode: 'stable',
     poolLiquidityFilter: {
       minLiquidityUSD: 1_000,
@@ -292,7 +292,7 @@ const prodRouterConfig = {
     useAllTokenAsBase: true,
     blacklistPools: [].map((x) => getAddress(x)),
     gasLimit: undefined,
-    gasMargin: 35,
+    gasMargin: 100,
     pricingMode: 'stable',
     poolLiquidityFilter: {
       minLiquidityUSD: 1_000,
