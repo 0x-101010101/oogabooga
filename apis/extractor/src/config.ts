@@ -335,7 +335,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryLfj: IS_PROD ? undefined : factoryLfj(),
     // factoryBeanExchange: IS_PROD ? undefined : factoryBeanExchange(),
     tickHelperContractV3: '0xf025e0fe9e331a0ef05c2ad3c4e9c64b625cda6f',
-    factoryNabla: IS_PROD ? undefined : factoryNabla(ChainId.MONAD),
+    factoryNabla: factoryNabla(ChainId.MONAD),
     OBReader: OB_READER_ADDRESS[ChainId.MONAD],
     tickHelperContractAlgebra: zeroAddress, // TODO: update
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
