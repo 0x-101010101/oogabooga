@@ -195,13 +195,6 @@ export function kodiakV3Factory(chainId: KodiakV3ChainId): FactoryV3 {
   return {
     address: KODIAK_V3_FACTORY_ADDRESS[chainId],
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].KodiakV3,
-    feeSpacingMap: {
-      100: 1,
-      500: 10,
-      3000: 60,
-      10_000: 200,
-      20_000: 400,
-    },
     buyGasCost: routeGasEstimates.UNIV3_BUY,
     sellGasCost: routeGasEstimates.UNIV3_SELL,
   } as const
@@ -443,14 +436,6 @@ export function factoryHybraV3(): FactoryV3 {
   return {
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HybraV3,
     address: '0x2dC0Ec0F0db8bAF250eCccF268D7dFbF59346E5E' satisfies Address,
-    feeSpacingMap: {
-      200: 4,
-      500: 10,
-      2500: 50,
-      3000: 60,
-      7500: 150,
-      10000: 200,
-    },
     buyGasCost: routeGasEstimates.UNIV3_BUY,
     sellGasCost: routeGasEstimates.UNIV3_SELL,
   }
@@ -583,11 +568,6 @@ export function factoryKittenSwapV3(): FactoryV3 {
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].KittenswapV3,
     useTickSpacingAsKey: true,
     useAlternativeSlot0Abi: true,
-    feeSpacingMap: {
-      200: 1,
-      2500: 200,
-      7500: 2000,
-    },
     tickLens: OB_READER_ADDRESS[ChainId.HYPER_EVM],
     buyGasCost: routeGasEstimates.UNIV3_BUY,
     sellGasCost: routeGasEstimates.UNIV3_SELL,
@@ -599,15 +579,6 @@ export function factoryHybraV4(): FactoryV3 {
     address: '0x32b9dA73215255d50D84FeB51540B75acC1324c2',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].Hybra4,
     useTickSpacingAsKey: true,
-    feeSpacingMap: {
-      100: 1,
-      500: 10,
-      2500: 50,
-      5000: 100,
-      10000: 200,
-      // TODO: consider what to do with super high tick spacing
-      // 10000: 2000,
-    },
     useAlternativeSlot0Abi: true,
     // TODO: remove
     tickLens: OB_READER_ADDRESS[ChainId.HYPER_EVM],
@@ -633,12 +604,6 @@ export function factoryProjectXV3(): FactoryV3 {
     address: '0xFf7B3e8C00e57ea31477c32A5B52a58Eea47b072',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].ProjectXV3,
     // Uses default univ3
-    feeSpacingMap: {
-      100: 1,
-      500: 10,
-      3000: 60,
-      10000: 200,
-    },
     buyGasCost: routeGasEstimates.UNIV3_BUY,
     sellGasCost: routeGasEstimates.UNIV3_SELL,
   }
@@ -649,14 +614,6 @@ export function factoryRamsesV3(): FactoryV3 {
     address: '0xA87c8308722237F6442Ef4762B7287afB84fB191',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].RamsesV3,
     useTickSpacingAsKey: true,
-    feeSpacingMap: {
-      100: 1,
-      250: 5,
-      500: 10,
-      3000: 50,
-      10000: 100,
-      20000: 200,
-    },
     buyGasCost: routeGasEstimates.UNIV3_BUY,
     sellGasCost: routeGasEstimates.UNIV3_SELL,
   }
@@ -666,12 +623,6 @@ export function factoryWinnieswap(): FactoryV3 {
   return {
     address: '0x76fD9D07d5e4D889CAbED96884F15f7ebdcd6B63',
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Winnieswap,
-    feeSpacingMap: {
-      100: 1,
-      500: 10,
-      3000: 60,
-      10000: 200,
-    },
     buyGasCost: routeGasEstimates.UNIV3_BUY,
     sellGasCost: routeGasEstimates.UNIV3_SELL,
   }
@@ -1178,12 +1129,6 @@ export function factoryOctoSwapV2(): FactoryV3 {
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].OctoSwapV2,
     buyGasCost: routeGasEstimates.UNIV3_MONAD,
     sellGasCost: routeGasEstimates.UNIV3_MONAD,
-    feeSpacingMap: {
-      100: 1,
-      500: 10,
-      3000: 60,
-      10000: 200,
-    },
     useTickSpacingAsKey: true,
     stepGasCost: routeGasEstimates.UNIV3_STEP_MONAD,
   } as const
@@ -1195,14 +1140,6 @@ export function factorySwyrlV3(): FactoryV3 {
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].SwyrlV3,
     buyGasCost: routeGasEstimates.UNIV3_MONAD,
     sellGasCost: routeGasEstimates.UNIV3_MONAD,
-    feeSpacingMap: {
-      100: 1,
-      250: 5,
-      500: 10,
-      3000: 50,
-      10000: 100,
-      20000: 200,
-    },
     useTickSpacingAsKey: true,
     stepGasCost: routeGasEstimates.UNIV3_STEP_MONAD,
   } as const
@@ -1214,12 +1151,6 @@ export function factoryMoneySwapV3(): FactoryV3 {
     provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].MoneySwapV3,
     buyGasCost: routeGasEstimates.UNIV3_MONAD,
     sellGasCost: routeGasEstimates.UNIV3_MONAD,
-    feeSpacingMap: {
-      100: 1,
-      500: 10,
-      3000: 60,
-      10000: 200,
-    },
     useTickSpacingAsKey: true,
     stepGasCost: routeGasEstimates.UNIV3_STEP_MONAD,
   } as const

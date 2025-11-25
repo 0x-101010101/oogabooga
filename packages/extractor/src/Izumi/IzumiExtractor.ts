@@ -10,7 +10,6 @@ import { MemoryProfiler } from '../MemoryProfiler.js'
 import { MultiCallAggregator } from '../MulticallAggregator.js'
 import { PermanentCache } from '../PermanentCache.js'
 import { TokenManager } from '../TokenManager.js'
-import type { FeeSpacingMap } from '../UniV3'
 import IiZumiFactory from './IiZiSwapFactory.json' with { type: 'json' }
 
 import IiZumiPool from './IiZiSwapPool.json' with { type: 'json' }
@@ -21,6 +20,8 @@ import {
   type QualityCheckerCallBackArg,
 } from './IzumiQualityChecker.js'
 import { IzumiEventsAbi, IzumiWatcher } from './IzumiWatcher.js'
+
+type FeeSpacingMap = Record<number, number>
 
 const izumiFeeSpaceMap: FeeSpacingMap = {
   100: 1,

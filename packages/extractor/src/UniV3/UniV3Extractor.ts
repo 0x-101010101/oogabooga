@@ -1,6 +1,6 @@
 import { AddressMap, reliableFetchJson } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { z } from '@oogabooga/core/zod'
+import { z, zAddress } from '@oogabooga/core/zod'
 import type { Token } from '@oogabooga/graph/currency'
 import type { ChainLiquidityProviders, PoolCode } from '@oogabooga/graph/router'
 import IUniswapV3Factory from '@uniswap/v3-core/artifacts/contracts/UniswapV3Factory.sol/UniswapV3Factory.json' with {
@@ -29,20 +29,9 @@ import {
   type UniV3SupportedChainIds,
 } from './UniV3PoolWatcher.js'
 
-export type FeeSpacingMap = Record<number, number>
-
-export const uniswapFeeSpaceMap: FeeSpacingMap = {
-  100: 1,
-  500: 10,
-  2500: 50,
-  3000: 60,
-  10_000: 200,
-}
-
 export interface FactoryV3 {
   address: Address
   provider: ChainLiquidityProviders<UniV3SupportedChainIds>
-  feeSpacingMap?: FeeSpacingMap
   useTickSpacingAsKey?: boolean
   /** Alternative slot0abi that omits protocolFee */
   useAlternativeSlot0Abi?: boolean
@@ -254,6 +243,7 @@ export class UniV3Extractor {
         p.token1,
         p.fee,
         p.address,
+        p.tickSpacing,
       )
     })
 
@@ -318,22 +308,13 @@ export class UniV3Extractor {
 
     startTime = startTime || performance.now()
 
-    const spacing = (p.factory.feeSpacingMap ?? uniswapFeeSpaceMap)[p.fee]
-    if (spacing === undefined) {
-      logger.extractorWarning(
-        `Unknown spacing for pool ${p.address} with fee = ${p.fee}. Pool is ignored`,
-      )
-      this.otherFactoryPoolSet.add(addrL)
-      return
-    }
-
     const watcher = new UniV3PoolWatcher(
       p.factory,
       addrL,
       p.factory.tickLens ?? this.defaultTickHelperContract,
       t0,
       t1,
-      spacing,
+      p.tickSpacing,
       this.multiCallAggregator,
       this.taskCounter,
     )
@@ -390,6 +371,7 @@ export class UniV3Extractor {
             token0
             token1
             fee
+            tickSpacing
           }
           pageInfo {
             hasNextPage
@@ -408,7 +390,30 @@ export class UniV3Extractor {
         }),
       })
 
-      const [err, res] = await reliableFetchJson(z.any(), request)
+      const [err, res] = await reliableFetchJson(
+        z.object({
+          data: z.object({
+            uniV3Pools: z.object({
+              items: z.array(
+                z.object({
+                  factory: zAddress,
+                  address: zAddress,
+                  chainId: z.number(),
+                  token0: zAddress,
+                  token1: zAddress,
+                  fee: z.number(),
+                  tickSpacing: z.number(),
+                }),
+              ),
+              pageInfo: z.object({
+                hasNextPage: z.boolean(),
+                endCursor: z.string().nullable(),
+              }),
+            }),
+          }),
+        }),
+        request,
+      )
       if (err) break
 
       pools.push(...res.data.uniV3Pools.items)
@@ -475,6 +480,7 @@ export class UniV3Extractor {
         p.token1,
         startTime,
         p.address,
+        p.tickSpacing,
         true,
       )
       if (res instanceof Promise) fetching.push(res)
@@ -522,6 +528,7 @@ export class UniV3Extractor {
           t1,
           startTime,
           pool.address,
+          pool.tickSpacing,
           true,
         )
         if (res instanceof Promise) fetching.push(res)
@@ -541,6 +548,7 @@ export class UniV3Extractor {
     t1: Token,
     startTime: number,
     address: Address,
+    tickSpacing: number,
     addToCache = false,
   ): undefined | UniV3PoolWatcher | Promise<UniV3PoolWatcher | undefined> {
     const addr = address
@@ -551,8 +559,6 @@ export class UniV3Extractor {
     const factoryAbi = factory.useTickSpacingAsKey
       ? KITTENSWAPV3_FACTORY_ABI
       : IUniswapV3Factory.abi
-    const tickSpacing = (factory.feeSpacingMap ?? uniswapFeeSpaceMap)?.[fee]
-    if (!tickSpacing) return undefined
     const feeOrTickSpacing = factory.useTickSpacingAsKey ? tickSpacing : fee
 
     const promise = this.multiCallAggregator
