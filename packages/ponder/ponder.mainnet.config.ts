@@ -52,6 +52,10 @@ export const getConfig = (
             address: '0xdA8acE832DF851669851E756Ba9bd996844cF528',
             startBlock: 8665216,
           },
+          monad: {
+            address: '0x8577D77C67A77E5C55592Ede1fa117306E7C0757',
+            startBlock: 36856410,
+          },
         },
         abi: OBExecutorAbi,
       },
@@ -64,6 +68,10 @@ export const getConfig = (
           hyperliquid: {
             address: '0x5fbD1B5AA82d09359C05428647871fe9aDd3F411',
             startBlock: 8469317,
+          },
+          monad: {
+            address: '0x5fbD1B5AA82d09359C05428647871fe9aDd3F411',
+            startBlock: 36594627,
           },
         },
         abi: OBRouterV1Abi,
