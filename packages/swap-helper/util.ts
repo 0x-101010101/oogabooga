@@ -3,7 +3,7 @@ import { treaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
 import type { LiquidityProviders } from '@oogabooga/graph'
 import { WNATIVE_ADDRESS } from '@oogabooga/graph'
-import type { RouterAPI } from '@oogabooga/router-api/types'
+import type { PublicAPI } from '@oogabooga/public-api/types'
 import type { Address, Hex } from 'viem'
 import type { FunctionParams } from './types'
 import { nativeTokens } from './types'
@@ -60,7 +60,7 @@ export async function getSwapRoutes(options: {
   tokenOut: Address
   to: Address
   chainId: number
-  routerApiUrl: string
+  publicApiUrl: string
   maxSlippage: number
   liquidityProviders?: LiquidityProviders
   priceImpactThreshold?: number
@@ -71,13 +71,13 @@ export async function getSwapRoutes(options: {
     tokenOut,
     to,
     chainId,
-    routerApiUrl,
+    publicApiUrl,
     maxSlippage,
     priceImpactThreshold,
     liquidityProviders,
   } = options
-  const routeAPIClient = treaty<RouterAPI>(routerApiUrl)
-  const { data: route, error } = await routeAPIClient.route.swap.v1.get({
+  const publicAPIClient = treaty<PublicAPI>(publicApiUrl)
+  const { data: route, error } = await publicAPIClient.v1.swap.get({
     query: {
       amount,
       tokenIn: nativeTokens.includes(token)
@@ -85,8 +85,8 @@ export async function getSwapRoutes(options: {
         : token, // this is necessary because the contract automatically wraps native tokens into wrapped tokens before submitting the swap request
       tokenOut,
       to,
-      maxSlippage,
-      liquidityProviders,
+      slippage: maxSlippage,
+      liquiditySources: liquidityProviders,
     },
   })
 
@@ -106,7 +106,7 @@ export async function getSwapRoutes(options: {
     error ||
     !route ||
     route.status !== 'Success' ||
-    !route.hasExecutionArgs
+    !route.hasExecutionParams
   ) {
     logger.error('Failed to get swap route', { token, error })
     return null
@@ -125,9 +125,9 @@ export async function getSwapRoutes(options: {
   logger.debug(`Price impact: ${route.priceImpact}`)
 
   return {
-    swapTokenInfo: route.routerArgs.swapTokenInfo,
-    pathDefinition: route.routerArgs.pathDefinition as Hex,
-    executor: route.routerArgs.executor,
-    referralCode: route.routerArgs.referralCode,
+    swapTokenInfo: route.routerParams.swapTokenInfo,
+    pathDefinition: route.routerParams.pathDefinition as Hex,
+    executor: route.routerParams.executor,
+    referralCode: route.routerParams.referralCode,
   }
 }

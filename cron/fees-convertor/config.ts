@@ -5,12 +5,12 @@ import type { Address } from 'viem'
 
 const zFeeConvertorSupportedChainIds = z
   .enum(ChainId)
-  .extract(['BERACHAIN', 'HYPER_EVM'])
+  .extract(['BERACHAIN', 'HYPER_EVM', 'MONAD'])
 
 export type FeeConvertorChainId = z.infer<typeof zFeeConvertorSupportedChainIds>
 
 export const {
-  ROUTER_API_URL,
+  PUBLIC_API_URL,
   TOKEN_LIST_API_URL,
   PRIVATE_KEY,
   RPC_URL,
@@ -22,7 +22,7 @@ export const {
   CHAIN_ID,
   PONDER_SCHEMA_ID,
 } = getEnvVarsWithBase({
-  ROUTER_API_URL: z.url(),
+  PUBLIC_API_URL: z.url(),
   TOKEN_LIST_API_URL: z.url(),
   PRIVATE_KEY: zEVMPrivateKey,
   RPC_URL: z.url(),

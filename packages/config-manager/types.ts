@@ -12,6 +12,7 @@ export const isConfigManagerSupportedChainId = (
 export const COMMON_CONFIG_SUPPORTED_CHAINS = [
   ChainId.BERACHAIN,
   ChainId.HYPER_EVM,
+  ChainId.MONAD,
 ] as const
 export type CommonConfigSupportedChainId =
   (typeof COMMON_CONFIG_SUPPORTED_CHAINS)[number]

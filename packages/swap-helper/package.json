@@ -11,7 +11,7 @@
   "dependencies": {
     "@oogabooga/core": "workspace:*",
     "@oogabooga/graph": "workspace:*",
-    "@oogabooga/router-api": "workspace:*",
+    "@oogabooga/public-api": "workspace:*",
     "viem": "catalog:"
   },
   "devDependencies": {

@@ -1,6 +1,6 @@
 import { isSameAddress } from '@oogabooga/core'
 import { getSwapRoutes } from '@oogabooga/swap-helper'
-import { MAX_SLIPPAGE, PRICE_IMPACT_THRESHOLD, ROUTER_API_URL } from '../config'
+import { MAX_SLIPPAGE, PRICE_IMPACT_THRESHOLD, PUBLIC_API_URL } from '../config'
 import type { TokenSwapInfo } from '../types'
 import { FeesConvertor } from './FeesConvertor'
 
@@ -25,7 +25,7 @@ export class OnlyStableFeesConvertor extends FeesConvertor {
       tokenOut: this.stableToken,
       to: this.feeCollector,
       chainId: this.chainId,
-      routerApiUrl: ROUTER_API_URL,
+      publicApiUrl: PUBLIC_API_URL,
       maxSlippage: MAX_SLIPPAGE,
       priceImpactThreshold: PRICE_IMPACT_THRESHOLD,
     })

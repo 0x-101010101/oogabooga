@@ -27,7 +27,7 @@ import {
   MINIMUM_BUYBACK_AMOUNT,
   NODE_ENV,
   PRICE_IMPACT_THRESHOLD,
-  ROUTER_API_URL,
+  PUBLIC_API_URL,
   TRIGGER_BUYBACK_THRESHOLD,
 } from '../config'
 
@@ -140,7 +140,7 @@ export class ReceivedRewardsDistributor {
         tokenOut: this.oogaToken,
         to: this.remoteFeeReceiver,
         chainId: this.chainId,
-        routerApiUrl: ROUTER_API_URL,
+        publicApiUrl: PUBLIC_API_URL,
         maxSlippage: MAX_SLIPPAGE,
         priceImpactThreshold: PRICE_IMPACT_THRESHOLD,
       })

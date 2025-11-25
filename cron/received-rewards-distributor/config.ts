@@ -2,7 +2,7 @@ import { getEnvVarsWithBase, zEVMPrivateKey } from '@oogabooga/config-manager'
 import { z, zBoolean } from '@oogabooga/core/zod'
 
 export const {
-  ROUTER_API_URL,
+  PUBLIC_API_URL,
   PRIVATE_KEY,
   RPC_URL,
   NODE_ENV,
@@ -11,7 +11,7 @@ export const {
   DRY_RUN,
   TRIGGER_BUYBACK_THRESHOLD,
 } = getEnvVarsWithBase({
-  ROUTER_API_URL: z.url(),
+  PUBLIC_API_URL: z.url(),
   PRIVATE_KEY: zEVMPrivateKey,
   RPC_URL: z.url(),
   DRY_RUN: zBoolean({ defaultValue: false }),

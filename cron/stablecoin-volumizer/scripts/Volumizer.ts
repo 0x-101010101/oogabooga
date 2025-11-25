@@ -21,7 +21,7 @@ import {
   DRY_RUN,
   LOWER_BOUND_SWAP_PERCENTAGE,
   MAX_SLIPPAGE_PERCENTAGE,
-  ROUTER_API_URL,
+  PUBLIC_API_URL,
   SLEEP_INTERVAL_MS,
 } from '../config'
 
@@ -200,7 +200,7 @@ export class Volumizer {
         tokenOut: this.destinationStableToken,
         to: this.volumizer,
         chainId: this.chainId,
-        routerApiUrl: ROUTER_API_URL,
+        publicApiUrl: PUBLIC_API_URL,
         maxSlippage: 1,
         liquidityProviders: ['CurveStableNG'],
       })
@@ -216,7 +216,7 @@ export class Volumizer {
         tokenOut: this.stableToken,
         to: this.volumizer,
         chainId: this.chainId,
-        routerApiUrl: ROUTER_API_URL,
+        publicApiUrl: PUBLIC_API_URL,
         maxSlippage: 1,
         liquidityProviders: ['CurveStableNG'],
       })

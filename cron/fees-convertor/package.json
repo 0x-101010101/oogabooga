@@ -14,7 +14,7 @@
     "drizzle-orm": "catalog:",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/ponder": "workspace:*",
-    "@oogabooga/router-api": "workspace:*",
+    "@oogabooga/public-api": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
     "@oogabooga/config-manager": "workspace:*",
     "@oogabooga/swap-helper": "workspace:*"

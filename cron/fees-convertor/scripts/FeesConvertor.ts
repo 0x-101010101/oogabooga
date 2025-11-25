@@ -14,7 +14,7 @@ import { OBFeeManagerV2Abi } from '@oogabooga/graph/abi'
 import { OB_ROUTER_ADDRESS } from '@oogabooga/graph/config'
 import { eq, type PonderDb } from '@oogabooga/ponder'
 import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
-import type { RouterAPI } from '@oogabooga/router-api/types'
+import type { PublicAPI } from '@oogabooga/public-api/types'
 import {
   FeeHolder,
   type FeeHolderTokenBalance,
@@ -46,7 +46,7 @@ import {
   NODE_ENV,
   OOGA_PERCENTAGE_SPLIT,
   PRICE_IMPACT_THRESHOLD,
-  ROUTER_API_URL,
+  PUBLIC_API_URL,
   STABLE_PERCENTAGE_SPLIT,
   TOKEN_LIST_API_URL,
 } from '../config'
@@ -291,7 +291,13 @@ export class FeesConvertor {
     const tokensToBeSwapped = this.instantSwapBalancesPreparation(
       feeBalances,
       tokenMap,
-      prices,
+      prices.reduce(
+        (acc, { address, price }) => {
+          acc[address] = price
+          return acc
+        },
+        {} as { [x: `0x${string}`]: number },
+      ),
     )
 
     logger.info(
@@ -405,9 +411,9 @@ export class FeesConvertor {
    * @returns Map of all prices by tokens tracked by our protocol
    */
   async getTokenPrices() {
-    const routerAPIClient = treaty<RouterAPI>(ROUTER_API_URL)
+    const publicAPIClient = treaty<PublicAPI>(PUBLIC_API_URL)
 
-    const { data, error } = await routerAPIClient.route.price.v1.get({
+    const { data, error } = await publicAPIClient.v1.prices.get({
       query: {},
     })
 
@@ -468,7 +474,7 @@ export class FeesConvertor {
         tokenOut: this.stableToken,
         to: this.feeCollector,
         chainId: this.chainId,
-        routerApiUrl: ROUTER_API_URL,
+        publicApiUrl: PUBLIC_API_URL,
         maxSlippage: MAX_SLIPPAGE,
         priceImpactThreshold: PRICE_IMPACT_THRESHOLD,
       })
@@ -483,7 +489,7 @@ export class FeesConvertor {
         tokenOut: this.oogaTokenAddress,
         to: this.obFeeManager,
         chainId: this.chainId,
-        routerApiUrl: ROUTER_API_URL,
+        publicApiUrl: PUBLIC_API_URL,
         maxSlippage: MAX_SLIPPAGE,
         priceImpactThreshold: PRICE_IMPACT_THRESHOLD,
       })
@@ -499,7 +505,7 @@ export class FeesConvertor {
         tokenOut: this.stableToken,
         to: this.feeCollector,
         chainId: this.chainId,
-        routerApiUrl: ROUTER_API_URL,
+        publicApiUrl: PUBLIC_API_URL,
         maxSlippage: MAX_SLIPPAGE,
         priceImpactThreshold: PRICE_IMPACT_THRESHOLD,
       })
@@ -509,7 +515,7 @@ export class FeesConvertor {
         tokenOut: this.oogaTokenAddress,
         to: this.obFeeManager,
         chainId: this.chainId,
-        routerApiUrl: ROUTER_API_URL,
+        publicApiUrl: PUBLIC_API_URL,
         maxSlippage: MAX_SLIPPAGE,
         priceImpactThreshold: PRICE_IMPACT_THRESHOLD,
       })
@@ -532,7 +538,7 @@ export class FeesConvertor {
       tokenOut: this.stableToken,
       to: this.obFeeManager,
       chainId: this.chainId,
-      routerApiUrl: ROUTER_API_URL,
+      publicApiUrl: PUBLIC_API_URL,
       maxSlippage: MAX_SLIPPAGE,
       priceImpactThreshold: PRICE_IMPACT_THRESHOLD,
     })
