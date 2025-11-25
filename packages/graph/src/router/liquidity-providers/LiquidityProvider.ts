@@ -131,6 +131,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     PinotFinanceV3: 'PinotFinanceV3',
     LFJ: 'LFJ',
     BeanExchange: 'BeanExchange',
+    Nabla: 'Nabla',
   },
 } as const
 

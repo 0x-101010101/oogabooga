@@ -3,7 +3,6 @@ import invariant from 'tiny-invariant'
 import { type Address, isAddressEqual } from 'viem'
 import { ChainId } from '../../chain'
 import { NABLA_PORTAL_ADDRESS, type NablaSupportedChainIds } from '../../config'
-import { routeGasEstimates } from '../../router'
 import { NablaCurve } from './NablaCurve'
 import { NablaError } from './NablaError'
 import { NablaRPool } from './NablaRPool'
@@ -20,6 +19,7 @@ export const FAILURE_THRESHOLD_PERCENTAGE_ADAPTER: Record<
 > = {
   [ChainId.BERACHAIN]: 50n,
   [ChainId.HYPER_EVM]: 150n,
+  [ChainId.MONAD]: 150n,
 }
 
 export class NablaPoolCore {
@@ -28,6 +28,7 @@ export class NablaPoolCore {
   currentFlow: number[]
   poolStates: Omit<NablaPoolState, 'router' | 'oraclePricePublishTime'>[]
   private chainId: NablaSupportedChainIds | null = null
+  swapGasCost: number
 
   constructor(
     portal: Address,
@@ -36,10 +37,12 @@ export class NablaPoolCore {
       NablaPoolState,
       'router' | 'oraclePricePublishTime'
     >[],
+    swapGasCost: number,
   ) {
     this.poolStates = nablaPoolStates
     this.router = router
     this.portal = portal
+    this.swapGasCost = swapGasCost
 
     Object.entries(NABLA_PORTAL_ADDRESS).forEach(([chainId, address]) => {
       if (isAddressEqual(this.portal, address)) {
@@ -89,7 +92,7 @@ export class NablaPoolCore {
             i,
             j,
             this.poolStates[i]!.pool,
-            routeGasEstimates.NABLA_SELL,
+            this.swapGasCost,
           ),
         )
       }

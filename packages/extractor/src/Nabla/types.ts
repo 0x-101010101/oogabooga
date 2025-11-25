@@ -8,6 +8,7 @@ export type FactoryNabla = {
   portal: Address
   pricesPollingInterval: number
   liquidityProvider: ChainLiquidityProviders<NablaSupportedChainIds>
+  swapGasCost: number
 }
 
 export const PriceFeedUpdateSchema = z.object({

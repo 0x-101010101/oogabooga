@@ -432,6 +432,10 @@ export function factoryNabla(chainId: NablaSupportedChainIds): FactoryNabla {
     portal: NABLA_PORTAL_ADDRESS[chainId],
     pricesPollingInterval: 5_000,
     liquidityProvider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].Nabla,
+    swapGasCost:
+      chainId === ChainId.MONAD
+        ? routeGasEstimates.NABLA_SELL_MONAD
+        : routeGasEstimates.NABLA_SELL,
   }
 }
 

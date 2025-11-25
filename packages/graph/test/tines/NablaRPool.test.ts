@@ -105,6 +105,7 @@ describe('NablaRPool', () => {
       NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
       zeroAddress,
       poolStates,
+      645_397,
     )
     const amountIn = 1e18
     const nablaRPool = poolCore.createRPool()[0]
@@ -118,6 +119,7 @@ describe('NablaRPool', () => {
       NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
       zeroAddress,
       poolStates,
+      645_397,
     )
     const nablaRPool = poolCore.createRPool()[0]
 
@@ -134,6 +136,7 @@ describe('NablaRPool', () => {
       NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
       zeroAddress,
       poolStates,
+      645_397,
     )
     const amountIn = 10e18
     const nablaRPool = poolCore.createRPool()[1]
@@ -147,6 +150,7 @@ describe('NablaRPool', () => {
       NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
       zeroAddress,
       imbalancedPoolStates,
+      645_397,
     )
     const amountIn = 1e18
     const nablaRPool = poolCore.createRPool()[0]
@@ -160,6 +164,7 @@ describe('NablaRPool', () => {
       NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
       zeroAddress,
       imbalancedPoolStates,
+      645_397,
     )
     const amountIn = 100e18
     const nablaRPool = poolCore.createRPool()[1]
@@ -173,6 +178,7 @@ describe('NablaRPool', () => {
       NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
       zeroAddress,
       imbalancedPoolStatesDifferentOraclePrices,
+      645_397,
     )
     const amountIn = 1e18
     const nablaRPool = poolCore.createRPool()[0]
@@ -194,6 +200,7 @@ describe('NablaRPool', () => {
       NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
       zeroAddress,
       imbalancedPoolStatesDifferentOraclePrices,
+      645_397,
     )
     const amountIn = 100e18
     const nablaRPool = poolCore.createRPool()[1]
@@ -215,6 +222,7 @@ describe('NablaRPool', () => {
       NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
       zeroAddress,
       poolStates,
+      645_397,
     )
     const nablaRPool = poolCore.createRPool()[0]
     const price = nablaRPool.calcCurrentPriceWithoutFee(true)
@@ -227,6 +235,7 @@ describe('NablaRPool', () => {
       NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
       zeroAddress,
       poolStates,
+      645_397,
     )
     const nablaRPool = poolCore.createRPool()[1]
     const price = nablaRPool.calcCurrentPriceWithoutFee(true)
@@ -239,6 +248,7 @@ describe('NablaRPool', () => {
       NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
       zeroAddress,
       imbalancedPoolStatesDifferentOraclePrices,
+      645_397,
     )
     const nablaRPool = poolCore.createRPool()[0]
     const price = nablaRPool.calcCurrentPriceWithoutFee(true)
@@ -251,6 +261,7 @@ describe('NablaRPool', () => {
       NABLA_PORTAL_ADDRESS[ChainId.BERACHAIN],
       zeroAddress,
       imbalancedPoolStatesDifferentOraclePrices,
+      645_397,
     )
     const nablaRPool = poolCore.createRPool()[1]
     const price = nablaRPool.calcCurrentPriceWithoutFee(true)

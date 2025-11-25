@@ -4,6 +4,7 @@ import {
   NablaEffectiveAbi,
   NablaOracleAbi,
   NablaPortalAbi,
+  NablaPortalMonadAbi,
   NablaRouterAbi,
   NablaSwapPoolAbi,
 } from './abis'
@@ -43,6 +44,17 @@ export const NablaPortalAbiItems = [
   getAbiItem({
     abi: NablaPortalAbi,
     name: 'getRouterAssets',
+  }),
+]
+
+export const NablaPortalMonadAbiItems = [
+  getAbiItem({
+    abi: NablaPortalMonadAbi,
+    name: 'getRouters',
+  }),
+  getAbiItem({
+    abi: NablaPortalMonadAbi,
+    name: 'getRouterPools',
   }),
 ]
 

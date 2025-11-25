@@ -721,6 +721,7 @@ export function serializePoolsBinary(
           stream.address(poolState.oracle)
           stream.bigUInt(poolState.oraclePrice)
         }
+        stream.uint24(p.core.swapGasCost)
       } else if (pc instanceof ValantisPoolCode) {
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.Valantis)
@@ -2275,7 +2276,8 @@ function readNablaPoolCore(
     })
   }
 
-  const core = new NablaPoolCore(portal, router, nablaPoolStates)
+  const swapGasCost = stream.uint24()
+  const core = new NablaPoolCore(portal, router, nablaPoolStates, swapGasCost)
 
   return core
 }

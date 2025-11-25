@@ -33,6 +33,7 @@ import {
   NablaEvents,
   NablaOracleAbiItems,
   NablaPortalAbiItems,
+  NablaPortalMonadAbiItems,
   NablaRouterAbiItems,
   NablaSwapPoolAbiItems,
 } from './NablaAbiItems'
@@ -262,7 +263,7 @@ export class NablaExtractor {
     const [err, onChainData] = await this.queryOnChainData()
 
     if (err || !onChainData) {
-      logger.debug(`${this.logPrefix} on chain data was not fetched`)
+      logger.error(`${this.logPrefix} Failed to fetch on chain data`, err)
       return
     }
 
@@ -286,12 +287,20 @@ export class NablaExtractor {
       )}ms) `,
     )
 
-    if (this.client.chain?.id === ChainId.HYPER_EVM) this.startPollingRates() // hyper evm oracles don't emit events
+    if (
+      this.client.chain?.id === ChainId.HYPER_EVM ||
+      this.client.chain?.id === ChainId.MONAD
+    )
+      this.startPollingRates() // hyper evm and monad oracles don't emit events
   }
 
   private async queryOnChainData(): SafePromise<
     (NablaPoolState & { latestSnapshotBlock: number })[] | undefined
   > {
+    if (this.client.chain?.id === ChainId.MONAD) {
+      return this.queryOnChainDataMonad()
+    }
+
     try {
       const routers = await this.client.readContract({
         address: this.factory.portal,
@@ -376,6 +385,7 @@ export class NablaExtractor {
             ),
           }),
       )
+
       if (addressToAssetErr) {
         return safeError(addressToAssetErr)
       }
@@ -578,6 +588,233 @@ export class NablaExtractor {
     return safeResult([])
   }
 
+  private async queryOnChainDataMonad(): SafePromise<
+    (NablaPoolState & { latestSnapshotBlock: number })[] | undefined
+  > {
+    try {
+      const routers = await this.client.readContract({
+        address: this.factory.portal,
+        abi: NablaPortalMonadAbiItems,
+        functionName: 'getRouters',
+      })
+
+      const [err, routerPoolsAndOracles] = await safeReliableTry(() =>
+        multicallWithBlock(this.client, {
+          allowFailure: false,
+          contracts: [
+            ...routers.map(
+              (router) =>
+                ({
+                  address: this.factory.portal,
+                  abi: NablaPortalMonadAbiItems,
+                  functionName: 'getRouterPools',
+                  args: [router],
+                }) as const,
+            ),
+            ...routers.map(
+              (router) =>
+                ({
+                  address: router,
+                  abi: NablaRouterAbiItems,
+                  functionName: 'oracleAdapter',
+                }) as const,
+            ),
+          ],
+        }),
+      )
+      if (err) {
+        return safeError(err)
+      }
+
+      const { blockNumber, results: data } = routerPoolsAndOracles
+
+      const routerPoolsData = data
+        .slice(0, routers.length)
+        .map((r) => r as readonly [Address[], Address[]])
+      const routerOracles = data.slice(routers.length).map((r) => r as Address)
+
+      const assetsWithRouterAndPool: Array<{
+        router: Address
+        asset: Address
+        pool: Address
+        oracle: Address
+      }> = []
+
+      for (let i = 0; i < routers.length; i++) {
+        const [assets, pools] = routerPoolsData[i] // getRouterPools returns (assets, pools)
+        const router = routers[i]
+        const oracle = routerOracles[i]
+
+        for (let j = 0; j < assets.length; j++) {
+          assetsWithRouterAndPool.push({
+            router,
+            asset: assets[j],
+            pool: pools[j],
+            oracle,
+          })
+        }
+      }
+
+      const tokenAssetsWithRouterAndPool = (
+        await Promise.all(
+          assetsWithRouterAndPool.map(async (item) => {
+            const assetToken = await this.tokenManager.findToken(item.asset)
+            return {
+              ...item,
+              asset: assetToken,
+            }
+          }),
+        )
+      )
+        .filter(isKnownToken)
+        .map((tar) => ({ ...tar, asset: tar.asset.toRToken }))
+
+      const [poolsInfoErr, poolsInfoResult] = await safeReliableTry(() =>
+        multicallWithBlock(this.client, {
+          allowFailure: false,
+          blockNumber,
+          contracts: [
+            ...tokenAssetsWithRouterAndPool.map(
+              ({ pool }) =>
+                ({
+                  address: pool,
+                  abi: NablaSwapPoolAbiItems,
+                  functionName: 'reserve',
+                }) as const,
+            ),
+            ...tokenAssetsWithRouterAndPool.map(({ pool }) => {
+              invariant(pool)
+              return {
+                address: pool,
+                abi: NablaSwapPoolAbiItems,
+                functionName: 'reserveWithSlippage',
+              } as const
+            }),
+            ...tokenAssetsWithRouterAndPool.map(({ pool }) => {
+              invariant(pool)
+              return {
+                address: pool,
+                abi: NablaSwapPoolAbiItems,
+                functionName: 'totalLiabilities',
+              } as const
+            }),
+            ...tokenAssetsWithRouterAndPool.map(({ pool }) => {
+              invariant(pool)
+              return {
+                address: pool,
+                abi: NablaSwapPoolAbiItems,
+                functionName: 'swapFees',
+              } as const
+            }),
+            ...tokenAssetsWithRouterAndPool.map(
+              ({ pool }) =>
+                ({
+                  address: pool,
+                  abi: NablaSwapPoolAbiItems,
+                  functionName: 'slippageCurve',
+                }) as const,
+            ),
+            ...tokenAssetsWithRouterAndPool.map(
+              ({ pool }) =>
+                ({
+                  address: pool,
+                  abi: NablaSwapPoolAbiItems,
+                  functionName: 'maxCoverageRatioForSwapIn',
+                }) as const,
+            ),
+          ],
+        }),
+      )
+      if (poolsInfoErr) {
+        return safeError(poolsInfoErr)
+      }
+
+      const { results: poolStateData } = poolsInfoResult
+
+      const poolCount = tokenAssetsWithRouterAndPool.length
+      const poolReserves = poolStateData
+        .slice(0, poolCount)
+        .map((r) => r as bigint)
+      const poolReservesWithSlippage = poolStateData
+        .slice(poolCount, poolCount * 2)
+        .map((r) => r as bigint)
+      const totalLiabilities = poolStateData
+        .slice(poolCount * 2, poolCount * 3)
+        .map((r) => r as bigint)
+      const swapFees = poolStateData
+        .slice(poolCount * 3, poolCount * 4)
+        .map((r) => r as readonly [bigint, bigint, bigint])
+      const slippageCurves = poolStateData
+        .slice(poolCount * 4, poolCount * 5)
+        .map((r) => r as Address)
+      const maxCoverageRatiosForSwapIn = poolStateData
+        .slice(poolCount * 5)
+        .map((r) => r as bigint)
+
+      const poolsWithMetadata = tokenAssetsWithRouterAndPool.map(
+        (par, index) => {
+          const [lpFee, backstopFee, protocolFee] = swapFees[index]
+          return {
+            ...par,
+            reserve: poolReserves[index],
+            reserveWithSlippage: poolReservesWithSlippage[index],
+            totalLiabilities: totalLiabilities[index],
+            fee: Number(backstopFee + protocolFee),
+            lpFee: Number(lpFee),
+            curve: slippageCurves[index],
+            maxCoverageRatioForSwapIn: maxCoverageRatiosForSwapIn[index],
+          }
+        },
+      )
+
+      const [poolsCurveErr, poolsCurveResult] = await safeReliableTry(() =>
+        multicallWithBlock(this.client, {
+          allowFailure: false,
+          blockNumber,
+          contracts: [
+            ...poolsWithMetadata.map(
+              ({ curve }) =>
+                ({
+                  address: curve,
+                  abi: NablaCurveAbiItems,
+                  functionName: 'params',
+                }) as const,
+            ),
+          ],
+        }),
+      )
+      if (poolsCurveErr) {
+        return safeError(poolsCurveErr)
+      }
+
+      const { results: finalData } = poolsCurveResult
+
+      const curveParams = finalData
+        .slice(0, poolsWithMetadata.length)
+        .map((r) => r as readonly [bigint, bigint])
+
+      return safeResult(
+        poolsWithMetadata.map((p, index) => {
+          return {
+            ...p,
+            curveBeta: curveParams[index][0],
+            curveC: curveParams[index][1],
+            latestSnapshotBlock: Number(blockNumber),
+            oraclePrice: 0n,
+            oraclePricePublishTime: 0,
+          } as const
+        }),
+      )
+    } catch (err) {
+      logger.error(
+        `${this.logPrefix} Error encountered during Monad on chain data querying`,
+        err,
+      )
+    }
+
+    return safeResult([])
+  }
+
   getPoolsBetweenTokenSets(
     tokens0: Token[],
     tokens1: Token[],
@@ -634,7 +871,12 @@ export class NablaExtractor {
     router: Address,
     pools: NablaPoolState[],
   ): NablaPoolCode[] {
-    const poolCore = new NablaPoolCore(this.factory.portal, router, pools)
+    const poolCore = new NablaPoolCore(
+      this.factory.portal,
+      router,
+      pools,
+      this.factory.swapGasCost,
+    )
 
     return poolCore
       .createRPool()
