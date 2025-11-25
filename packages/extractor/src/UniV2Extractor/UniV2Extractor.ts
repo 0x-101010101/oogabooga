@@ -306,7 +306,7 @@ export class UniV2Extractor {
       )
     })
 
-    const RANGE_SIZE = 800n
+    const RANGE_SIZE = 200n
 
     const rangeCalls: Array<{
       address: Address
@@ -324,13 +324,11 @@ export class UniV2Extractor {
       if (from > totalLen) from = 0n
 
       for (let i = from; i < totalLen; i += RANGE_SIZE) {
-        const end = i + RANGE_SIZE > totalLen ? totalLen : i + RANGE_SIZE
-
         rangeCalls.push({
           address: OB_READER_ADDRESS[this.multiCallAggregator.chainId],
           abi: OBReaderAbi,
           functionName: 'getUniswapV2PoolsByRange',
-          args: [f.address, i, end] as const,
+          args: [f.address, i, RANGE_SIZE] as const,
         })
       }
     }
@@ -338,11 +336,10 @@ export class UniV2Extractor {
     const pairInfo = []
     if (rangeCalls.length > 0) {
       for (const page of rangeCalls) {
-        const res = await this.multiCallAggregator.client.multicall({
-          allowFailure: false,
-          contracts: [page],
+        const res = await this.multiCallAggregator.client.readContract({
+          ...page,
         })
-        pairInfo.push(...res)
+        pairInfo.push(res)
       }
     }
 
