@@ -5,8 +5,14 @@ import type { ChainLiquidityProviders } from '../liquidity-providers'
 import { PoolCode } from './PoolCode.js'
 
 export class HyperBrickPoolCode extends PoolCode<HyperBrickRPool, ChainId> {
-  constructor(pool: HyperBrickRPool, provider: ChainLiquidityProviders) {
+  public readonly version: number
+  constructor(
+    pool: HyperBrickRPool,
+    provider: ChainLiquidityProviders,
+    version: number,
+  ) {
     super(pool, provider, provider)
+    this.version = version
   }
 
   override getStartPoint(): string {
@@ -28,6 +34,7 @@ export class HyperBrickPoolCode extends PoolCode<HyperBrickRPool, ChainId> {
       .address(leg.tokenTo.address)
       .address(to)
       .uint256(this.pool.binStep)
+      .uint8(this.version)
       .toString()
     return code
   }
@@ -43,6 +50,7 @@ export class HyperBrickPoolCode extends PoolCode<HyperBrickRPool, ChainId> {
       .address(leg.tokenTo.address)
       .address(to)
       .uint256(this.pool.binStep)
+      .uint8(this.version)
       .toString()
     return code
   }

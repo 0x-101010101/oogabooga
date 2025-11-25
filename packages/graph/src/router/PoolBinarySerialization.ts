@@ -938,6 +938,7 @@ export function serializePoolsBinary(
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.HyperBrick)
+        stream.uint8(pc.version)
         stream.address(p.address)
         stream.address(p.router)
         stream.uint24(getValidTokenIndex(p.token0.address))
@@ -949,6 +950,8 @@ export function serializePoolsBinary(
         stream.bigUInt(p.baseFactorBps, p.address, 'totalClaimed')
         stream.uint8(p.isValidPairX ? 1 : 0)
         stream.uint8(p.isValidPairY ? 1 : 0)
+        stream.uint24(p.swapGasCostBuy)
+        stream.uint24(p.swapGasCostSell)
 
         const binsF = p.binsF
         const binsB = p.binsB
@@ -1380,12 +1383,15 @@ export function deserializePoolsBinary(
           readHyperBeatStablePool(stream, tokensArray),
         )
         break
-      case PoolTypeIndex.HyperBrick:
+      case PoolTypeIndex.HyperBrick: {
+        const { pool, lfjVersion } = readHyperBrickRPool(stream, tokensArray)
         pools[i++] = new HyperBrickPoolCode(
-          readHyperBrickRPool(stream, tokensArray),
+          pool,
           liquidityProvider as ChainLiquidityProviders,
+          lfjVersion,
         )
         break
+      }
       case PoolTypeIndex.BalancerV3Stable:
         readBalV3StablePoolCore(stream, tokensArray)
           .createRPool()
@@ -2625,7 +2631,8 @@ function readHyperBeatStablePool(
 function readHyperBrickRPool(
   stream: BinReadStream,
   tokensArray: RToken[],
-): HyperBrickRPool {
+): { pool: HyperBrickRPool; lfjVersion: number } {
+  const lfjVersion = stream.uint8()
   const address = stream.address()
   const router = stream.address()
   const token0 = tokensArray[stream.uint24()] as RToken
@@ -2637,6 +2644,8 @@ function readHyperBrickRPool(
   const baseFactorBps = stream.bigUInt()
   const isValidPairX = stream.uint8() > 0
   const isValidPairY = stream.uint8() > 0
+  const buyGasCost = stream.uint24()
+  const sellGasCost = stream.uint24()
 
   const binFMaplength = stream.uint32()
   const binBMaplength = stream.uint32()
@@ -2681,21 +2690,26 @@ function readHyperBrickRPool(
     deserializedBinBObj[mapKey] = deserializedMapping
   }
 
-  return new HyperBrickRPool(
-    address,
-    router,
-    token0,
-    token1,
-    reserve0,
-    reserve1,
-    activeId,
-    binStep,
-    baseFactorBps,
-    isValidPairX,
-    isValidPairY,
-    deserializedBinFObj as BinMap,
-    deserializedBinBObj as BinMap,
-  )
+  return {
+    pool: new HyperBrickRPool(
+      address,
+      router,
+      token0,
+      token1,
+      reserve0,
+      reserve1,
+      activeId,
+      binStep,
+      baseFactorBps,
+      isValidPairX,
+      isValidPairY,
+      deserializedBinFObj as BinMap,
+      deserializedBinBObj as BinMap,
+      buyGasCost,
+      sellGasCost,
+    ),
+    lfjVersion,
+  }
 }
 
 function readBalV3StablePoolCore(

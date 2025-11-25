@@ -2,6 +2,12 @@ import type { ChainLiquidityProviders } from '@oogabooga/graph'
 import type { BinMap, RToken } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
 
+export enum LFJVersion {
+  V1 = 0,
+  V2 = 1,
+  V2_1 = 2,
+  V2_2 = 3,
+}
 export type FactoryHyperBrick = {
   factory: Address
   router: Address
@@ -9,6 +15,9 @@ export type FactoryHyperBrick = {
   binSteps: number[]
   defaultBinThreshold: bigint
   provider: ChainLiquidityProviders
+  buyGasCost: number
+  sellGasCost: number
+  version: LFJVersion
 }
 
 export interface HyperBrickPoolCacheRecord {

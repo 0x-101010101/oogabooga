@@ -1,5 +1,4 @@
 import type { Address } from 'viem'
-import { routeGasEstimates } from '../../router/index.js'
 import { RPool } from '../RPool.js'
 import { PoolType, type RToken } from '../types'
 import { HyperBrickError } from './error.js'
@@ -8,9 +7,9 @@ import type { BinMap } from './types.js'
 export class HyperBrickRPool extends RPool {
   readonly ONE = 10n ** 18n
   readonly Q128 = 2n ** 128n
-  readonly BPS = 10_000n
   readonly MAX_ID = 0xffffff // 16777215 sentinel used by Joe
-  readonly FEE_DEN = this.BPS * this.BPS // 1e10
+
+  private FEE_DEN: bigint
 
   readonly router: Address
   readonly activeId: number
@@ -35,6 +34,8 @@ export class HyperBrickRPool extends RPool {
     isValidPairY: boolean,
     binsF: BinMap,
     binsB: BinMap,
+    buyGasCost: number,
+    sellGasCost: number,
   ) {
     super(
       address,
@@ -44,8 +45,8 @@ export class HyperBrickRPool extends RPool {
       reserve0,
       reserve1,
       undefined,
-      routeGasEstimates.HYPERBRICK_BUY,
-      routeGasEstimates.HYPERBRICK_SELL,
+      buyGasCost,
+      sellGasCost,
     )
     this.router = router
     this.binStep = binStep
@@ -55,6 +56,8 @@ export class HyperBrickRPool extends RPool {
     this.binsF = binsF
     this.binsB = binsB
     this.activeId = activeId
+
+    this.FEE_DEN = this.baseFactorBps * this.baseFactorBps
   }
 
   private getBinOrThrow(id: number, swapForY: boolean) {

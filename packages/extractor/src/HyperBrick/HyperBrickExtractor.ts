@@ -76,11 +76,11 @@ export class HyperBrickExtractor {
 
     this.poolPermanentCache = new PermanentCache(
       cacheDir,
-      `HyperBrick-Pools-V1-${this.client.chain?.id}`,
+      `${this.factory.provider}-Pools-V1-${this.client.chain?.id}`,
     )
     this.fakePoolsCache = new PermanentCache(
       cacheDir,
-      `HyperBrick-fake-pools-V1-${this.client.chain?.id}`,
+      `${this.factory.provider}-fake-pools-V1-${this.client.chain?.id}`,
     )
 
     logFilter.addFilter(HyperBrickFiEventsAbi, (logs?: Log[]) => {
@@ -139,6 +139,8 @@ export class HyperBrickExtractor {
       logger.warning('HyperBrick Extractor: Log blockNumber is null', { log })
       return 'eventIgnore'
     }
+
+    if (!isAddressEqual(log.address, this.factory.factory)) return 'eventIgnore'
 
     const poolTracker = this.poolState.get(log.address)
     if (!poolTracker) {
@@ -727,8 +729,11 @@ export class HyperBrickExtractor {
         pool.isValidPairY,
         pool.binsF,
         pool.binsB,
+        this.factory.buyGasCost,
+        this.factory.sellGasCost,
       ),
       this.factory.provider,
+      this.factory.version,
     )
   }
 

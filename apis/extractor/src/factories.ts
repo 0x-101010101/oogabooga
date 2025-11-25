@@ -33,6 +33,7 @@ import type {
   FactoryWeBera,
   FactoryWoofi,
 } from '@oogabooga/extractor'
+import { LFJVersion } from '@oogabooga/extractor'
 import type {
   FactoryBalancerV3,
   FactoryBalancerV3Weighted,
@@ -854,6 +855,9 @@ export function factoryHyperBrick(): FactoryHyperBrick {
     pairImplementation: HYRBRICK_PAIR_IMPLEMENTATION_ADDRESS[ChainId.HYPER_EVM],
     binSteps: HYBRICK_BIN_STEPS,
     defaultBinThreshold: HYPERBRICK_BIN_THRESHOLD,
+    buyGasCost: routeGasEstimates.HYPERBRICK_BUY,
+    sellGasCost: routeGasEstimates.HYPERBRICK_SELL,
+    version: LFJVersion.V2_2,
   }
 }
 
@@ -1174,6 +1178,9 @@ export function factoryLfj(): FactoryHyperBrick {
     pairImplementation: '0x7a5b4e301fc2B148ceFe57257A236EB845082797',
     binSteps: [1, 2, 5, 10, 15, 20, 25, 50, 100],
     defaultBinThreshold: 298n,
+    buyGasCost: routeGasEstimates.HYPERBRICK_BUY_MONAD,
+    sellGasCost: routeGasEstimates.HYPERBRICK_SELL_MONAD,
+    version: LFJVersion.V2_2,
   }
 }
 
@@ -1185,5 +1192,8 @@ export function factoryBeanExchange(): FactoryHyperBrick {
     pairImplementation: zeroAddress, // TO-D0
     binSteps: [1, 2, 5, 10, 15, 20, 25],
     defaultBinThreshold: 298n,
+    buyGasCost: routeGasEstimates.HYPERBRICK_BUY_MONAD,
+    sellGasCost: routeGasEstimates.HYPERBRICK_SELL_MONAD,
+    version: LFJVersion.V1,
   }
 }
