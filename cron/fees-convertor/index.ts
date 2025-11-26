@@ -1,8 +1,9 @@
 import { logger } from '@oogabooga/core/logger'
-import { OOGA_ADDRESS, USDC_ADDRESS, USDT0_ADDRESS } from '@oogabooga/graph'
+import { OOGA_ADDRESS } from '@oogabooga/graph'
 import { createPonderDb } from '@oogabooga/ponder'
 import {
   CHAIN_ID,
+  FEE_CONVERSION_DESTINATION_ADDRESS,
   PONDER_DATABASE_URL,
   PONDER_SCHEMA_ID,
   PRIVATE_KEY,
@@ -29,12 +30,7 @@ const feesConvertor: FeesConvertor = new FeesConvertor({
   chainId: CHAIN_ID,
   rpcUrl: RPC_URL,
   privateKey: PRIVATE_KEY,
-  usdcAddress: Object.keys(USDC_ADDRESS).includes(CHAIN_ID.toString())
-    ? USDC_ADDRESS[CHAIN_ID as keyof typeof USDC_ADDRESS]
-    : null,
-  usdtAddress: Object.keys(USDT0_ADDRESS).includes(CHAIN_ID.toString())
-    ? USDT0_ADDRESS[CHAIN_ID as keyof typeof USDT0_ADDRESS]
-    : null,
+  stableTokenAddress: FEE_CONVERSION_DESTINATION_ADDRESS[CHAIN_ID],
 })
 
 feesConvertor.start()

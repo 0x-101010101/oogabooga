@@ -42,6 +42,13 @@ if (NODE_ENV !== 'production' && !DRY_RUN) {
   throw new Error('Fee conversion can only run for production')
 }
 
+export const FEE_CONVERSION_DESTINATION_ADDRESS = {
+  [ChainId.BERACHAIN]: '0x549943e04f40284185054145c6E4e9568C1D3241', // usdc
+  [ChainId.BOTANIX]: '0x29eE6138DD4C9815f46D34a4A1ed48F46758A402', // usdc
+  [ChainId.HYPER_EVM]: '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb', // usdt0
+  [ChainId.MONAD]: '0xe7cd86e13AC4309349F30B3435a9d337750fC82D', // usdt0
+} as const
+
 export const IGNORED_TOKENS = [
   '0xf4c79d0a55fdd8f9dfd13a88f7b0016b2b15d162',
   '0xf4984156ec32a49121c93d87aa8b1c002013a14c',

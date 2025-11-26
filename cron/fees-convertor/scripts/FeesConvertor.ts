@@ -80,16 +80,11 @@ export class FeesConvertor {
     rpcUrl: string
     privateKey: Hex
     oogaTokenAddress: Address | null
-    usdcAddress: Address | null
-    usdtAddress: Address | null
+    stableTokenAddress: Address
   }) {
     this.ponderDb = options.ponderDb
 
-    if (!options.usdcAddress && !options.usdtAddress) {
-      throw new Error('Either USDC or USDT address must be provided')
-    }
-
-    this.stableToken = (options.usdcAddress || options.usdtAddress) as Address
+    this.stableToken = options.stableTokenAddress
     this.oogaTokenAddress = options.oogaTokenAddress
 
     this.walletClient = getWalletClient(
