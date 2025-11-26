@@ -105,6 +105,8 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     Nabla: 'Nabla',
     VKHYPE: 'vkHYPE',
     Hybra4: 'HybraV4',
+    NestV2Stable: 'NestV2Stable',
+    NestV2Volatile: 'NestV2Volatile',
     NestV3: 'NestV3',
   },
   [ChainId.BOTANIX]: {

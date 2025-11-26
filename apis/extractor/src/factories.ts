@@ -551,6 +551,21 @@ export function factoryRamsesV2(): FactoryVelodrome {
   }
 }
 
+export function factoryNestV2(): FactoryVelodrome {
+  return {
+    address: '0x889Fd0aDA8453C7619cD7f11E9029a1f0848Fdf5',
+    initCodeHash:
+      '0x797b801d573e13f3ff86ca3e9d284bcbba8422ce41ab59c9cb64c8236789bc83',
+    stableLiquidityProvider:
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].RamsesV2Stable,
+    volatileLiquidityProvider:
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].RamsesV2Volatile,
+    feeType: 'getFee',
+    buyGasCost: routeGasEstimates.UNIV2_BUY,
+    sellGasCost: routeGasEstimates.UNIV2_SELL,
+  }
+}
+
 /**
  * Algebra v1.0
  */
