@@ -127,7 +127,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     Curve: 'CurveStableNG',
     SwyrlV3: 'SwyrlV3',
     OctoSwapV2: 'OctoSwapV2',
-    MoneySwapV3: 'MoneySwapV3',
+    MondayTradeV3: 'MondayTradeV3',
     PinotFinanceV3: 'PinotFinanceV3',
     LFJ: 'LFJ',
     BeanExchange: 'BeanExchange',

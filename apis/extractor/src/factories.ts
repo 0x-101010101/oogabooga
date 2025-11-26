@@ -1149,10 +1149,10 @@ export function factorySwyrlV3(): FactoryV3 {
   } as const
 }
 
-export function factoryMoneySwapV3(): FactoryV3 {
+export function factoryMondayTradeV3(): FactoryV3 {
   return {
     address: '0xC1e98D0A2a58fB8aBd10ccc30a58efff4080Aa21',
-    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].MoneySwapV3,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.MONAD].MondayTradeV3,
     buyGasCost: routeGasEstimates.UNIV3_MONAD,
     sellGasCost: routeGasEstimates.UNIV3_MONAD,
     useTickSpacingAsKey: true,
