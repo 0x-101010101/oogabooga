@@ -245,7 +245,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryKittenSwap(),
       factoryHybraV2(),
       factoryRamsesV2(),
-      IS_PROD ? undefined : factoryNestV2(),
+      factoryNestV2(),
     ].filter((x) => !!x),
     factoryBrownFiV2: IS_PROD ? undefined : brownFiV2Factory(ChainId.HYPER_EVM),
     factoryCurveV2: factoryCurveV2(ChainId.HYPER_EVM),
