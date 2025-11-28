@@ -150,7 +150,7 @@ export const EXTRACTOR_CONFIG: Record<
     factoryMarginal: factoryMarginal(ChainId.BERACHAIN),
     factoriesWeightedBalancerV2: [
       factoryBurrBearGeneralized(ChainId.BERACHAIN),
-      // factoryBexV2Weighted(ChainId.BERACHAIN),
+      factoryBexV2Weighted(ChainId.BERACHAIN),
     ],
     factoriesComposableStableBalancerV2: [
       // factoryBurrBearMultiStable(ChainId.BERACHAIN),
