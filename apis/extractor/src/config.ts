@@ -23,6 +23,7 @@ import {
   factoryBalancerV3Stable,
   factoryBalancerV3Weighted,
   factoryBeradrome,
+  factoryBexV2Weighted,
   factoryBitzyV3,
   factoryBlueberry,
   factoryBurrBearGeneralized,
