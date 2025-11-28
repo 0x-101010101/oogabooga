@@ -253,7 +253,7 @@ export const EXTRACTOR_CONFIG: Record<
     // factoryWoofi: IS_PROD ? undefined : factoryWoofi(ChainId.HYPER_EVM),
     factoryKhype: factoryKHype(),
     factoryLhype: factoryLHype(),
-    factoryHyperBrick: factoryHyperBrick(),
+    factoryHyperBrick: IS_PROD ? undefined : factoryHyperBrick(),
     factoryStaticPool: factoryStaticPoolsHyperEvm(),
     factoryERC4626: factoryERC4626(ChainId.HYPER_EVM),
     factoryHyperBeatStable: factoryHyperBeatStable(),
