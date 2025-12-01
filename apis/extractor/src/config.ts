@@ -136,7 +136,7 @@ export const EXTRACTOR_CONFIG: Record<
       pollingInterval: 250,
     }),
     factoriesV2: [kodiakV2Factory(ChainId.BERACHAIN), twinFactory()],
-    factoryBrownFiV2: IS_PROD ? undefined : brownFiV2Factory(ChainId.BERACHAIN),
+    factoryBrownFiV2: brownFiV2Factory(ChainId.BERACHAIN),
     factoriesV3: [
       kodiakV3Factory(ChainId.BERACHAIN),
       holdStationFactory(ChainId.BERACHAIN),
@@ -248,7 +248,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryRamsesV2(),
       factoryNestV2(),
     ].filter((x) => !!x),
-    factoryBrownFiV2: IS_PROD ? undefined : brownFiV2Factory(ChainId.HYPER_EVM),
+    factoryBrownFiV2: brownFiV2Factory(ChainId.HYPER_EVM),
     factoryCurveV2: factoryCurveV2(ChainId.HYPER_EVM),
     // factoryWoofi: IS_PROD ? undefined : factoryWoofi(ChainId.HYPER_EVM),
     factoryKhype: factoryKHype(),
