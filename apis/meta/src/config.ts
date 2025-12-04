@@ -20,7 +20,7 @@ import {
   HyperflowConnector,
   KyberSwapConnector,
   LiFiConnector,
-  LiquidSwapConnector,
+  // LiquidSwapConnector,
   NordsternConnector,
   OBRouterConnector,
   OpenOceanConnector,
@@ -181,12 +181,12 @@ export const CONNECTORS: Record<
   [ChainId.HYPER_EVM]: {
     oogaBooga: new OBRouterConnector(ChainId.HYPER_EVM, PUBLIC_API_URL),
     hyperBloom: new HyperbloomConnector(HYPERBLOOM_API_KEY),
-    liquidSwap: new LiquidSwapConnector(
-      ChainId.HYPER_EVM,
-      tokenDecimalsCache,
-      // HYPER_EVM is always supported by getCommonConfig, so FEE_COLLECTOR is always defined here
-      FEE_COLLECTOR!,
-    ),
+    // liquidSwap: new LiquidSwapConnector(
+    //   ChainId.HYPER_EVM,
+    //   tokenDecimalsCache,
+    //   // HYPER_EVM is always supported by getCommonConfig, so FEE_COLLECTOR is always defined here
+    //   FEE_COLLECTOR!,
+    // ),
     openOcean: new OpenOceanConnector(
       ChainId.HYPER_EVM,
       tokenDecimalsCache,
