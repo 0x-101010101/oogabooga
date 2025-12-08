@@ -30,7 +30,7 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/extractor": "workspace:*",
     "@oogabooga/graph": "workspace:*",
-    "elysia": "1.4.16",
+    "elysia": "1.4.18",
     "viem": "catalog:"
   },
   "devDependencies": {

@@ -14,7 +14,7 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/ponder": "workspace:*",
     "hono": "4.10.7",
-    "ponder": "0.15.12",
+    "ponder": "0.15.15",
     "viem": "catalog:"
   },
   "devDependencies": {
