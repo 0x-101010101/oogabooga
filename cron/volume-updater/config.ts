@@ -75,7 +75,7 @@ export const configMap = {
       RPC_URL_BERACHAIN,
     ) as PublicClient,
     chainId: ChainId.BERACHAIN,
-    startTime: new Date('2025-02-06T00:00:00Z'),
+    startTime: new Date('2025-12-07T00:00:00Z'),
   },
   [ChainId.HYPER_EVM]: {
     client: getPublicClient(
@@ -83,6 +83,6 @@ export const configMap = {
       RPC_URL_HYPER_EVM,
     ) as PublicClient,
     chainId: ChainId.HYPER_EVM,
-    startTime: new Date('2025-06-30T14:00:00Z'),
+    startTime: new Date('2025-12-07T00:00:00Z'),
   },
 } satisfies Record<VolumeCronChainId, Config>

@@ -11,7 +11,6 @@ import { type Address, erc20Abi, getAddress, zeroAddress } from 'viem'
 import {
   configMap,
   coreDb,
-  filterRunChainIds,
   isLocalRun,
   ponderDb,
   type VolumeCronChainId,
@@ -106,7 +105,7 @@ export async function getPriceAndVolume(
   const fallbackEntries = await Promise.all(
     allEntries.map(async (entry: Entry) => {
       const tokenAddress = getAddress(entry.token.address)
-      const codexPrice = Number(entry.price?.priceUsd!)
+      const codexPrice = Number(entry.price?.priceUsd)
 
       if (entry.price && codexPrice > 10e12) entry.price = null
       if (entry.price !== null) return entry
@@ -242,7 +241,6 @@ export const runDailyVolumeCron = async () => {
     startTime.getTime(),
     endTime.getTime(),
     'hour',
-    filterRunChainIds(),
   )
   if (volumesError) {
     logger.error(
@@ -320,15 +318,12 @@ export const runDailyVolumeCron = async () => {
       )
       return
     }
-
     logger.info(
       `Added entries for ${inserts.length} assets on chains: ${getInsertDetails(inserts).join(', ')} at ${startTime}`,
     )
     return
   }
-  logger.info(
-    `Added entries for ${prices.length} assets ${new Date(prices[0].timestamp * 1000)}`,
-  )
+  logger.info(`Skipping DB insert for ${prices.length} assets ${startTime}`)
 }
 
 if (import.meta.main) {
