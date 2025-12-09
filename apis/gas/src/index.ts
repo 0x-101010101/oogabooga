@@ -3,7 +3,7 @@ import { logger } from '@oogabooga/core/logger'
 import { PORT, SENTRY_DSN, SENTRY_ENVIRONMENT } from './config.js'
 import { gas } from './handlers/gas.js'
 
-logger.init('twap-api', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
+logger.init('gas-api', 'N/A', SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 export const app = createElysiaCore({
   logger,

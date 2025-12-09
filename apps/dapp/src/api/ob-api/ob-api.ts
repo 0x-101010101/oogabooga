@@ -5,17 +5,8 @@ import type { InfoApi } from '@oogabooga/info-api'
 import type { MetaAPI } from '@oogabooga/meta-api/types'
 import type { RouterAPI } from '@oogabooga/router-api/types'
 import type { TokenListAPI } from '@oogabooga/token-list-api/types'
-// import { isTwapApiSupportedChainId } from '@oogabooga/twap'
-import type {
-  BrahmaDeploymentParams,
-  SubAccountDeploymentParams,
-  SubscribeToAutomationeParams,
-  TwapAPI,
-  UserWithdrawParams,
-} from '@oogabooga/twap-api/types'
 import { type Address, getAddress, type Hex } from 'viem'
 import type { GetTradeDataParams } from '@/api/ob-api/types'
-import type { UserTwapConsoleWithdraw } from '@/app/twap/lib/types'
 import { getChainIdConfig, type SupportedChainIds } from '@/config/env'
 import { type ExtractElysiaReturn, isEqualAddress } from '@/lib/utils'
 
@@ -46,11 +37,6 @@ const getRouterClient = (chainId: SupportedChainIds) => {
 const getGasClient = (chainId: SupportedChainIds) => {
   const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
   return treaty<GasAPI>(currentApiBaseUrl)
-}
-
-const getTwapClient = (chainId: SupportedChainIds) => {
-  const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
-  return treaty<TwapAPI>(currentApiBaseUrl)
 }
 
 const getMetaAggregatorClient = (chainId: SupportedChainIds) => {
@@ -213,170 +199,6 @@ export const getPriceGasData = async (chainId: SupportedChainIds) => {
   const gasResponse = await fetch(gasUrl).then((res) => res.json())
 
   return gasResponse as GasReturn
-}
-
-export const getTwapAccountData = async (
-  owner: Address,
-  chainId: SupportedChainIds,
-  feeToken: Address,
-) => {
-  const twapClient = getTwapClient(chainId)
-  const res = await twapClient.twap.user['account'].get({
-    query: { chainId, owner, feeToken },
-  })
-
-  if (res.error) throw new Error(res.error.value.toString())
-  return res.data
-}
-
-export const indexTwapTransaction = async (
-  txHash: Hex,
-  chainId: SupportedChainIds,
-) => {
-  const twapClient = getTwapClient(chainId)
-  const res = await twapClient.twap.deploy['index-transaction'].post({
-    chainId,
-    txHash,
-  })
-
-  if (res.error) throw new Error(res.error.value.toString())
-  return res.data
-}
-
-export const getTwapUserAutomationsData = async (
-  eoa: Address,
-  registryId: string,
-  chainId: SupportedChainIds,
-  status = 0,
-) => {
-  const twapClient = getTwapClient(chainId)
-  const { data, error } = await twapClient.twap.user['automations'].get({
-    query: { eoa, status, registryId },
-  })
-
-  if (error) throw error
-  return data
-}
-
-export const getTwapUserTradeHistoryData = async (
-  subscriptionId: string,
-  chainId: SupportedChainIds,
-) => {
-  const twapClient = getTwapClient(chainId)
-  const { data, error } = await twapClient.twap.user['trade-history'].get({
-    query: { subscriptionId },
-  })
-
-  if (error) throw error
-  return data
-}
-
-export const getTwapUserFullTradeHistoryData = async (
-  eoa: Address,
-  registryId: string,
-  chainId: SupportedChainIds,
-  status = 0,
-) => {
-  const twapClient = getTwapClient(chainId)
-  const { data, error } = await twapClient.twap.user['full-trade-history'].get({
-    query: { eoa, registryId, status },
-  })
-
-  if (error) throw error
-  return data
-}
-
-export const postTwapUserCancellationData = async (
-  params: UserWithdrawParams,
-  chainId: SupportedChainIds,
-) => {
-  const twapClient = getTwapClient(chainId)
-  const { data, error } = await twapClient.twap.user['cancel-metadata'].post({
-    ...params,
-  })
-  if (error) throw error
-  return data
-}
-
-export const getTwapUserAccountGenerationMetaData = async (
-  params: SubAccountDeploymentParams,
-  chainId: SupportedChainIds,
-) => {
-  const twapClient = getTwapClient(chainId)
-  const { data, error } = await twapClient.twap.generate[
-    'get-new-account-subscription-meta'
-  ].get({
-    query: { ...params, metadata: JSON.stringify(params.metadata) },
-  })
-
-  if (error) throw error
-  return data
-}
-
-export const getTwapUserAccuoutAutomationMetaData = async (
-  params: SubscribeToAutomationeParams,
-  chainId: SupportedChainIds,
-) => {
-  const twapClient = getTwapClient(chainId)
-  const { data, error } = await twapClient.twap.generate[
-    'get-existing-account-subscription-meta'
-  ].get({
-    query: { ...params, metadata: JSON.stringify(params.metadata) },
-  })
-
-  if (error) throw error
-  return data
-}
-
-export const getTwapDeployementStatus = async (
-  chainId: SupportedChainIds,
-  taskId: string,
-) => {
-  const twapClient = getTwapClient(chainId)
-  const { data, error } = await twapClient.twap.deploy['status'].get({
-    query: { chainId, taskId },
-  })
-
-  if (error) throw error
-  return data
-}
-
-export const getTwapUserAccuoutDeploymentMetaData = async (
-  params: BrahmaDeploymentParams,
-  chainId: SupportedChainIds,
-) => {
-  const twapClient = getTwapClient(chainId)
-  const { data, error } = await twapClient.twap.deploy['sub-account'].post({
-    ...params,
-  })
-
-  if (error) throw error
-  return data
-}
-
-export const getTwapTokenGateOverrideFlag = async (
-  chainId: SupportedChainIds,
-) => {
-  const twapClient = getTwapClient(chainId)
-  const { data, error } = await twapClient.twap['override-booga-flag'].get({
-    query: {},
-  })
-
-  if (error) throw error
-  return data
-}
-
-export const getTwapWithdrawalMetadata = async (
-  params: UserTwapConsoleWithdraw,
-  chainId: SupportedChainIds,
-) => {
-  const twapClient = getTwapClient(chainId)
-  const { data, error } = await twapClient.twap.user.withdraw.post({
-    ...params,
-  })
-
-  if (error) throw error
-  return data
 }
 
 export const getSwapEvents = async (

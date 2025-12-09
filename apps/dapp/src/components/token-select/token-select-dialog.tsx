@@ -1,8 +1,6 @@
 import Image from 'next/image'
 import { useEffect } from 'react'
 import { zeroAddress } from 'viem'
-import { TWAP_BLACKLIST_TOOLTIP } from '@/app/twap/lib/constants'
-import ObTooltip from '@/components/ob-tooltip/ob-tooltip'
 import { TokenListItem } from '@/components/token-select/token-list-item'
 import { formatTag } from '@/components/token-select/utils'
 import {
@@ -174,33 +172,18 @@ const TokenSelectDialog = ({ isTwap = false }: { isTwap?: boolean }) => {
                 <h3 className="mt-2 text-white opacity-60 text-[13px] font-medium">
                   All tokens{' '}
                 </h3>
-                {filteredSearchTokens.map((token) =>
-                  isTwap && !token.onTwap ? (
-                    <ObTooltip
-                      trigger={
-                        <TokenListItem
-                          isBalanceFetching={isBalanceFetching}
-                          token={token}
-                          disabled={true}
-                        />
-                      }
-                      key={token.address}
-                      text={TWAP_BLACKLIST_TOOLTIP}
-                      textClasses="text-[10px]"
-                    />
-                  ) : (
-                    <TokenListItem
-                      isActive={
-                        amountControlType === TokenAmountControlTypes.Pay
-                          ? fromToken.address === token.address
-                          : toToken.address === token.address
-                      }
-                      key={token.address}
-                      isBalanceFetching={isBalanceFetching}
-                      token={token}
-                    />
-                  ),
-                )}
+                {filteredSearchTokens.map((token) => (
+                  <TokenListItem
+                    isActive={
+                      amountControlType === TokenAmountControlTypes.Pay
+                        ? fromToken.address === token.address
+                        : toToken.address === token.address
+                    }
+                    key={token.address}
+                    isBalanceFetching={isBalanceFetching}
+                    token={token}
+                  />
+                ))}
               </div>
             </ScrollArea>
           )}

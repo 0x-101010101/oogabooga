@@ -2,7 +2,6 @@ import type { AuthenticationStatus } from '@rainbow-me/rainbowkit'
 import type { Hash } from 'viem'
 import { create } from 'zustand'
 import type { AggregatorMeta, Token, TradeToken } from '@/api/ob-api/types'
-import type { DcaControlTypes } from '@/app/twap/lib/types'
 import { DEFAULT_CHAIN_ID } from '@/config/env'
 import { DEFAULT_FROM_TOKEN, DEFAULT_TO_TOKEN } from '@/lib/constants/constants'
 import { getThemeByChainId, getThemeClassName } from '@/lib/theme'
@@ -28,7 +27,7 @@ export type RouteData = {
 interface OBState {
   fromToken: Token
   toToken: Token
-  amountControlType: TokenAmountControlTypes | DcaControlTypes | undefined
+  amountControlType: TokenAmountControlTypes | undefined
   isSelectTokenDialogOpen: boolean
   authStatus: AuthenticationStatus
   permit: PermitData | undefined
@@ -188,10 +187,7 @@ export const useStore = create<OBState & OBAction>(
       setIsSelectTokenDialogOpen: (isSelectTokenDialogOpen: boolean) =>
         set(() => ({ isSelectTokenDialogOpen })),
       setAmountControlType: (
-        amountControlType:
-          | TokenAmountControlTypes
-          | DcaControlTypes
-          | undefined,
+        amountControlType: TokenAmountControlTypes | undefined,
       ) => set(() => ({ amountControlType })),
       setAuthStatus: (authStatus: AuthenticationStatus) =>
         set(() => ({ authStatus })),

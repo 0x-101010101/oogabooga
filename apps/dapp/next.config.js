@@ -12,7 +12,6 @@ const nextConfig = {
     '@oogabooga/info-api',
     '@oogabooga/router-api',
     '@oogabooga/token-list-api',
-    '@oogabooga/twap-api',
   ],
   webpack: (config) => {
     config.externals.push('lokijs', 'encoding')
