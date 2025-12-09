@@ -33,6 +33,7 @@ export type HyperBrickPoolState = {
   token0: RToken
   token1: RToken
   address: Address
+  factory: Address
   reserve0: bigint
   reserve1: bigint
   activeId: number

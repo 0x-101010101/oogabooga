@@ -39,7 +39,8 @@ export class HyperBrickExtractor {
   readonly client: PublicClient
   readonly tokenManager: TokenManager
   readonly logFilter: LogFilter2
-  readonly factory: FactoryHyperBrick
+  readonly factories: FactoryHyperBrick[]
+  readonly factoryMap: Map<string, FactoryHyperBrick> = new Map()
   readonly taskCounter: Counter
   readonly obReader: Address
   private readonly memoryProfiler = new MemoryProfiler('HyperBrickExtractor')
@@ -58,7 +59,7 @@ export class HyperBrickExtractor {
   /// @param factories list of supported factories
   constructor(
     client: PublicClient,
-    factory: FactoryHyperBrick,
+    factories: FactoryHyperBrick[],
     cacheDir: string,
     obReader: Address,
     logFilter: LogFilter2,
@@ -68,7 +69,11 @@ export class HyperBrickExtractor {
     this.obReader = obReader
     this.tokenManager = tokenManager
     this.logFilter = logFilter
-    this.factory = factory
+    this.factories = factories
+
+    factories.forEach((f) => {
+      this.factoryMap.set(f.factory.toLowerCase(), f)
+    })
 
     this.taskCounter = new Counter(() => {
       // do nothing
@@ -76,11 +81,11 @@ export class HyperBrickExtractor {
 
     this.poolPermanentCache = new PermanentCache(
       cacheDir,
-      `${this.factory.provider}-Pools-V1-${this.client.chain?.id}`,
+      `HyperBrick-Pools-V2-${this.client.chain?.id}`,
     )
     this.fakePoolsCache = new PermanentCache(
       cacheDir,
-      `${this.factory.provider}-fake-pools-V1-${this.client.chain?.id}`,
+      `HyperBrick-fake-pools-V2-${this.client.chain?.id}`,
     )
 
     logFilter.addFilter(HyperBrickFiEventsAbi, (logs?: Log[]) => {
@@ -134,55 +139,66 @@ export class HyperBrickExtractor {
     })
   }
 
+  private getFactoryForAddress(
+    address: Address,
+  ): FactoryHyperBrick | undefined {
+    return this.factoryMap.get(address.toLowerCase())
+  }
+
   private processLog(log: Log): EventType {
     if (log.blockNumber === null || log.blockHash === null) {
       logger.warning('HyperBrick Extractor: Log blockNumber is null', { log })
       return 'eventIgnore'
     }
 
-    if (!isAddressEqual(log.address, this.factory.factory)) return 'eventIgnore'
+    // Check if log address is from any of our factories
+    const factory = this.getFactoryForAddress(log.address)
+    if (!factory) return 'eventIgnore'
 
     const poolTracker = this.poolState.get(log.address)
-    if (!poolTracker) {
-      this.addOrUpdatePool(log.address, undefined, undefined, true)
-      return 'eventIgnore'
-    }
+    if (!poolTracker) return 'eventIgnore'
 
-    if (poolTracker && log.removed) {
-      this.fetchPoolState([
-        {
-          address: poolTracker.address,
-          token0: poolTracker.token0,
-          token1: poolTracker.token1,
-        },
-      ])
-      return 'eventRemoved'
-    }
+    if (poolTracker) {
+      if (log.removed) {
+        this.fetchPoolState([
+          {
+            address: poolTracker.address,
+            token0: poolTracker.token0,
+            token1: poolTracker.token1,
+            factory: poolTracker.factory,
+          },
+        ])
+        return 'eventRemoved'
+      }
 
-    if (isAddressEqual(log.address, poolTracker.address)) {
-      const { eventName } = decodeEventLog({
-        abi: HyperBrickPairABI,
-        data: log.data,
-        topics: log.topics,
-      })
-      switch (eventName) {
-        case 'Swap':
-        case 'DepositedToBins':
-        case 'WithdrawnFromBins': {
-          this.fetchPoolState(
-            [
-              {
-                address: poolTracker.address,
-                token0: poolTracker.token0,
-                token1: poolTracker.token1,
-              },
-            ],
-            false,
-          )
+      if (isAddressEqual(log.address, poolTracker.address)) {
+        const { eventName } = decodeEventLog({
+          abi: HyperBrickPairABI,
+          data: log.data,
+          topics: log.topics,
+        })
+        switch (eventName) {
+          case 'Swap':
+          case 'DepositedToBins':
+          case 'WithdrawnFromBins': {
+            this.fetchPoolState(
+              [
+                {
+                  address: poolTracker.address,
+                  token0: poolTracker.token0,
+                  token1: poolTracker.token1,
+                  factory: poolTracker.factory,
+                },
+              ],
+              false,
+            )
+          }
         }
+        return 'eventKnown'
       }
     }
-    if (isAddressEqual(log.address, this.factory.factory)) {
+
+    if (factory) {
       const { args, eventName } = decodeEventLog({
         abi: hyperBrickFactoryAbi,
         data: log.data,
@@ -190,11 +206,18 @@ export class HyperBrickExtractor {
       })
       switch (eventName) {
         case 'LBPairCreated': {
-          this.addOrUpdatePool(args.LBPair, args.tokenX, args.tokenY, true)
+          this.addOrUpdatePool(
+            args.LBPair,
+            factory.factory,
+            args.tokenX,
+            args.tokenY,
+            true,
+          )
           return 'eventKnown'
         }
       }
     }
+
     return 'eventIgnore'
   }
 
@@ -216,74 +239,92 @@ export class HyperBrickExtractor {
   async updateVaultAssetPrices() {
     const allVaults = this.poolState.values().toArray()
 
-    const { blockNumber, results: updatedBins } = await multicallWithBlock(
-      this.client,
-      {
-        contracts: allVaults.map(
-          (pair) =>
-            ({
-              address: this.obReader,
-              abi: OBReaderAbi,
-              functionName: 'getHyperBrickBinSnapshot',
-              args: [pair.address, this.factory.defaultBinThreshold],
-            }) as const,
-        ),
-
-        allowFailure: false,
-      },
-    )
-
-    if (this.latestBlock >= blockNumber) {
-      logger.info(`ERC4626Ext: outdated block ${blockNumber}`)
-      return
+    // Group vaults by factory for correct defaultBinThreshold
+    const vaultsByFactory = new Map<string, HyperBrickPoolState[]>()
+    for (const vault of allVaults) {
+      const key = vault.factory.toLowerCase()
+      const existing = vaultsByFactory.get(key) || []
+      existing.push(vault)
+      vaultsByFactory.set(key, existing)
     }
 
-    for (const [
-      vaultState,
-      [activeId, binStep, baseFactorBps, binsF, binsB],
-    ] of _.zip(allVaults, updatedBins)) {
-      const vaultAsset = vaultState.address
-      const vault = this.poolState.get(vaultAsset)
+    for (const [factoryAddr, vaults] of vaultsByFactory) {
+      const factory = this.factoryMap.get(factoryAddr)
+      if (!factory) continue
 
-      if (vault) {
-        this.taskCounter.inc()
+      const { blockNumber, results: updatedBins } = await multicallWithBlock(
+        this.client,
+        {
+          contracts: vaults.map(
+            (pair) =>
+              ({
+                address: this.obReader,
+                abi: OBReaderAbi,
+                functionName: 'getHyperBrickBinSnapshot',
+                args: [pair.address, factory.defaultBinThreshold],
+              }) as const,
+          ),
+          allowFailure: false,
+        },
+      )
 
-        const reserve0 = binsB.reduce((acc, b) => acc + b.reserveX, 0n)
-        const reserve1 = binsF.reduce((acc, b) => acc + b.reserveY, 0n)
-        const isValidPairX = this.validatePairBinReserves(binsB, [
-          reserve0,
-          reserve1,
-        ])
-        const isValidPairY = this.validatePairBinReserves(binsF, [
-          reserve0,
-          reserve1,
-        ])
-
-        vault.binsF = binsF.reduce((binMap: BinMap, currentBin) => {
-          binMap[currentBin.id] = currentBin
-          return binMap
-        }, {})
-
-        vault.binsB = binsB.reduce((binMap: BinMap, currentBin) => {
-          binMap[currentBin.id] = currentBin
-          return binMap
-        }, {})
-
-        vault.activeId = activeId
-        vault.binStep = binStep
-        vault.reserve0 = reserve0
-        vault.reserve1 = reserve1
-        vault.isValidPairX = isValidPairX
-        vault.isValidPairY = isValidPairY
-        vault.baseFactorBps = BigInt(baseFactorBps)
-
-        this.taskCounter.dec()
-        this.poolState.set(vaultAsset, vault)
+      if (this.latestBlock >= blockNumber) {
+        logger.info(`HyperBrickExt: outdated block ${blockNumber}`)
+        continue
       }
+
+      for (const [
+        vaultState,
+        [activeId, binStep, baseFactorBps, binsF, binsB],
+      ] of _.zip(vaults, updatedBins)) {
+        const vaultAsset = vaultState.address
+        const vault = this.poolState.get(vaultAsset)
+
+        if (vault) {
+          this.taskCounter.inc()
+
+          const reserve0 = binsB.reduce((acc, b) => acc + b.reserveX, 0n)
+          const reserve1 = binsF.reduce((acc, b) => acc + b.reserveY, 0n)
+          const isValidPairX = this.validatePairBinReserves(binsB, [
+            reserve0,
+            reserve1,
+          ])
+          const isValidPairY = this.validatePairBinReserves(binsF, [
+            reserve0,
+            reserve1,
+          ])
+
+          vault.binsF = binsF.reduce((binMap: BinMap, currentBin) => {
+            binMap[currentBin.id] = currentBin
+            return binMap
+          }, {})
+
+          vault.binsB = binsB.reduce((binMap: BinMap, currentBin) => {
+            binMap[currentBin.id] = currentBin
+            return binMap
+          }, {})
+
+          vault.activeId = activeId
+          vault.binStep = binStep
+          vault.reserve0 = reserve0
+          vault.reserve1 = reserve1
+          vault.isValidPairX = isValidPairX
+          vault.isValidPairY = isValidPairY
+          vault.baseFactorBps = BigInt(baseFactorBps)
+
+          this.taskCounter.dec()
+          this.poolState.set(vaultAsset, vault)
+        }
+      }
+      this.latestBlock = blockNumber
     }
-    this.latestBlock = blockNumber
   }
-  async getAllPairAddresses(startIndex: number, endIndex: number) {
+
+  async getAllPairAddresses(
+    factory: FactoryHyperBrick,
+    startIndex: number,
+    endIndex: number,
+  ) {
     const poolAddresses = await this.client.multicall({
       allowFailure: false,
       contracts: Array.from(
@@ -292,7 +333,7 @@ export class HyperBrickExtractor {
       ).map(
         (idx) =>
           ({
-            address: this.factory.factory,
+            address: factory.factory,
             abi: hyperBrickFactoryAbi,
             functionName: 'getLBPairAtIndex',
             args: [BigInt(idx)],
@@ -302,7 +343,7 @@ export class HyperBrickExtractor {
 
     const poolStates = await Promise.all(
       poolAddresses.map((poolAddress) => {
-        return this.getPoolTokenPair(poolAddress)
+        return this.getPoolTokenPair(poolAddress, factory.factory)
       }),
     )
     return poolStates
@@ -313,18 +354,27 @@ export class HyperBrickExtractor {
     let poolCache: Omit<HyperBrickPoolCacheRecord, 'binBLen' | 'binFLen'>[] =
       cachedRecords
 
-    const allPairsLength = await this.client.readContract({
-      address: this.factory.factory,
-      abi: hyperBrickFactoryAbi,
-      functionName: 'getNumberOfLBPairs',
-    })
+    // Fetch pools from all factories
+    for (const factory of this.factories) {
+      const allPairsLength = await this.client.readContract({
+        address: factory.factory,
+        abi: hyperBrickFactoryAbi,
+        functionName: 'getNumberOfLBPairs',
+      })
 
-    if (cachedRecords.length < Number(allPairsLength)) {
-      const newPools = await this.getAllPairAddresses(
-        Number(cachedRecords.length),
-        Number(allPairsLength),
+      // Count cached records for this factory
+      const cachedForFactory = cachedRecords.filter(
+        (r) => r.factory.toLowerCase() === factory.factory.toLowerCase(),
       )
-      poolCache = [...poolCache, ...newPools]
+
+      if (cachedForFactory.length < Number(allPairsLength)) {
+        const newPools = await this.getAllPairAddresses(
+          factory,
+          cachedForFactory.length,
+          Number(allPairsLength),
+        )
+        poolCache = [...poolCache, ...newPools]
+      }
     }
 
     const perBatch = 10
@@ -354,7 +404,9 @@ export class HyperBrickExtractor {
           return []
         }
 
-        return [{ address: pair.address, token0, token1 }]
+        return [
+          { address: pair.address, token0, token1, factory: pair.factory },
+        ]
       })
     })
 
@@ -400,6 +452,7 @@ export class HyperBrickExtractor {
 
   async addOrUpdatePool(
     pool: Address,
+    factoryAddr: Address,
     _token0?: Address,
     _token1?: Address,
     addToCache = false,
@@ -408,21 +461,30 @@ export class HyperBrickExtractor {
     let token1: Token | undefined
 
     this.taskCounter.inc()
-    const factory = await this.client.readContract({
-      address: pool,
-      abi: HyperBrickPairABI,
-      functionName: 'getFactory',
-    })
 
-    if (!isAddressEqual(factory, this.factory.factory)) {
-      this.taskCounter.dec()
-      return
+    // Get factory from address or look it up from the pool
+    let factory = this.factoryMap.get(factoryAddr.toLowerCase())
+    if (!factory) {
+      const poolFactory = await this.client.readContract({
+        address: pool,
+        abi: HyperBrickPairABI,
+        functionName: 'getFactory',
+      })
+      factory = this.factoryMap.get(poolFactory.toLowerCase())
+      if (!factory) {
+        this.taskCounter.dec()
+        return
+      }
     }
+
     if (_token0 && _token1) {
       token0 = this.tokenManager.getKnownToken(_token0)
       token1 = this.tokenManager.getKnownToken(_token1)
     } else {
-      const { token0: t0, token1: t1 } = await this.getPoolTokenPair(pool)
+      const { token0: t0, token1: t1 } = await this.getPoolTokenPair(
+        pool,
+        factory.factory,
+      )
       token0 = this.tokenManager.getKnownToken(t0 as Address)
       token1 = this.tokenManager.getKnownToken(t1 as Address)
       _token0 = t0
@@ -447,7 +509,14 @@ export class HyperBrickExtractor {
 
     try {
       await this.fetchPoolState(
-        [{ address: pool, token0: token0.toRToken, token1: token1.toRToken }],
+        [
+          {
+            address: pool,
+            token0: token0.toRToken,
+            token1: token1.toRToken,
+            factory: factory.factory,
+          },
+        ],
         addToCache,
       )
 
@@ -477,6 +546,7 @@ export class HyperBrickExtractor {
       token0: RToken
       token1: RToken
       address: Address
+      factory: Address
     }[],
     addToCache = false,
   ) {
@@ -484,79 +554,96 @@ export class HyperBrickExtractor {
     const currPools: HyperBrickPoolState[] = []
 
     try {
-      const { results } = await multicallWithBlock(this.client, {
-        allowFailure: false,
-        contracts: pools.map(
-          (p) =>
-            ({
-              address: this.obReader,
-              abi: OBReaderAbi,
-              functionName: 'getHyperBrickBinSnapshot',
-              args: [p.address, this.factory.defaultBinThreshold],
-            }) as const,
-        ),
-      })
-
-      for (const [
-        { address: poolAddress, token0, token1 },
-        [activeId, binStep, baseFactorBps, binsF, binsB],
-      ] of _.zip(pools, results)) {
-        const reserve0 = binsB.reduce((acc, b) => acc + b.reserveX, 0n)
-        const reserve1 = binsF.reduce((acc, b) => acc + b.reserveY, 0n)
-        const isValidPairX = this.validatePairBinReserves(binsB, [
-          reserve0,
-          reserve1,
-        ])
-        const isValidPairY = this.validatePairBinReserves(binsF, [
-          reserve0,
-          reserve1,
-        ])
-        const binsFMap = binsF.reduce((binMap: BinMap, currentBin) => {
-          binMap[currentBin.id] = currentBin
-          return binMap
-        }, {})
-
-        const binsBMap = binsB.reduce((binMap: BinMap, currentBin) => {
-          binMap[currentBin.id] = currentBin
-          return binMap
-        }, {})
-
-        const poolState: HyperBrickPoolState = {
-          address: poolAddress,
-          token0: token0,
-          token1: token1,
-          reserve0,
-          reserve1,
-          activeId,
-          binStep,
-          baseFactorBps: BigInt(baseFactorBps),
-          binsB: binsBMap,
-          binsF: binsFMap,
-          isValidPairX,
-          isValidPairY,
-        }
-
-        const existsInCache = await this.poolPermanentCache.findFirstBy(
-          'address',
-          poolAddress,
-        )
-
-        if (!existsInCache || addToCache) {
-          this.poolPermanentCache.add({
-            address: poolAddress,
-            token0: token0.address,
-            token1: token1.address,
-            factory: this.factory.factory,
-            binFLen: binsF.length,
-            binBLen: binsB.length,
-          })
-        }
-
-        this.poolState.set(poolAddress, poolState)
-        this.taskCounter.dec()
-
-        currPools.push(poolState)
+      // Group pools by factory for correct defaultBinThreshold
+      const poolsByFactory = new Map<
+        string,
+        { token0: RToken; token1: RToken; address: Address; factory: Address }[]
+      >()
+      for (const pool of pools) {
+        const key = pool.factory.toLowerCase()
+        const existing = poolsByFactory.get(key) || []
+        existing.push(pool)
+        poolsByFactory.set(key, existing)
       }
+
+      for (const [factoryAddr, factoryPools] of poolsByFactory) {
+        const factory = this.factoryMap.get(factoryAddr)
+        if (!factory) continue
+
+        const { results } = await multicallWithBlock(this.client, {
+          allowFailure: false,
+          contracts: factoryPools.map(
+            (p) =>
+              ({
+                address: this.obReader,
+                abi: OBReaderAbi,
+                functionName: 'getHyperBrickBinSnapshot',
+                args: [p.address, factory.defaultBinThreshold],
+              }) as const,
+          ),
+        })
+
+        for (const [
+          { address: poolAddress, token0, token1, factory: poolFactory },
+          [activeId, binStep, baseFactorBps, binsF, binsB],
+        ] of _.zip(factoryPools, results)) {
+          const reserve0 = binsB.reduce((acc, b) => acc + b.reserveX, 0n)
+          const reserve1 = binsF.reduce((acc, b) => acc + b.reserveY, 0n)
+          const isValidPairX = this.validatePairBinReserves(binsB, [
+            reserve0,
+            reserve1,
+          ])
+          const isValidPairY = this.validatePairBinReserves(binsF, [
+            reserve0,
+            reserve1,
+          ])
+          const binsFMap = binsF.reduce((binMap: BinMap, currentBin) => {
+            binMap[currentBin.id] = currentBin
+            return binMap
+          }, {})
+
+          const binsBMap = binsB.reduce((binMap: BinMap, currentBin) => {
+            binMap[currentBin.id] = currentBin
+            return binMap
+          }, {})
+
+          const poolState: HyperBrickPoolState = {
+            address: poolAddress,
+            factory: poolFactory,
+            token0: token0,
+            token1: token1,
+            reserve0,
+            reserve1,
+            activeId,
+            binStep,
+            baseFactorBps: BigInt(baseFactorBps),
+            binsB: binsBMap,
+            binsF: binsFMap,
+            isValidPairX,
+            isValidPairY,
+          }
+
+          const existsInCache = await this.poolPermanentCache.findFirstBy(
+            'address',
+            poolAddress,
+          )
+
+          if (!existsInCache || addToCache) {
+            this.poolPermanentCache.add({
+              address: poolAddress,
+              token0: token0.address,
+              token1: token1.address,
+              factory: poolFactory,
+              binFLen: binsF.length,
+              binBLen: binsB.length,
+            })
+          }
+
+          this.poolState.set(poolAddress, poolState)
+          currPools.push(poolState)
+        }
+      }
+      this.taskCounter.dec()
     } catch (error) {
       logger.extractorError(
         `HyperBrick Pool ${'poolAddress'} update failed`,
@@ -569,7 +656,7 @@ export class HyperBrickExtractor {
     return currPools
   }
 
-  async getPoolTokenPair(pool: Address) {
+  async getPoolTokenPair(pool: Address, factoryAddr: Address) {
     const [token0, token1] = await this.client.multicall({
       allowFailure: false,
       contracts: [
@@ -589,7 +676,7 @@ export class HyperBrickExtractor {
       token0,
       token1,
       address: pool,
-      factory: this.factory.factory,
+      factory: factoryAddr,
     }
   }
 
@@ -606,103 +693,133 @@ export class HyperBrickExtractor {
     }
   }
 
-  getPoolForTokenPair(t0: Token, t1: Token, binStep: number) {
-    this.taskCounter.inc()
-    const pairAddress = computeTraderJoeAddress(
-      this.factory.factory,
-      this.factory.pairImplementation,
-      t0,
-      t1,
-      binStep,
-    )
-    if (this.fakePoolRecords.includes(getAddress(pairAddress))) {
-      this.taskCounter.dec()
-      return undefined
-    }
-    const pool = this.poolState.get(pairAddress)
-    if (pool) {
-      this.taskCounter.dec()
-      return this.getPoolCode(pool)
-    }
-
-    const promise = this.client
-      .readContract({
-        address: this.obReader,
-        abi: OBReaderAbi,
-        functionName: 'getHyperBrickBinSnapshot',
-        args: [pairAddress, this.factory.defaultBinThreshold],
-      })
-      .then(
-        ([activeId, binStep, baseFactorBps, binsF, binsB]) => {
-          const startTime = performance.now()
-
-          const reserve0 = binsB.reduce((acc, b) => acc + b.reserveX, 0n)
-          const reserve1 = binsF.reduce((acc, b) => acc + b.reserveY, 0n)
-          const isValidPairX = this.validatePairBinReserves(binsB, [
-            reserve0,
-            reserve1,
-          ])
-          const isValidPairY = this.validatePairBinReserves(binsF, [
-            reserve0,
-            reserve1,
-          ])
-
-          const binsFMap = binsF.reduce((binMap: BinMap, currentBin) => {
-            binMap[currentBin.id] = currentBin
-            return binMap
-          }, {})
-
-          const binsBMap = binsB.reduce((binMap: BinMap, currentBin) => {
-            binMap[currentBin.id] = currentBin
-            return binMap
-          }, {})
-
-          const [token0, token1] = t0.sortsBefore(t1) ? [t0, t1] : [t1, t0]
-
-          const poolState: HyperBrickPoolState = {
-            address: pairAddress,
-            token0: token0.toRToken,
-            token1: token1.toRToken,
-            reserve0,
-            reserve1,
-            activeId,
-            binStep,
-            baseFactorBps: BigInt(baseFactorBps),
-            binsB: binsBMap,
-            binsF: binsFMap,
-            isValidPairX,
-            isValidPairY,
-          }
-          const delay = Math.round(performance.now() - startTime)
-          ++this.watchedPools
-          logger.info(
-            `HyperBrick Extractor: add pool ${pairAddress} ${t0.symbol}-${t1.symbol} (${delay}ms, request), watched pools total: ${this.watchedPools}/${this.poolState.size}`,
-          )
-
-          if (!this.cachePoolRecords.includes(getAddress(pairAddress))) {
-            this.poolPermanentCache.add({
-              address: pairAddress,
-              token0: token0.address,
-              token1: token1.address,
-              factory: this.factory.factory,
-              binFLen: binsF.length,
-              binBLen: binsB.length,
-            })
-          }
-          this.poolState.set(pairAddress, poolState)
-          this.taskCounter.dec()
-          return this.getPoolCode(poolState)
-        },
-        (error) => {
-          this.fakePoolRecords.push(getAddress(pairAddress))
-          this.fakePoolsCache.add({ address: getAddress(pairAddress) })
-
-          logger.debug(error)
-          this.taskCounter.dec()
-          return undefined
-        },
+  getPoolForTokenPair(
+    t0: Token,
+    t1: Token,
+    binStep: number,
+  ): HyperBrickPoolCode | Promise<HyperBrickPoolCode | undefined> | undefined {
+    // Try all factories to find the pool
+    for (const factory of this.factories) {
+      this.taskCounter.inc()
+      const pairAddress = computeTraderJoeAddress(
+        factory.factory,
+        factory.pairImplementation,
+        t0,
+        t1,
+        binStep,
       )
-    return promise
+      if (this.fakePoolRecords.includes(getAddress(pairAddress))) {
+        this.taskCounter.dec()
+        continue
+      }
+      const pool = this.poolState.get(pairAddress)
+      if (pool) {
+        this.taskCounter.dec()
+        return this.getPoolCode(pool)
+      }
+      this.taskCounter.dec()
+    }
+
+    // Pool not found in any factory, try to fetch from first factory that could have it
+    for (const factory of this.factories) {
+      if (!factory.binSteps.includes(binStep)) continue
+
+      this.taskCounter.inc()
+      const pairAddress = computeTraderJoeAddress(
+        factory.factory,
+        factory.pairImplementation,
+        t0,
+        t1,
+        binStep,
+      )
+
+      if (this.fakePoolRecords.includes(getAddress(pairAddress))) {
+        this.taskCounter.dec()
+        continue
+      }
+
+      const promise = this.client
+        .readContract({
+          address: this.obReader,
+          abi: OBReaderAbi,
+          functionName: 'getHyperBrickBinSnapshot',
+          args: [pairAddress, factory.defaultBinThreshold],
+        })
+        .then(
+          ([activeId, binStep, baseFactorBps, binsF, binsB]) => {
+            const startTime = performance.now()
+
+            const reserve0 = binsB.reduce((acc, b) => acc + b.reserveX, 0n)
+            const reserve1 = binsF.reduce((acc, b) => acc + b.reserveY, 0n)
+            const isValidPairX = this.validatePairBinReserves(binsB, [
+              reserve0,
+              reserve1,
+            ])
+            const isValidPairY = this.validatePairBinReserves(binsF, [
+              reserve0,
+              reserve1,
+            ])
+
+            const binsFMap = binsF.reduce((binMap: BinMap, currentBin) => {
+              binMap[currentBin.id] = currentBin
+              return binMap
+            }, {})
+
+            const binsBMap = binsB.reduce((binMap: BinMap, currentBin) => {
+              binMap[currentBin.id] = currentBin
+              return binMap
+            }, {})
+
+            const [token0, token1] = t0.sortsBefore(t1) ? [t0, t1] : [t1, t0]
+
+            const poolState: HyperBrickPoolState = {
+              address: pairAddress,
+              factory: factory.factory,
+              token0: token0.toRToken,
+              token1: token1.toRToken,
+              reserve0,
+              reserve1,
+              activeId,
+              binStep,
+              baseFactorBps: BigInt(baseFactorBps),
+              binsB: binsBMap,
+              binsF: binsFMap,
+              isValidPairX,
+              isValidPairY,
+            }
+            const delay = Math.round(performance.now() - startTime)
+            ++this.watchedPools
+            logger.info(
+              `HyperBrick Extractor: add pool ${pairAddress} ${t0.symbol}-${t1.symbol} (${delay}ms, request), watched pools total: ${this.watchedPools}/${this.poolState.size}`,
+            )
+
+            if (!this.cachePoolRecords.includes(getAddress(pairAddress))) {
+              this.poolPermanentCache.add({
+                address: pairAddress,
+                token0: token0.address,
+                token1: token1.address,
+                factory: factory.factory,
+                binFLen: binsF.length,
+                binBLen: binsB.length,
+              })
+            }
+            this.poolState.set(pairAddress, poolState)
+            this.taskCounter.dec()
+            return this.getPoolCode(poolState)
+          },
+          (error) => {
+            this.fakePoolRecords.push(getAddress(pairAddress))
+            this.fakePoolsCache.add({ address: getAddress(pairAddress) })
+
+            logger.debug(error)
+            this.taskCounter.dec()
+            return undefined
+          },
+        )
+      return promise
+    }
+
+    return undefined
   }
 
   getCurrentPoolCodes(): HyperBrickPoolCode[] {
@@ -714,10 +831,15 @@ export class HyperBrickExtractor {
   }
 
   private getPoolCode(pool: HyperBrickPoolState) {
+    const factory = this.factoryMap.get(pool.factory.toLowerCase())
+    if (!factory) {
+      throw new Error(`Factory not found for pool ${pool.address}`)
+    }
+
     return new HyperBrickPoolCode(
       new HyperBrickRPool(
         pool.address,
-        this.factory.router,
+        factory.router,
         pool.token0,
         pool.token1,
         pool.reserve0,
@@ -729,11 +851,11 @@ export class HyperBrickExtractor {
         pool.isValidPairY,
         pool.binsF,
         pool.binsB,
-        this.factory.buyGasCost,
-        this.factory.sellGasCost,
+        factory.buyGasCost,
+        factory.sellGasCost,
       ),
-      this.factory.provider,
-      this.factory.version,
+      factory.provider,
+      factory.version,
     )
   }
 
@@ -763,6 +885,7 @@ export class HyperBrickExtractor {
       cacheSize: null,
       fakePoolsCount: this.fakePoolRecords.length,
       currentTasks: this.taskCounter.counter,
+      factoryCount: this.factories.length,
     })
   }
 
@@ -789,6 +912,7 @@ export class HyperBrickExtractor {
         fakePoolsCount: this.fakePoolRecords.length,
         currentTasks: this.taskCounter.counter,
         started: this.started,
+        factoryCount: this.factories.length,
       },
     )
   }

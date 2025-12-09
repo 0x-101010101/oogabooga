@@ -22,6 +22,7 @@ import {
   factoryArch,
   factoryBalancerV3Stable,
   factoryBalancerV3Weighted,
+  factoryBeanExchange,
   factoryBeradrome,
   factoryBexV2Weighted,
   factoryBitzyV3,
@@ -253,11 +254,13 @@ export const EXTRACTOR_CONFIG: Record<
     // factoryWoofi: IS_PROD ? undefined : factoryWoofi(ChainId.HYPER_EVM),
     factoryKhype: factoryKHype(),
     factoryLhype: factoryLHype(),
-    factoryHyperBrick: IS_PROD ? undefined : factoryHyperBrick(),
+    factoriesHyperBrick: [factoryHyperBrick()],
     factoryStaticPool: factoryStaticPoolsHyperEvm(),
     factoryERC4626: factoryERC4626(ChainId.HYPER_EVM),
     factoryHyperBeatStable: factoryHyperBeatStable(),
-    factoriesBalancerV3StablePool: [factoryBalancerV3Stable()],
+    factoriesBalancerV3StablePool: IS_PROD
+      ? undefined
+      : [factoryBalancerV3Stable()],
     factoryPendle: factoryPendle(ChainId.HYPER_EVM),
     boringVaultFactories: [
       factoryHyperWave(),
@@ -334,8 +337,9 @@ export const EXTRACTOR_CONFIG: Record<
       factoryMondayTradeV3(),
       factoryPinotFinanceV3(),
     ],
-    factoryLfj: IS_PROD ? undefined : factoryLfj(),
-    // factoryBeanExchange: IS_PROD ? undefined : factoryBeanExchange(),
+    factoriesHyperBrick: IS_PROD
+      ? undefined
+      : [factoryLfj(), factoryBeanExchange()],
     tickHelperContractV3: '0xf025e0fe9e331a0ef05c2ad3c4e9c64b625cda6f',
     factoryNabla: factoryNabla(ChainId.MONAD),
     OBReader: OB_READER_ADDRESS[ChainId.MONAD],
