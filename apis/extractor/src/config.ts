@@ -337,9 +337,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryMondayTradeV3(),
       factoryPinotFinanceV3(),
     ],
-    factoriesHyperBrick: IS_PROD
-      ? undefined
-      : [factoryLfj(), factoryBeanExchange()],
+    factoriesHyperBrick: [factoryLfj(), factoryBeanExchange()],
     tickHelperContractV3: '0xf025e0fe9e331a0ef05c2ad3c4e9c64b625cda6f',
     factoryNabla: factoryNabla(ChainId.MONAD),
     OBReader: OB_READER_ADDRESS[ChainId.MONAD],
