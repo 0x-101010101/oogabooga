@@ -29,6 +29,7 @@ export const {
   CORE_DATABASE_URL,
   PONDER_SCHEMA_ID,
   EXTRACTOR_URL_HYPER_EVM,
+  OTEL_EXPORTER_OTLP_ENDPOINT,
 } = getEnvVarsWithBase({
   PORT: zPort(86),
   ROUTER_URL: z.url(),
@@ -41,6 +42,7 @@ export const {
   CHAIN_ID: z.coerce.number().pipe(zIndexerSupportedChainIds),
   TWITTER_TOKEN: z.string(),
   PONDER_SCHEMA_ID: z.string(),
+  OTEL_EXPORTER_OTLP_ENDPOINT: z.url(),
 })
 
 export type IndexerSupportedChainIds = z.infer<typeof zIndexerSupportedChainIds>

@@ -1,0 +1,11 @@
+FROM grafana/grafana:11.0.0
+
+ENV GF_AUTH_ANONYMOUS_ENABLED=true
+ENV GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+ENV GF_PATHS_PROVISIONING=/etc/grafana/provisioning
+
+RUN mkdir -p /etc/grafana/provisioning/datasources
+
+COPY infra/monitoring/grafana-datasources.yaml /etc/grafana/provisioning/datasources/ds.yaml
+
+EXPOSE 3000

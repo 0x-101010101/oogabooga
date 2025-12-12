@@ -16,6 +16,7 @@
 :{$PORT} {
 	# site block, listens on the $PORT environment variable, automatically assigned by railway
 	log {
+        level DEBUG
 		# access logs
 		format console # set access log format to console mode
 	}
@@ -47,6 +48,10 @@
         }
 
         handle /info/* {
+            tracing {
+                span info
+            }
+            request_header traceparent "00-{http.vars.trace_id}-{http.vars.span_id}-01"
             reverse_proxy {$INFO_HOST} {
                 header_up Authorization {header.Authorization}
             }
@@ -63,6 +68,11 @@
                 europe-west4-drams3a {$ROUTER_HOST_EU} {$ROUTER_HOST_US_EAST} {$ROUTER_HOST_US_WEST} {$ROUTER_HOST_ASIA}
                 us-west2 {$ROUTER_HOST_US_WEST} {$ROUTER_HOST_US_EAST} {$ROUTER_HOST_EU} {$ROUTER_HOST_ASIA}
             }
+
+            tracing {
+                span route
+            }
+            request_header traceparent "00-{http.vars.trace_id}-{http.vars.span_id}-01"
 
             reverse_proxy {
                 to {backend} {backend2} {backend3} {backend4}
@@ -109,6 +119,11 @@
                 us-west2 {$AGGREGATOR_HOST_US_WEST} {$AGGREGATOR_HOST_US_EAST} {$AGGREGATOR_HOST_EU} {$AGGREGATOR_HOST_ASIA}
             }
 
+            tracing {
+                span meta
+            }
+            request_header traceparent "00-{http.vars.trace_id}-{http.vars.span_id}-01"
+
             reverse_proxy {
                 to {backend_agg} {backend_agg2} {backend_agg3} {backend_agg4}
                 lb_policy first
@@ -120,14 +135,27 @@
         }
 
         handle /indexer/* {
+            tracing {
+                span indexer
+            }
+            request_header traceparent "00-{http.vars.trace_id}-{http.vars.span_id}-01"
             reverse_proxy {$INDEXER_HOST}
         }
 
         handle /token-list/* {
-            reverse_proxy {$TOKEN_LIST_HOST}
+            tracing {
+                span token_list
+            }
+            reverse_proxy {$TOKEN_LIST_HOST} {
+                header_up traceparent "00-{http.vars.trace_id}-{http.vars.span_id}-01"
+            }
         }
 
         handle /gas/* {
+            tracing {
+                span gas
+            }
+            request_header traceparent "00-{http.vars.trace_id}-{http.vars.span_id}-01"
             reverse_proxy {$GAS_HOST}
         }
     }

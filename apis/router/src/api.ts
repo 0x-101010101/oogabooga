@@ -1,5 +1,6 @@
 import { createElysiaCore } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
+import { OTEL_EXPORTER_OTLP_ENDPOINT } from './config'
 import { contracts } from './handlers/contracts'
 import { liquidityProviders } from './handlers/liquidityProviders'
 import { prices } from './handlers/price/index.js'
@@ -18,6 +19,7 @@ export async function start() {
     logger,
     isHealthy: () => extractorClient.ready,
     prefix: '/route',
+    otel: { enabled: OTEL_EXPORTER_OTLP_ENDPOINT !== undefined },
   })
     .use(liquidityProviders)
     .use(token)

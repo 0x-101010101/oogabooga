@@ -1,0 +1,7 @@
+FROM grafana/tempo:latest
+
+COPY infra/monitoring/tempo-config.yaml /etc/tempo/tempo-local.yaml
+
+EXPOSE 3200 9095
+
+CMD ["-config.file=/etc/tempo/tempo-local.yaml"]

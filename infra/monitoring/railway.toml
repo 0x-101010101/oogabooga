@@ -1,0 +1,8 @@
+[build]
+dockerfilePath = "infra/monitoring/Dockerfile.alloy"
+
+[deploy]
+healthcheckPath = "/ready"
+healthcheckTimeout = 30
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3

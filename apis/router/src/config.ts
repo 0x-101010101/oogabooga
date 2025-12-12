@@ -35,6 +35,7 @@ export const {
   ENABLE_WORKERS,
   NUM_WORKERS,
   MIN_WORKERS,
+  OTEL_EXPORTER_OTLP_ENDPOINT,
 } = getEnvVarsWithBase({
   PORT: zPort(80),
   CHAIN_ID: z.coerce.number().pipe(zRouterSupportedChainIds),
@@ -46,6 +47,7 @@ export const {
   NUM_WORKERS: z.coerce.number().min(1).int(),
   ENABLE_POOL_WATCHING: zBoolean({ defaultValue: false }),
   BROADCAST_URL: z.url(),
+  OTEL_EXPORTER_OTLP_ENDPOINT: z.url(),
 })
 
 export const workerPath =

@@ -1,0 +1,62 @@
+otelcol.receiver.otlp "default" {
+	grpc {
+		endpoint = "0.0.0.0:4317"
+	}
+
+	http {
+		endpoint = "0.0.0.0:4318"
+	}
+
+	output {
+		metrics = [otelcol.processor.batch.default.input]
+		traces  = [otelcol.processor.batch.default.input]
+	}
+}
+
+otelcol.processor.batch "default" {
+	timeout         = "5s"
+	send_batch_size = 1000
+
+	output {
+		metrics = [otelcol.exporter.prometheus.default.input]
+		traces  = [otelcol.exporter.otlp.tempo.input]
+	}
+}
+
+otelcol.exporter.prometheus "default" {
+	forward_to = [prometheus.remote_write.default.receiver]
+}
+
+prometheus.remote_write "default" {
+	endpoint {
+		url = env("PROMETHEUS_REMOTE_WRITE_URL")
+
+		basic_auth {
+			username = env("PROMETHEUS_USERNAME")
+			password = env("PROMETHEUS_PASSWORD")
+		}
+	}
+}
+
+otelcol.exporter.otlp "tempo" {
+	client {
+		endpoint = env("TEMPO_OTLP_ENDPOINT")
+
+		auth = otelcol.auth.basic.tempo.handler
+
+		tls {
+			insecure             = false
+			insecure_skip_verify = false
+		}
+	}
+}
+
+otelcol.auth.basic "tempo" {
+	username = env("TEMPO_USERNAME")
+	password = env("TEMPO_PASSWORD")
+}
+
+logging {
+	level  = coalesce(env("LOG_LEVEL"), "info")
+	format = "logfmt"
+}

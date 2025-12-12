@@ -1,0 +1,48 @@
+services:
+  internal_api:
+    build:
+      context: ../..
+      dockerfile: infra/internal-api/Dockerfile
+    env_file: "../internal-api/.env"
+    ports:
+      - "8080:8080"
+    networks:
+      - monitoring_default
+  token_list:
+    build:
+      context: ../..
+      dockerfile: apis/token-list/Dockerfile
+    env_file: "../../apis/token-list/.env"
+    ports:
+      - "8082:8082"
+    networks:
+      - monitoring_default
+  router_api:
+    build:
+      context: ../..
+      dockerfile: apis/router/Dockerfile
+    env_file: "../../apis/router/.env"
+    ports:
+      - "8083:8083"
+    depends_on:
+      extractor:
+        condition: service_started
+    networks:
+      - monitoring_default
+  extractor:
+    build:
+      context: ../..
+      dockerfile: apis/extractor/Dockerfile
+    env_file: "../../apis/extractor/.env"
+    ports:
+      - "8081:8081"
+    depends_on:
+      token_list:
+        condition: service_started
+    networks:
+      - monitoring_default
+
+networks:
+  monitoring_default:
+    external: true
+    name: monitoring_monitoring
