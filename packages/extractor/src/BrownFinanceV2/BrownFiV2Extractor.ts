@@ -1,10 +1,12 @@
 import { AddressMap, loopInterval, reliableFetchJson } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import type { BrownFiV2ChainId } from '@oogabooga/graph/config'
+import type { z } from '@oogabooga/core/zod'
+import { type BrownFiV2ChainId, PYTH_BASE_URL } from '@oogabooga/graph/config'
 import type { Token } from '@oogabooga/graph/currency'
 import { containsToken } from '@oogabooga/graph/currency'
 import { BrownFiV2PoolCode } from '@oogabooga/graph/router'
 import { BrownFiV2RPool } from '@oogabooga/graph/tines'
+import { HermesClient } from '@pythnetwork/hermes-client'
 import {
   type Address,
   decodeEventLog,
@@ -17,6 +19,8 @@ import type { EventType } from '../Bex/types.js'
 import type { LogFilter2 } from '../LogFilter2.js'
 import { MemoryProfiler } from '../MemoryProfiler.js'
 import type { MultiCallAggregator } from '../MulticallAggregator.js'
+import type { PythPriceWatcher } from '../PythPriceWatcher/PythPriceWatcher.js'
+import type { PriceResSchema } from '../PythPriceWatcher/pyth.schema.js'
 import type { TokenManager } from '../TokenManager.js'
 import { FactoryV2Abi, PairV2Abi } from './BrownFiV2.abi.js'
 import { brownFiV2Events } from './BrownFiV2Events.js'
@@ -35,6 +39,8 @@ export class BrownFiV2Extractor {
   readonly priceFeedIds: Set<Hex> = new Set()
 
   readonly logFilter: LogFilter2
+  readonly pythConnection: HermesClient
+  private readonly priceWatcher: PythPriceWatcher
   public watchedPools = 0
   public started = false
   readonly acceptableStaleness = 5_000 // 5 s
@@ -49,14 +55,17 @@ export class BrownFiV2Extractor {
     multiCallAggregator: MultiCallAggregator,
     factory: BrownFiV2Factory,
     logFilter: LogFilter2,
+    priceWatcher: PythPriceWatcher,
     tokenManager: TokenManager,
   ) {
     this.client = client
     this.chainId = multiCallAggregator.chainId as BrownFiV2ChainId
     this.tokenManager = tokenManager
+    this.pythConnection = new HermesClient(PYTH_BASE_URL, {})
 
     this.factory = factory
     this.logFilter = logFilter
+    this.priceWatcher = priceWatcher
 
     logFilter.addFilter(brownFiV2Events, (logs?: Log[]) => {
       if (!logs) {
@@ -113,6 +122,8 @@ export class BrownFiV2Extractor {
       })
     }
 
+    this.priceWatcher.addCallback(this.handlePriceUpdate)
+
     // start a price updater loop
     loopInterval(
       () => this.updateAssetPricesFromApi(),
@@ -126,6 +137,31 @@ export class BrownFiV2Extractor {
     )
 
     this.started = true
+  }
+
+  private readonly handlePriceUpdate = (
+    priceRes: z.infer<typeof PriceResSchema>,
+  ) => {
+    if (this.poolState.size === 0) return
+
+    for (const { id } of priceRes.parsed) {
+      const feedId: Hex = `0x${id}`
+
+      const asset = this.priceWatcher.poolToFeedIdMap.get(feedId)
+      if (!asset) {
+        logger.warning('[BrownFiV2Extractor] Could not find asset')
+        continue
+      }
+
+      const poolTracker = this.poolState.get(asset)
+      if (!poolTracker) {
+        logger.warning('[BrownFiV2Extractor] Could not find poolTracker')
+        continue
+      }
+
+      poolTracker.updateFeeData = `0x${priceRes.binary.data[0]}`
+      this.poolState.set(asset, poolTracker)
+    }
   }
 
   private async updateAssetPricesFromApi() {
@@ -155,7 +191,7 @@ export class BrownFiV2Extractor {
 
       poolTracker.price0 = pool.price0
       poolTracker.price1 = pool.price1
-      poolTracker.updateFeeData = pool.updateData
+      // poolTracker.updateFeeData = pool.updateData
       this.poolState.set(poolTracker.address, poolTracker)
     }
   }
@@ -288,8 +324,15 @@ export class BrownFiV2Extractor {
     const priceFeedId0 = priceFeedId0Result.result
     const priceFeedId1 = priceFeedId1Result.result
 
+    this.priceWatcher.addFeedAssetPair(token0Address, priceFeedId0)
+    this.priceWatcher.addFeedAssetPair(token1Address, priceFeedId1)
+
     this.priceFeedIds.add(priceFeedId0)
     this.priceFeedIds.add(priceFeedId1)
+
+    const priceFeedUpdateData = await this.pythConnection.getLatestPriceUpdates(
+      this.priceFeedIds.values().toArray(),
+    )
 
     if (reserves.error) {
       throw new Error(`Failed to get reserves for pool: ${pool}`)
@@ -312,7 +355,7 @@ export class BrownFiV2Extractor {
       price1: 0n, // Will be updated by price watcher
       priceFeedId0: priceFeedId0,
       priceFeedId1: priceFeedId1,
-      updateFeeData: '0x', // will be updated by price watcher
+      updateFeeData: `0x${priceFeedUpdateData.binary.data[0]}`,
     }
   }
 
@@ -405,6 +448,16 @@ export class BrownFiV2Extractor {
   }
 
   getCurrentPoolCodes(): BrownFiV2PoolCode[] {
+    if (
+      Date.now() - this.priceWatcher.lastUpdateTime * 1_000 >
+      this.acceptableStaleness
+    ) {
+      logger.warning('BrownFiV2 Extractor: Price watcher is stale', {
+        lastUpdateTime: this.priceWatcher.lastUpdateTime,
+        acceptableStaleness: this.acceptableStaleness,
+      })
+      return []
+    }
     const pools = Array.from(this.poolState.values())
     return pools.map((p) => this.getPoolCode(p))
   }
