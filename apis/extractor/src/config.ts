@@ -337,6 +337,7 @@ export const EXTRACTOR_CONFIG: Record<
       factoryMondayTradeV3(),
       factoryPinotFinanceV3(),
     ],
+    factoryBrownFiV2: brownFiV2Factory(ChainId.MONAD),
     factoriesHyperBrick: [factoryLfj(), factoryBeanExchange()],
     tickHelperContractV3: '0xf025e0fe9e331a0ef05c2ad3c4e9c64b625cda6f',
     factoryNabla: factoryNabla(ChainId.MONAD),

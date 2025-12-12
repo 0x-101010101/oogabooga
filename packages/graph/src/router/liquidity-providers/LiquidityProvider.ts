@@ -134,6 +134,7 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     LFJ: 'LFJ',
     BeanExchange: 'BeanExchange',
     Nabla: 'Nabla',
+    BrownFiV2: 'BrownFiV2',
   },
 } as const
 

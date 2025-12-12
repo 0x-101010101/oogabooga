@@ -297,7 +297,6 @@ export class Extractor {
         this.multiCallAggregator,
         args.factoryBrownFiV2,
         this.logFilter,
-        this.priceWatcher,
         this.tokenManager,
       )
     if (args.factoriesV3 && args.factoriesV3.length > 0)
