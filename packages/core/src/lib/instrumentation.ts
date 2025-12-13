@@ -22,12 +22,12 @@ const logLevel =
 
 diag.setLogger(new DiagConsoleLogger(), logLevel)
 
-const serviceName = process.env['OTEL_SERVICE_NAME']
+const serviceName = process.env['RAILWAY_SERVICE_NAME']
 const otlpEndpoint = process.env['OTEL_EXPORTER_OTLP_ENDPOINT']
 
 if (!serviceName || !otlpEndpoint) {
   throw new Error(
-    'OpenTelemetry configuration missing: OTEL_SERVICE_NAME and OTEL_EXPORTER_OTLP_ENDPOINT must be set',
+    'OpenTelemetry configuration missing: RAILWAY_SERVICE_NAME and OTEL_EXPORTER_OTLP_ENDPOINT must be set',
   )
 }
 
