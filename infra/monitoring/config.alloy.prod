@@ -42,18 +42,11 @@ otelcol.exporter.otlp "tempo" {
 	client {
 		endpoint = env("TEMPO_OTLP_ENDPOINT")
 
-		auth = otelcol.auth.basic.tempo.handler
-
 		tls {
-			insecure             = false
-			insecure_skip_verify = false
+			insecure             = true
+			insecure_skip_verify = true
 		}
 	}
-}
-
-otelcol.auth.basic "tempo" {
-	username = env("TEMPO_USERNAME")
-	password = env("TEMPO_PASSWORD")
 }
 
 logging {
