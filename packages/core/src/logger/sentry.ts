@@ -12,12 +12,14 @@ export const initSentry = (
         dsn: sentryDns,
         environment: sentryEnvironment,
         tracesSampleRate: 0.01,
+        skipOpenTelemetrySetup: true,
       })
     : SentryDeno.init({
         serverName: serviceId,
         dsn: sentryDns,
         environment: sentryEnvironment,
         tracesSampleRate: 0.01,
+        skipOpenTelemetrySetup: true,
       })
 
 export const captureException = Sentry.captureException
