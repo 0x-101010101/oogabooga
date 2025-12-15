@@ -28,6 +28,7 @@ const UnbondForm = () => {
 
   const handleStepClick = (stepIndex: number) => {
     const step = UN_BOND_FORM_STEPS[stepIndex]
+    // biome-ignore lint/suspicious/noNonNullAssertedOptionalChain: no need
     bondForm.setValue('redeemFormSubStep', step.subSteps?.[0]!)
     if (step) {
       bondForm.setValue('redeemFormStep', step.name)

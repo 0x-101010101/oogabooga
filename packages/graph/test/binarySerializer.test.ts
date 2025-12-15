@@ -248,7 +248,7 @@ describe('Binary Serialization', () => {
 
     it('float64 Fail', () => {
       const testValues = [
-        0x2a3b49876543210c5d,
+        0x2a3b49876543210c5dn,
         1234567890123456789012345678901234567890n,
       ]
       const expectedValues = [779035345686326400000, 1.2345678901234568e39]
@@ -347,7 +347,7 @@ describe('Binary Serialization', () => {
 
     it('str16UTF8 Fail', () => {
       const testValues = [
-        0x2a3b49876543210c5d,
+        0x2a3b49876543210c5dn,
         1234567890123456789012345678901234567890n,
       ]
       const expectedValues = [
@@ -387,7 +387,7 @@ describe('Binary Serialization', () => {
 
     it('str16UTF16 Fail', () => {
       const testValues = [
-        0x2a3b49876543210c5d,
+        0x2a3b49876543210c5dn,
         1234567890123456789012345678901234567890n,
       ]
       const expectedValues = [
@@ -427,7 +427,7 @@ describe('Binary Serialization', () => {
 
     it('address Fail', () => {
       const testValues = [
-        0x2a3b49876543210c5d,
+        0x2a3b49876543210c5dn,
         1234567890123456789012345678901234567890n,
       ]
       const expectedValues = [

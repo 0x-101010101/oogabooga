@@ -150,6 +150,7 @@ export class HoneySwapRPoolV2 extends RPool {
     if (
       isAddressEqual(
         getAddress(this.token0.address),
+        // biome-ignore lint/suspicious/noNonNullAssertedOptionalChain: TODO: to be fixed
         getAddress(Object.values(this.assetRelativeCaps)[0]?.refCollateral!),
       )
     ) {

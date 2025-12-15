@@ -152,11 +152,13 @@ const BondOogaForm = ({
     if (type === 'bond') {
       bondForm.setValue(
         'bondFormSubStep',
+        // biome-ignore lint/suspicious/noNonNullAssertedOptionalChain: no need
         BOND_FORM_STEPS[0].subSteps?.[subStep]!,
       )
     } else if (type === 'unbond') {
       bondForm.setValue(
         'redeemFormSubStep',
+        // biome-ignore lint/suspicious/noNonNullAssertedOptionalChain: no need
         UN_BOND_FORM_STEPS[1].subSteps?.[subStep]!,
       )
     }

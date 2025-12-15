@@ -89,10 +89,10 @@ export class WoofiPoolCore {
     const amountInBigInt = BigInt(Math.floor(amountIn))
 
     if (
-      this.tokenStates[index0]?.reserve! +
+      token0State.reserve +
         amountInBigInt +
         BigInt(Math.floor(this.currentFlow[index0]!)) >
-      this.tokenStates[index0]?.capBal!
+      token0State.capBal!
     ) {
       throw new WooFiError(this.uniqueID(), 'WOOFiSwapLib: CapExceeded')
     }
@@ -135,10 +135,10 @@ export class WoofiPoolCore {
     }
 
     if (
-      this.tokenStates[index0]?.reserve! +
+      token0State.reserve +
         BigInt(Math.floor(amountIn)) +
         BigInt(Math.floor(this.currentFlow[index0]!)) >
-      this.tokenStates[index0]?.capBal!
+      token0State.capBal
     ) {
       throw new WooFiError(this.uniqueID(), 'WOOFiSwapLib: CapExceeded')
     }

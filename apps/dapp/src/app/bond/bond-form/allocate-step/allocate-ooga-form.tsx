@@ -90,12 +90,15 @@ const AllocateOogaForm = ({
     if (type === 'unAllocate') return
 
     if (debouncedBondButtonText === 'Approve token')
+      // biome-ignore lint/suspicious/noNonNullAssertedOptionalChain: no need
       bondForm.setValue('bondFormSubStep', BOND_FORM_STEPS[1].subSteps?.[0]!)
 
     if (debouncedBondButtonText === 'Approve allocation')
+      // biome-ignore lint/suspicious/noNonNullAssertedOptionalChain: no need
       bondForm.setValue('bondFormSubStep', BOND_FORM_STEPS[1].subSteps?.[1]!)
 
     if (debouncedBondButtonText === 'Allocate')
+      // biome-ignore lint/suspicious/noNonNullAssertedOptionalChain: no need
       bondForm.setValue('bondFormSubStep', BOND_FORM_STEPS[1].subSteps?.[2]!)
   }, [debouncedBondButtonText, type])
 

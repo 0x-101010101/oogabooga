@@ -42,11 +42,13 @@ const BondForm = () => {
     bondForm.setValue('styledTokenAmount', '')
     bondForm.setValue('styledTokenAmount', '')
     bondForm.setValue('tokenAmount', '')
+    // biome-ignore lint/suspicious/noNonNullAssertedOptionalChain: no need
     bondForm.setValue('bondFormSubStep', BOND_FORM_STEPS[0].subSteps?.[0]!)
   }, [bondFormStep])
 
   const handleStepClick = (stepIndex: number) => {
     const step = BOND_FORM_STEPS[stepIndex]
+    // biome-ignore lint/suspicious/noNonNullAssertedOptionalChain: no need
     bondForm.setValue('bondFormSubStep', step.subSteps?.[0]!)
     if (step) {
       bondForm.setValue('bondFormStep', step.name)
