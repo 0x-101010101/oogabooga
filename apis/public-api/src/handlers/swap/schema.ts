@@ -69,10 +69,10 @@ const routerParams = t.Object({
     example: '0x7f746573743200',
   }),
   executor: tAddress(),
-  referralCode: t.Numeric({
+  referralCode: t.Number({
     example: 1,
   }),
-  value: t.Optional(tBigIntAmount()),
+  value: tBigIntAmount(),
 })
 
 const routeResponse = t.Array(
@@ -160,21 +160,6 @@ const tradeMetadata = (options?: ObjectOptions) =>
 
 export const swapResponse = t.Union(
   [
-    t.Composite(
-      [
-        tradeMetadata(),
-        t.Object({
-          hasExecutionParams: t.Literal(true),
-          route: routeResponse,
-          tx: txResponse,
-          routerAddr: tAddress(),
-          routerParams: routerParams,
-        }),
-      ],
-      {
-        title: 'Successful Swap Response with Execution Arguments',
-      },
-    ),
     t.Composite([
       tradeMetadata({
         title: 'Successful Swap Response',
@@ -193,6 +178,21 @@ export const swapResponse = t.Union(
       },
       {
         title: 'No Route Available',
+      },
+    ),
+    t.Composite(
+      [
+        tradeMetadata(),
+        t.Object({
+          hasExecutionParams: t.Literal(true),
+          route: routeResponse,
+          tx: txResponse,
+          routerAddr: tAddress(),
+          routerParams: routerParams,
+        }),
+      ],
+      {
+        title: 'Successful Swap Response with Execution Arguments',
       },
     ),
   ],
