@@ -6,4 +6,4 @@ FROM grafana/grafana-oss:${VERSION}
 # Railway volumes mount with root ownership, default grafana user can't write
 USER root
 
-COPY datasources.prod.yaml /etc/grafana/provisioning/datasources/datasources.yaml
+COPY infra/monitoring/grafana/datasources.prod.yaml /etc/grafana/provisioning/datasources/datasources.yaml
