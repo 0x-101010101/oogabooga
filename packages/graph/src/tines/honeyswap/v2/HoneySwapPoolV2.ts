@@ -88,7 +88,6 @@ export class HoneySwapRPoolV2 extends RPool {
     this.cappedGlobalRedeem = cappedGlobalRedeem
     this.cappedRelative = cappedRelative
     this.polFeeCollectorFeeRate = polFeeCollectorFeeRate
-
     this.mintFee = mintFee
     this.redeemFee = redeemFee
     this.assetRelativeCaps = assetRelativeCaps
@@ -145,35 +144,37 @@ export class HoneySwapRPoolV2 extends RPool {
   }
 
   public isCappedRelative(amount: bigint) {
-    const vaultRelativeCapStates = Object.entries(this.assetRelativeCaps)
+    const honeyToken = getAddress(this.token0.address)
+    const honeyPoolAssetCapInfo = this.assetRelativeCaps[honeyToken]
 
     if (
-      isAddressEqual(
-        getAddress(this.token0.address),
-        // biome-ignore lint/suspicious/noNonNullAssertedOptionalChain: TODO: to be fixed
-        getAddress(Object.values(this.assetRelativeCaps)[0]?.refCollateral!),
-      )
+      !honeyPoolAssetCapInfo ||
+      !isAddressEqual(honeyPoolAssetCapInfo.refCollateral, honeyToken)
     ) {
-      for (const [asset, state] of vaultRelativeCapStates) {
-        const refCollateral = state.refCollateral as Address
+      return true
+    }
 
-        if (asset === this.token0.address) {
-          continue
-        }
-        if (isAddressEqual(getAddress(asset), getAddress(refCollateral))) {
-          continue
-        }
+    for (const [asset, state] of Object.entries(this.assetRelativeCaps)) {
+      const assetAddress = getAddress(asset)
+      const refCollateralAddress = getAddress(state.refCollateral)
 
-        const balance = state.balance
-        const refBalance = state.refBalance
+      if (
+        isAddressEqual(assetAddress, honeyToken) ||
+        isAddressEqual(assetAddress, refCollateralAddress)
+      ) {
+        continue
+      }
 
-        if (refBalance === BigInt(0)) {
-          if (balance === BigInt(0)) continue
-          return false
-        }
+      const { balance, refBalance } = state
 
-        const weight = (balance * BigInt(1e18)) / (refBalance - amount)
-        if (!(weight <= state.relativeCap)) return false
+      if (refBalance === BigInt(0)) {
+        if (balance === BigInt(0)) continue
+        return false
+      }
+
+      const weight = (balance * BigInt(1e18)) / (refBalance - amount)
+      if (weight > state.relativeCap) {
+        return false
       }
     }
     return true
