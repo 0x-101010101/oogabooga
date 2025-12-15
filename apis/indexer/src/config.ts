@@ -42,7 +42,7 @@ export const {
   CHAIN_ID: z.coerce.number().pipe(zIndexerSupportedChainIds),
   TWITTER_TOKEN: z.string(),
   PONDER_SCHEMA_ID: z.string(),
-  OTEL_EXPORTER_OTLP_ENDPOINT: z.url(),
+  OTEL_EXPORTER_OTLP_ENDPOINT: z.url().optional(),
 })
 
 export type IndexerSupportedChainIds = z.infer<typeof zIndexerSupportedChainIds>

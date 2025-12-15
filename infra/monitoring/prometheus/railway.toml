@@ -1,0 +1,15 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "infra/monitoring/prometheus/Dockerfile"
+watchPatterns = [
+    "infra/monitoring/prometheus/**",
+]
+
+[deploy]
+numReplicas = 1
+healthcheckPath = "/-/healthy"
+healthcheckTimeout = 100
+sleepApplication = false
+restartPolicyType = "ALWAYS"
+restartPolicyMaxRetries = 10
+region = "europe-west4"

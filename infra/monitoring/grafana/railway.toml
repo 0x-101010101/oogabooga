@@ -1,0 +1,15 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "infra/monitoring/grafana/Dockerfile"
+watchPatterns = [
+    "infra/monitoring/grafana/**",
+]
+
+[deploy]
+numReplicas = 1
+healthcheckPath = "/api/health"
+healthcheckTimeout = 100
+sleepApplication = false
+restartPolicyType = "ALWAYS"
+restartPolicyMaxRetries = 10
+region = "europe-west4"

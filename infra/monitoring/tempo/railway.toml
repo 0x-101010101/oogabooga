@@ -1,13 +1,13 @@
 [build]
 builder = "DOCKERFILE"
-dockerfilePath = "infra/monitoring/Dockerfile.alloy"
+dockerfilePath = "infra/monitoring/tempo/Dockerfile"
 watchPatterns = [
-    "infra/monitoring/**",
+    "infra/monitoring/tempo/**",
 ]
 
 [deploy]
 numReplicas = 1
-healthcheckPath = "/-/ready"
+healthcheckPath = "/ready"
 healthcheckTimeout = 100
 sleepApplication = false
 restartPolicyType = "ALWAYS"

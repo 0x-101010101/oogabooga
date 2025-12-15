@@ -47,7 +47,7 @@ export const {
   NUM_WORKERS: z.coerce.number().min(1).int(),
   ENABLE_POOL_WATCHING: zBoolean({ defaultValue: false }),
   BROADCAST_URL: z.url(),
-  OTEL_EXPORTER_OTLP_ENDPOINT: z.url(),
+  OTEL_EXPORTER_OTLP_ENDPOINT: z.url().optional(),
 })
 
 export const workerPath =

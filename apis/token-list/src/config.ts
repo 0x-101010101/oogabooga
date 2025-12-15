@@ -13,7 +13,7 @@ export const {
   OTEL_EXPORTER_OTLP_ENDPOINT,
 } = getEnvVarsWithBase({
   CORE_DB_URL: z.url(),
-  OTEL_EXPORTER_OTLP_ENDPOINT: z.url(),
+  OTEL_EXPORTER_OTLP_ENDPOINT: z.url().optional(),
   PORT: zPort(82),
 })
 

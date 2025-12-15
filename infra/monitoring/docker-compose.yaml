@@ -1,10 +1,19 @@
+# Local Development Monitoring Stack
+# Usage: docker compose up -d
+#
+# Services:
+#   - Tempo (traces) - http://localhost:3200
+#   - Prometheus (metrics) - http://localhost:9090
+#   - Grafana (visualization) - http://localhost:3000
+#   - Alloy (OTEL collector) - http://localhost:12345, OTLP: 4317/4318
+
 services:
   tempo:
     image: grafana/tempo:2.6.1
-    command: [ "-config.file=/etc/tempo.yaml" ]
+    command: ["-config.file=/etc/tempo.yaml"]
     user: "10001:10001"
     volumes:
-      - ./tempo-config.yaml:/etc/tempo.yaml:ro
+      - ./local/tempo.yaml:/etc/tempo.yaml:ro
       - tempo-data:/var/tempo
     ports:
       - "3200:3200"
@@ -29,7 +38,7 @@ services:
       - --web.enable-lifecycle
       - --web.enable-remote-write-receiver
     volumes:
-      - ./prometheus-config.yml:/etc/prometheus/prometheus.yml:ro
+      - ./local/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
     ports:
       - "9090:9090"
@@ -49,7 +58,7 @@ services:
       - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
     volumes:
       - grafana-data:/var/lib/grafana
-      - ./grafana-datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
+      - ./local/grafana-datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
     ports:
       - "3000:3000"
     networks:
@@ -69,7 +78,7 @@ services:
     image: grafana/alloy:v1.5.1
     command: run --server.http.listen-addr=0.0.0.0:12345 --storage.path=/var/lib/alloy/data /etc/alloy/config.alloy
     volumes:
-      - ./config.alloy:/etc/alloy/config.alloy:ro
+      - ./local/alloy.config:/etc/alloy/config.alloy:ro
       - alloy-data:/var/lib/alloy/data
     ports:
       - "12345:12345"

@@ -1,0 +1,15 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "infra/monitoring/alloy/Dockerfile"
+watchPatterns = [
+    "infra/monitoring/alloy/**",
+]
+
+[deploy]
+numReplicas = 1
+healthcheckPath = "/-/ready"
+healthcheckTimeout = 100
+sleepApplication = false
+restartPolicyType = "ALWAYS"
+restartPolicyMaxRetries = 10
+region = "europe-west4"

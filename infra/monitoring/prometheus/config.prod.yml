@@ -1,0 +1,27 @@
+# Prometheus Production Configuration
+# Minimal config - Prometheus primarily receives data via remote_write from Alloy/Tempo
+# Scrape configs can be added for services that expose /metrics endpoints
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'oogabooga-prod'
+
+# Scrape Prometheus itself for health metrics
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Scrape Alloy metrics if deployed in same Railway project
+  # Uncomment and update if needed:
+  # - job_name: 'alloy'
+  #   static_configs:
+  #     - targets: ['grafana-alloy.railway.internal:12345']
+
+  # Scrape Tempo metrics if deployed in same Railway project
+  # Uncomment and update if needed:
+  # - job_name: 'tempo'
+  #   static_configs:
+  #     - targets: ['tempo.railway.internal:3200']

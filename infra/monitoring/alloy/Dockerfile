@@ -1,6 +1,6 @@
 FROM grafana/alloy:v1.5.1
 
-COPY infra/monitoring/config.alloy.prod /etc/alloy/config.alloy
+COPY infra/monitoring/alloy/config.prod.alloy /etc/alloy/config.alloy
 
 # Expose OTLP ports
 # 4317 - OTLP gRPC

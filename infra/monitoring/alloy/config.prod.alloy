@@ -1,3 +1,13 @@
+// Grafana Alloy Production Configuration
+//
+// Required env vars:
+//   PROMETHEUS_REMOTE_WRITE_URL - e.g., http://prometheus.railway.internal:9090/api/v1/write
+//   TEMPO_OTLP_ENDPOINT - e.g., tempo.railway.internal:4317 (NO scheme prefix!)
+//
+// Optional env vars:
+//   LOG_LEVEL - default: info
+
+// OTLP Receiver - accepts traces and metrics from applications
 otelcol.receiver.otlp "default" {
 	grpc {
 		endpoint = "0.0.0.0:4317"
@@ -13,6 +23,7 @@ otelcol.receiver.otlp "default" {
 	}
 }
 
+// Batch processor - improves efficiency by batching telemetry
 otelcol.processor.batch "default" {
 	timeout         = "5s"
 	send_batch_size = 1000
@@ -23,21 +34,21 @@ otelcol.processor.batch "default" {
 	}
 }
 
+// Prometheus exporter - converts OTLP metrics to Prometheus format
 otelcol.exporter.prometheus "default" {
 	forward_to = [prometheus.remote_write.default.receiver]
 }
 
+// Prometheus remote write - sends metrics to Prometheus
+// No auth needed for Railway internal networking
 prometheus.remote_write "default" {
 	endpoint {
 		url = env("PROMETHEUS_REMOTE_WRITE_URL")
-
-		basic_auth {
-			username = env("PROMETHEUS_USERNAME")
-			password = env("PROMETHEUS_PASSWORD")
-		}
 	}
 }
 
+// OTLP exporter for Tempo - sends traces
+// No auth needed for Railway internal networking
 otelcol.exporter.otlp "tempo" {
 	client {
 		endpoint = env("TEMPO_OTLP_ENDPOINT")
@@ -49,6 +60,7 @@ otelcol.exporter.otlp "tempo" {
 	}
 }
 
+// Logging configuration
 logging {
 	level  = coalesce(env("LOG_LEVEL"), "info")
 	format = "logfmt"
