@@ -1,20 +1,9 @@
-FROM grafana/grafana:11.3.1
+ARG VERSION=11.3.1
 
-# Environment variables for configuration
-# These can be overridden at runtime via Railway env vars
-ENV GF_PATHS_PROVISIONING=/etc/grafana/provisioning
-ENV GF_AUTH_ANONYMOUS_ENABLED=false
-ENV GF_SERVER_ROOT_URL=%(protocol)s://%(domain)s/
+FROM grafana/grafana-oss:${VERSION}
 
-# Create provisioning directories
+# USER root required if mounting volume at /var/lib/grafana
+# Railway volumes mount with root ownership, default grafana user can't write
 USER root
-RUN mkdir -p /etc/grafana/provisioning/datasources /etc/grafana/provisioning/dashboards
-USER grafana
 
-# Copy production datasources config
-COPY --chown=grafana:root infra/monitoring/grafana/datasources.prod.yaml /etc/grafana/provisioning/datasources/datasources.yaml
-
-# Expose Grafana port
-EXPOSE 3000
-
-# Default entrypoint from base image handles startup
+COPY infra/monitoring/grafana/datasources.prod.yaml /etc/grafana/provisioning/datasources/datasources.yaml
