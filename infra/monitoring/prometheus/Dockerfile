@@ -5,7 +5,7 @@ FROM prom/prometheus:${VERSION}
 # Run as root for Railway volume permissions (template uses docker-compose user: root)
 USER root
 
-COPY infra/monitoring/prometheus/config.prod.yml /etc/prometheus/prometheus.yml
+COPY config.prod.yml /etc/prometheus/prometheus.yml
 
 CMD ["--config.file=/etc/prometheus/prometheus.yml", \
      "--storage.tsdb.path=/prometheus", \
