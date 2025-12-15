@@ -20,6 +20,7 @@ const tokenListResponse = t.Array(
             'https://artio-static-asset-public.s3.ap-southeast-1.amazonaws.com/assets/honey.png',
         }),
       ),
+      tags: t.Array(t.String()),
     },
     { title: 'Token' },
   ),
@@ -50,6 +51,7 @@ const app = new Elysia({
         decimals: token.decimals,
         tokenURI: token.tokenURI,
         address: token.address,
+        tags: token.tags ?? [],
       }
     })
   },
