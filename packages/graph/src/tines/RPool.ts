@@ -53,6 +53,29 @@ export abstract class RPool {
     this.reserve1 = reserve1
   }
 
+  getBaseSerializableValues(): {
+    address: Address
+    token0: RToken
+    token1: RToken
+    fee: number
+    reserve0: bigint
+    reserve1: bigint
+    swapGasCostBuy: number
+    swapGasCostSell: number
+  } {
+    return {
+      address: this.address,
+      token0: this.token0,
+      token1: this.token1,
+      // TODO: remove fields below as they are not always used
+      fee: this.fee,
+      reserve0: this.reserve0,
+      reserve1: this.reserve1,
+      swapGasCostBuy: this.swapGasCostBuy,
+      swapGasCostSell: this.swapGasCostSell,
+    }
+  }
+
   updateReserves(res0: bigint, res1: bigint) {
     this.reserve0 = res0
     this.reserve1 = res1

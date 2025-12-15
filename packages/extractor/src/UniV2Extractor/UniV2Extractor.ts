@@ -763,16 +763,16 @@ export class UniV2Extractor {
       }
     }
 
-    const pool = new ConstantProductRPool(
-      args.address,
-      t0.toRToken,
-      t1.toRToken,
-      actualFee,
-      args.reserve0,
-      args.reserve1,
-      args.factory.buyGasCost,
-      args.factory.sellGasCost,
-    )
+    const pool = new ConstantProductRPool({
+      address: args.address,
+      token0: t0.toRToken,
+      token1: t1.toRToken,
+      fee: actualFee,
+      reserve0: args.reserve0,
+      reserve1: args.reserve1,
+      swapGasCostBuy: args.factory.buyGasCost,
+      swapGasCostSell: args.factory.sellGasCost,
+    })
     const poolState: PoolState = {
       status: PoolStatus.ValidPool,
       poolCode: new ConstantProductPoolCode<UniV2SupportedChainIds>(

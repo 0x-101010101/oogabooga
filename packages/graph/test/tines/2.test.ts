@@ -20,26 +20,26 @@ it('token0 = token1', () => {
     symbol: 'TOKEN1',
     decimals: 18,
   }
-  const pool1 = new ConstantProductRPool(
-    '0x253029F0D3593Afd4187500F1CB243F1EceaABAB',
+  const pool1 = new ConstantProductRPool({
+    address: '0x253029F0D3593Afd4187500F1CB243F1EceaABAB',
     token0,
     token1,
-    0.003,
-    BigInt(1e6),
-    BigInt(1e12),
-    0,
-    0,
-  )
-  const pool2 = new ConstantProductRPool(
-    '0x253029F0D3593Afd4187500F1CB243F1EceaABAB',
+    fee: 0.003,
+    reserve0: BigInt(1e6),
+    reserve1: BigInt(1e12),
+    swapGasCostBuy: 0,
+    swapGasCostSell: 0,
+  })
+  const pool2 = new ConstantProductRPool({
+    address: '0x253029F0D3593Afd4187500F1CB243F1EceaABAB',
     token0,
     token1,
-    0.003,
-    BigInt(1e6),
-    BigInt(1e12),
-    0,
-    0,
-  )
+    fee: 0.003,
+    reserve0: BigInt(1e6),
+    reserve1: BigInt(1e12),
+    swapGasCostBuy: 0,
+    swapGasCostSell: 0,
+  })
   const res = findMultiRouteExactIn(
     token0,
     token0,

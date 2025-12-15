@@ -134,7 +134,7 @@ import {
 import { OpenStatePoolCode } from './pool-codes/OpenStatePool.js'
 import { UniV3DirectionalFeesPoolCode } from './pool-codes/UniV3Pool.js'
 
-enum PoolTypeIndex {
+export enum PoolTypeIndex {
   Bridge = 0,
   Classic = 1,
   Concentrated = 2,
@@ -254,16 +254,8 @@ export function serializePoolsBinary(
     try {
       if (pc instanceof ConstantProductPoolCode) {
         const p = pc.pool as ConstantProductRPool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.Classic)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.uint24(Math.floor(p.fee * FEE_FRACTIONS)) // can be optimized - usually 0.003
-        stream.bigUInt(p.reserve0, p.address, 'res0')
-        stream.bigUInt(p.reserve1, p.address, 'res1')
-        stream.uint24(p.swapGasCostBuy)
-        stream.uint24(p.swapGasCostSell)
+        const liquidityProvider = pc.liquidityProvider
+        p.serialize({ stream, tokenIndex, liquidityProvider })
       } else if (pc instanceof BrownFiPoolCode) {
         const p = pc.pool as BrownFiRPool
         stream.str16(pc.liquidityProvider)
@@ -1183,15 +1175,20 @@ export function deserializePoolsBinary(
   const poolsNum = stream.uint24()
   const pools: PoolCode[] = new Array(poolsNum)
   for (let i = 0, j = 0; j < poolsNum; j++) {
-    const liquidityProvider = stream.str16()
+    const liquidityProvider = stream.str16() as ChainLiquidityProviders<ChainId>
     const poolType = stream.uint8() as PoolTypeIndex
     switch (poolType) {
-      case PoolTypeIndex.Classic:
+      case PoolTypeIndex.Classic: {
         pools[i++] = new ConstantProductPoolCode(
-          readCPRPool(stream, tokensArray),
-          liquidityProvider as ChainLiquidityProviders<ChainId>,
+          ConstantProductRPool.deserialize({
+            stream,
+            tokensArray,
+            liquidityProvider,
+          }),
+          liquidityProvider,
         )
         break
+      }
       case PoolTypeIndex.Concentrated:
         pools[i++] = new UniV3PoolCode(
           readUniV3Pool(stream, tokensArray),
@@ -1440,30 +1437,6 @@ export function deserializePoolsBinary(
   }
 
   return { pools, blockNumber, gasPrice, extraData, finish: stream.position }
-}
-
-function readCPRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): ConstantProductRPool {
-  const address = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-  const fee = stream.uint24() / FEE_FRACTIONS
-  const reserve0 = stream.bigUInt()
-  const reserve1 = stream.bigUInt()
-  const swapGasCostSell = stream.uint24()
-  const swapGasCostBuy = stream.uint24()
-  return new ConstantProductRPool(
-    address,
-    token0,
-    token1,
-    fee,
-    reserve0,
-    reserve1,
-    swapGasCostBuy,
-    swapGasCostSell,
-  )
 }
 
 function readBrownFiPool(

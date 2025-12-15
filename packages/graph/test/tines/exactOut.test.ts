@@ -36,16 +36,18 @@ function getPool(
   fee = 0.003,
   imbalance = 0,
 ) {
-  return new ConstantProductRPool(
-    `pool-${t0}-${t1}-${reserve}-${fee}` as Address,
-    { ...tokens[t0] },
-    { ...tokens[t1] },
+  return new ConstantProductRPool({
+    address: `pool-${t0}-${t1}-${reserve}-${fee}` as Address,
+    token0: { ...tokens[t0] },
+    token1: { ...tokens[t1] },
     fee,
-    getBigInt(reserve),
-    getBigInt(Math.round(reserve / (price[t1] / price[t0]) - imbalance)),
-    0,
-    0,
-  )
+    reserve0: getBigInt(reserve),
+    reserve1: getBigInt(
+      Math.round(reserve / (price[t1] / price[t0]) - imbalance),
+    ),
+    swapGasCostBuy: 0,
+    swapGasCostSell: 0,
+  })
 }
 
 // ====================== Env 1 ==================

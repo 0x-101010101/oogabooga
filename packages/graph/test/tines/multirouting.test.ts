@@ -41,16 +41,18 @@ function getPool(
   fee = 0.003,
   imbalance = 0,
 ) {
-  return new ConstantProductRPool(
-    `pool-${t0}-${t1}-${reserve}-${fee}` as Address,
-    { ...tokens[t0] },
-    { ...tokens[t1] },
+  return new ConstantProductRPool({
+    address: `pool-${t0}-${t1}-${reserve}-${fee}` as Address,
+    token0: { ...tokens[t0] },
+    token1: { ...tokens[t1] },
     fee,
-    getBigInt(reserve),
-    getBigInt(Math.round(reserve / (price[t1] / price[t0]) - imbalance)),
-    0,
-    0,
-  )
+    reserve0: getBigInt(reserve),
+    reserve1: getBigInt(
+      Math.round(reserve / (price[t1] / price[t0]) - imbalance),
+    ),
+    swapGasCostBuy: 0,
+    swapGasCostSell: 0,
+  })
 }
 
 // ====================== Env 1 ==================
@@ -213,16 +215,16 @@ describe('Multirouting for bridge topology', () => {
       WNATIVE,
       4 * 1e6,
       [
-        new ConstantProductRPool(
-          '0x83a19C45358De3611cf297969AEDf8E5Ba7E10FB',
-          USDC,
-          WNATIVE,
-          0.003,
-          879752148n,
-          227627092068744941n,
-          0,
-          0,
-        ),
+        new ConstantProductRPool({
+          address: '0x83a19C45358De3611cf297969AEDf8E5Ba7E10FB',
+          token0: USDC,
+          token1: WNATIVE,
+          fee: 0.003,
+          reserve0: 879752148n,
+          reserve1: 227627092068744941n,
+          swapGasCostBuy: 0,
+          swapGasCostSell: 0,
+        }),
       ],
       WNATIVE,
       defaultRouterConfig,

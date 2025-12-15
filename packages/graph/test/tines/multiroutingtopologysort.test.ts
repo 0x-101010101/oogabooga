@@ -26,16 +26,16 @@ function createTopology(t: Topology): [Graph, Vertice, Vertice] {
   }
   const bn = getBigInt(1e6)
   const pools = t[1].map((e, i) => {
-    return new ConstantProductRPool(
-      `${i}` as Address,
-      tokens[e[0] as number] as RToken,
-      tokens[e[1] as number] as RToken,
-      0.003,
-      bn,
-      bn,
-      0,
-      0,
-    )
+    return new ConstantProductRPool({
+      address: `${i}` as Address,
+      token0: tokens[e[0] as number] as RToken,
+      token1: tokens[e[1] as number] as RToken,
+      fee: 0.003,
+      reserve0: bn,
+      reserve1: bn,
+      swapGasCostBuy: 0,
+      swapGasCostSell: 0,
+    })
   })
   const g = new Graph(
     pools,
@@ -83,16 +83,16 @@ function createCorrectTopology(
   }
   const bn = getBigInt(1e6)
   const pools = t[1].map((e, i) => {
-    return new ConstantProductRPool(
-      `${i}` as Address,
-      tokens[e[0] as number] as RToken,
-      tokens[e[1] as number] as RToken,
-      0.003,
-      bn,
-      bn,
-      0,
-      0,
-    )
+    return new ConstantProductRPool({
+      address: `${i}` as Address,
+      token0: tokens[e[0] as number] as RToken,
+      token1: tokens[e[1] as number] as RToken,
+      fee: 0.003,
+      reserve0: bn,
+      reserve1: bn,
+      swapGasCostBuy: 0,
+      swapGasCostSell: 0,
+    })
   })
   const g = new Graph(
     pools,

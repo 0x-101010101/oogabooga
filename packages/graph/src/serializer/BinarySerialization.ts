@@ -2,6 +2,9 @@ import { zBigInt } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import { type Address, type Hex, hexToBigInt, numberToHex } from 'viem'
+import type { RToken } from '../tines/types'
+
+export type ArrayLengthType = 'uint8' | 'uint16' | 'uint24' | 'uint32'
 
 const MAX_BYTE2_VALUE = (1 << 16) - 1
 const MAX_BYTE3_VALUE = (1 << 24) - 1
@@ -250,6 +253,26 @@ export class BinWriteStream {
     this.data[position] = value % 256
     this.data[position + 1] = value / 256
   }
+
+  bool(value: boolean) {
+    this.uint8(value ? 1 : 0)
+  }
+
+  tokenIndex(index: number) {
+    this.uint24(index)
+  }
+
+  token(tokenIndexMap: Map<string, number>, tokenOrAddress: RToken | string) {
+    const address =
+      typeof tokenOrAddress === 'string'
+        ? tokenOrAddress
+        : tokenOrAddress.address
+    const index = tokenIndexMap.get(address)
+    if (index === undefined) {
+      throw new Error(`Serialization error: token not found ${address}`)
+    }
+    this.tokenIndex(index)
+  }
 }
 
 export class BinReadStream {
@@ -393,5 +416,24 @@ export class BinReadStream {
     return `0x${textDecoder.decode(
       this.data.subarray(this.position - 40, this.position),
     )}`
+  }
+
+  bool(): boolean {
+    return this.uint8() > 0
+  }
+
+  tokenIndex(): number {
+    return this.uint24()
+  }
+
+  token(tokensArray: RToken[]): RToken {
+    const index = this.tokenIndex()
+    const token = tokensArray[index]
+    if (!token) {
+      throw new Error(
+        `Deserialization error: token index ${index} out of bounds`,
+      )
+    }
+    return token
   }
 }

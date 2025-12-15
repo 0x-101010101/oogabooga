@@ -71,16 +71,16 @@ export class VelodromePoolCode extends PoolCode<
     }
 
     return new VelodromePoolCode(
-      new ConstantProductRPool(
-        state.address,
-        state.token0,
-        state.token1,
-        state.fee,
-        state.reserve0,
-        state.reserve1,
-        state.buyGasCost,
-        state.sellGasCost,
-      ),
+      new ConstantProductRPool({
+        address: state.address,
+        token0: state.token0,
+        token1: state.token1,
+        fee: state.fee,
+        reserve0: state.reserve0,
+        reserve1: state.reserve1,
+        swapGasCostBuy: state.buyGasCost,
+        swapGasCostSell: state.sellGasCost,
+      }),
       state.liquidityProvider,
     )
   }

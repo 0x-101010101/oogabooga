@@ -2,39 +2,86 @@ import { logger } from '@oogabooga/core/logger'
 import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import { abs } from '../math/index.js'
+import { PoolTypeIndex } from '../router/PoolBinarySerialization.js'
+import {
+  deserializeToPoolSchema,
+  serializeFromPoolSchema,
+} from '../serializer/SerialisationHelpers.js'
+import {
+  createPoolSchema,
+  type InferConfigFromSchema,
+} from '../serializer/schema/PoolSchemaBuilder.js'
+import type {
+  DeserializationContext,
+  SerializationContext,
+} from '../serializer/types.js'
 import { computeHybridLiquidity } from './functions/index.js'
 import { RPool, TYPICAL_MINIMAL_LIQUIDITY } from './RPool.js'
 import { PoolType, type RToken } from './types'
-
 import { getBigInt, revertPositive } from './Utils.js'
+
+export const FEE_FRACTIONS = 10_000_000
+export const SMALL_FEE_FRACTION = 10_000
+
+const constantProductSchema = createPoolSchema({
+  address: { type: 'address' },
+  token0: { type: 'token' },
+  token1: { type: 'token' },
+  fee: { type: 'uint24_univ2' },
+  reserve0: { type: 'bigUInt' },
+  reserve1: { type: 'bigUInt' },
+  swapGasCostBuy: { type: 'uint24' },
+  swapGasCostSell: { type: 'uint24' },
+} as const)
 
 export class ConstantProductRPool extends RPool {
   reserve0Number: number
   reserve1Number: number
 
-  constructor(
-    address: Address,
-    token0: RToken,
-    token1: RToken,
-    fee: number,
-    reserve0: bigint,
-    reserve1: bigint,
-    buyGasCost: number,
-    sellGasCost: number,
-  ) {
+  static readonly schema = {
+    poolTypeIndex: PoolTypeIndex.Classic,
+    fields: constantProductSchema,
+  }
+
+  constructor(public cfg: InferConfigFromSchema<typeof constantProductSchema>) {
     super(
-      address,
-      token0,
-      token1,
-      fee,
-      reserve0,
-      reserve1,
+      cfg.address,
+      cfg.token0,
+      cfg.token1,
+      cfg.fee,
+      cfg.reserve0,
+      cfg.reserve1,
       TYPICAL_MINIMAL_LIQUIDITY,
-      buyGasCost,
-      sellGasCost,
+      cfg.swapGasCostBuy,
+      cfg.swapGasCostSell,
     )
-    this.reserve0Number = Number(reserve0 || '0')
-    this.reserve1Number = Number(reserve1 || '0')
+
+    this.reserve0Number = Number(cfg.reserve0 || '0')
+    this.reserve1Number = Number(cfg.reserve1 || '0')
+  }
+
+  readonly serializationSchema = ConstantProductRPool.schema
+
+  getSerializableValues(): InferConfigFromSchema<typeof constantProductSchema> {
+    return {
+      ...this.getBaseSerializableValues(),
+      // Add more custom fields below
+    }
+  }
+
+  serialize(ctx: SerializationContext) {
+    const schema = this.serializationSchema
+    const values = this.getSerializableValues()
+
+    ctx.stream.str16(ctx.liquidityProvider)
+    ctx.stream.uint8(schema.poolTypeIndex)
+
+    serializeFromPoolSchema(ctx, schema.fields, values)
+  }
+
+  static deserialize(ctx: DeserializationContext) {
+    const cfg = deserializeToPoolSchema(ctx, constantProductSchema)
+    return new ConstantProductRPool(cfg)
   }
 
   override updateReserves(res0: bigint, res1: bigint) {
@@ -42,6 +89,9 @@ export class ConstantProductRPool extends RPool {
     this.reserve0Number = Number(res0)
     this.reserve1 = res1
     this.reserve1Number = Number(res1)
+
+    this.cfg.reserve0 = res0
+    this.cfg.reserve1 = res1
   }
 
   updateFee(newFee: number) {
@@ -51,6 +101,7 @@ export class ConstantProductRPool extends RPool {
   addReserves(res0: bigint, res1: bigint): boolean {
     const updatedRes0 = this.reserve0 + res0
     const updatedRes1 = this.reserve1 + res1
+
     if (updatedRes0 < 0n || updatedRes1 < 0n) {
       logger.info('CPP: adding negative reserves', {
         address: this.address,
@@ -64,6 +115,7 @@ export class ConstantProductRPool extends RPool {
       })
       return false
     }
+
     this.updateReserves(updatedRes0, updatedRes1)
     return true
   }
@@ -79,9 +131,11 @@ export class ConstantProductRPool extends RPool {
     const x = direction ? this.reserve0Number : this.reserve1Number
     const y = direction ? this.reserve1Number : this.reserve0Number
     const out = (y * amountIn) / (x / (1 - this.fee) + amountIn)
+
     if (y - out < this.minLiquidity) {
       throw new LowLiquidityError('CP', 'Low liquidity')
     }
+
     return {
       out,
       gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
@@ -91,9 +145,9 @@ export class ConstantProductRPool extends RPool {
   override calcOutByInReal(amountIn: number, direction: boolean): number {
     const x = direction ? this.reserve0Number : this.reserve1Number
     const y = direction ? this.reserve1Number : this.reserve0Number
-    const amountInWithoutFee = Math.floor(amountIn * (1 - this.fee) * 1000) // rounding of amount without fee
+    const amountInWithoutFee = Math.floor(amountIn * (1 - this.fee) * 1000)
     const out = (y * amountInWithoutFee) / (x * 1000 + amountInWithoutFee)
-    return Math.floor(out) // rounding of output
+    return Math.floor(out)
   }
 
   calcInByOut(
@@ -102,14 +156,16 @@ export class ConstantProductRPool extends RPool {
   ): { inp: number; gasSpent: number } {
     const x = direction ? this.reserve0Number : this.reserve1Number
     const y = direction ? this.reserve1Number : this.reserve0Number
-    if (y - amountOut < this.minLiquidity)
-      // not possible swap
+
+    if (y - amountOut < this.minLiquidity) {
       return {
         inp: Number.POSITIVE_INFINITY,
         gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
       }
+    }
 
     const input = (x * amountOut) / (1 - this.fee) / (y - amountOut)
+
     return {
       inp: input,
       gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
@@ -141,7 +197,7 @@ export class ConstantProductRPool extends RPool {
     const y = direction ? this.reserve1Number : this.reserve0Number
     const oneMinusFee = takeFeeIntoAccount ? 1 - this.fee : 1
     const xf = x / oneMinusFee
-    return Math.sqrt(y * xf * price) - xf // TODO: or y*xf/price ???
+    return Math.sqrt(y * xf * price) - xf
   }
 
   getLiquidity() {
@@ -179,39 +235,14 @@ export class HybridRPool extends RPool {
   }
 
   computeLiquidity(): bigint {
-    if (this.D !== 0n) return this.D // already calculated
-
+    if (this.D !== 0n) return this.D
     const r0 = this.reserve0
     const r1 = this.reserve1
-
     return computeHybridLiquidity(r0, r1, this.A)
-    // if (r0 === 0n && r1 === 0n) return 0n
-
-    // const s = r0 + r1
-    // const nA = BigInt(this.A * 2)
-    // let prevD
-    // let D = s
-
-    // for (let i = 0; i < 256; i++) {
-    //   const dP = D.mul(D).div(r0).mul(D).div(r1).div(4)
-    //   prevD = D
-    //   D = nA
-    //     .mul(s)
-    //     .div(this.A_PRECISION)
-    //     .add(dP.mul(2))
-    //     .mul(D)
-    //     .div(nA.div(this.A_PRECISION).sub(1).mul(D).add(dP.mul(3)))
-    //   if (D.sub(prevD).abs().lte(1)) {
-    //     break
-    //   }
-    // }
-    // this.D = D
-    // return D
   }
 
   computeY(x: bigint): bigint {
     const D = this.computeLiquidity()
-
     const nA = BigInt(this.A * 2)
 
     const c =
@@ -222,7 +253,6 @@ export class HybridRPool extends RPool {
     let y = D
     for (let i = 0; i < 256; i++) {
       yPrev = y
-
       y = (y * y + c) / (y * 2n + b - D)
       if (abs(y - yPrev) <= 1) {
         break
@@ -240,6 +270,7 @@ export class HybridRPool extends RPool {
     const xNewBI = xBI + getBigInt(amountIn * (1 - this.fee))
     const yNewBI = this.computeY(xNewBI)
     const dy = Number.parseInt((yBI - yNewBI).toString(), 10)
+
     if (Number.parseInt(yNewBI.toString(), 10) < this.minLiquidity) {
       throw new LowLiquidityError('Hybrid', 'Low liquidity')
     }
@@ -257,16 +288,14 @@ export class HybridRPool extends RPool {
     const xBI = direction ? this.reserve0 : this.reserve1
     const yBI = direction ? this.reserve1 : this.reserve0
     let yNewBI = yBI - getBigInt(amountOut)
-    if (yNewBI < 1n)
-      // lack of precision
-      yNewBI = 1n
+
+    if (yNewBI < 1n) yNewBI = 1n
 
     const xNewBI = this.computeY(yNewBI)
     const input = Math.round(
       Number.parseInt((xNewBI - xBI).toString(), 10) / (1 - this.fee),
     )
 
-    //if (input < 1) input = 1
     return {
       inp: input,
       gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
@@ -301,7 +330,6 @@ export class HybridRPool extends RPool {
     takeFeeIntoAccount: boolean,
     hint = 1,
   ): number {
-    // TODO:  (x:number) => this.calcPrice(x, !direction, takeFeeIntoAccount)  ???
     return revertPositive(
       (x: number) => 1 / this.calcPrice(x, direction, takeFeeIntoAccount),
       price,

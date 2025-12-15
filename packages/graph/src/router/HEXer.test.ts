@@ -130,13 +130,13 @@ describe('HEXer', () => {
       expect(() => HEXER.uint(amount)).toThrow(`Wrong uint256: ${amount}`)
     })
 
-    it.each([1, Number.MAX_SAFE_INTEGER])(
-      'should not throw with a valid value: %i',
-      (n) => {
-        expect(() => HEXER.uint256(n)).not.toThrowError()
-        expect(() => HEXER.uint(n)).not.toThrowError()
-      },
-    )
+    it.each([
+      1,
+      Number.MAX_SAFE_INTEGER,
+    ])('should not throw with a valid value: %i', (n) => {
+      expect(() => HEXER.uint256(n)).not.toThrowError()
+      expect(() => HEXER.uint(n)).not.toThrowError()
+    })
   })
 
   describe('#share16', () => {
@@ -210,16 +210,17 @@ describe('HEXer', () => {
       expect(HEXER.bytes(address).toString()).toEqual(expected)
     })
 
-    it.each(['10', '1010', '101010'])(
-      'adds 0 padding and length info of the bytecode',
-      (n) => {
-        const actual = HEXER.bytes(n).toString()
-        const expected = `000000000000000000000000000000000000000000000000000000000000000${
-          n.length / 2
-        }${n}`
-        expect(actual).toEqual(expected)
-      },
-    )
+    it.each([
+      '10',
+      '1010',
+      '101010',
+    ])('adds 0 padding and length info of the bytecode', (n) => {
+      const actual = HEXER.bytes(n).toString()
+      const expected = `000000000000000000000000000000000000000000000000000000000000000${
+        n.length / 2
+      }${n}`
+      expect(actual).toEqual(expected)
+    })
   })
 
   describe('#bool', () => {

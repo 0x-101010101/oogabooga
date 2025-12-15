@@ -211,16 +211,17 @@ function getCPPool(rnd: () => number, t0: TToken, t1: TToken) {
     `Error reserve1 clculation ${reserve1}`,
   )
 
-  return new ConstantProductRPool(
-    `pool cp ${t0.name} ${t1.name} ${reserve0} ${price} ${fee}` as Address,
-    t0,
-    t1,
+  return new ConstantProductRPool({
+    address:
+      `pool cp ${t0.name} ${t1.name} ${reserve0} ${price} ${fee}` as Address,
+    token0: t0,
+    token1: t1,
     fee,
-    getBigInt(reserve0 * 10 ** (t0.decimals - 6)),
-    getBigInt(reserve1 * 10 ** (t1.decimals - 6)),
-    0,
-    0,
-  )
+    reserve0: getBigInt(reserve0 * 10 ** (t0.decimals - 6)),
+    reserve1: getBigInt(reserve1 * 10 ** (t1.decimals - 6)),
+    swapGasCostBuy: 0,
+    swapGasCostSell: 0,
+  })
 }
 
 function getStableSwapPool(rnd: () => number, t0: TToken, t1: TToken) {
