@@ -85,6 +85,10 @@
         }
 
         handle_path /swap/* {
+            header {
+                Access-Control-Allow-Origin "*"
+            }
+
             map {$RAILWAY_REPLICA_REGION} {backend_swap} {backend_swap2} {backend_swap3}  {
                 us-west1 {$PUBLIC_API_US} {$PUBLIC_API_EU} {$PUBLIC_API_ASIA}
                 us-east4 {$PUBLIC_API_US} {$PUBLIC_API_EU} {$PUBLIC_API_ASIA}
