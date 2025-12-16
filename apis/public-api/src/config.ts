@@ -29,7 +29,6 @@ export const {
   CHAIN_ID,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
-  RPC_URL,
   EXTRACTOR_SERVER,
   TOKEN_LIST_API,
   REDIS_URL,
@@ -42,7 +41,6 @@ export const {
 } = getEnvVarsWithBase({
   PORT: zPort(83),
   CHAIN_ID: z.coerce.number().pipe(z.enum(ChainId)),
-  RPC_URL: z.url(),
   EXTRACTOR_SERVER: z.url(),
   TOKEN_LIST_API: z.url(),
   REDIS_URL: z.url(),

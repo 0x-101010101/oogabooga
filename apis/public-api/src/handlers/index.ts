@@ -1,6 +1,5 @@
 import { Elysia } from '@oogabooga/core/elysia'
 
-import approve from './approve'
 import liquiditySources from './liquiditySources'
 import price from './price'
 import swap from './swap'
@@ -12,7 +11,6 @@ const v1 = new Elysia({
     security: [{ bearer: [] }],
   },
 })
-  .use(approve)
   .use(tokens)
   .use(swap)
   .use(price)
