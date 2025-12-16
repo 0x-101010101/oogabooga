@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { zeroAddress } from 'viem'
 import type { Token } from '@/api/ob-api/types'
 import { BERA_EPSILON } from '@/lib/constants/constants'
 import { useOBStore } from '@/store/store'
@@ -25,8 +26,9 @@ const PercentSlider = ({
     if (!balance) return
 
     let amount = Number(balance) * (percent / 100)
+    const isNative = token.address === zeroAddress
     let amountString = (
-      token.isNative && amount >= balance - BERA_EPSILON
+      isNative && amount >= balance - BERA_EPSILON
         ? amount > BERA_EPSILON
           ? amount - BERA_EPSILON
           : ''

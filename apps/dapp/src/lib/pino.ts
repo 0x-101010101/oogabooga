@@ -9,7 +9,7 @@ const baseLogger = pino({
 
 export const logger = {
   log: (level: string, message: string, ...args: any[]) => {
-    baseLogger[level](message, ...args)
+    baseLogger[level]?.(message, ...args)
   },
   info: (message: string, ...args: any[]) =>
     logger.log('info', message, ...args),

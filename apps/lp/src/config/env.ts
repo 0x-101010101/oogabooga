@@ -4,6 +4,7 @@ import { berachain } from 'viem/chains'
 type ConfigType = {
   POSTHOG_HOST: string
   OB_API_BASE_URL: string
+  PUBLIC_API_BASE_URL: string
   LP_URL: string
   IS_GASLESS_TX_ENABLED: boolean
   IS_CUSTOM_TOKENS_AVAILABLE: boolean
@@ -24,6 +25,8 @@ const DEVELOPMENT_CONFIG: ConfigType = {
   POSTHOG_HOST: 'https://us.i.posthog.com',
   OB_API_BASE_URL:
     'https://internal-gateway-mainnet-dev-development-testnet.up.railway.app',
+  PUBLIC_API_BASE_URL:
+    'https://internal-gateway-mainnet-dev.up.railway.app/swap',
   LP_URL: 'https://ooga-booga-dapp-lp.vercel.app/',
   IS_GASLESS_TX_ENABLED: false,
   IS_CUSTOM_TOKENS_AVAILABLE: false,
@@ -38,6 +41,7 @@ const DEVELOPMENT_CONFIG: ConfigType = {
 const PRODUCTION_CONFIG: ConfigType = {
   POSTHOG_HOST: 'https://us.i.posthog.com',
   OB_API_BASE_URL: 'https://mainnet.internal.oogabooga.io',
+  PUBLIC_API_BASE_URL: 'https://mainnet.internal.oogabooga.io/swap',
   LP_URL: 'https://oogabooga.io',
   IS_GASLESS_TX_ENABLED: false,
   IS_CUSTOM_TOKENS_AVAILABLE: false,

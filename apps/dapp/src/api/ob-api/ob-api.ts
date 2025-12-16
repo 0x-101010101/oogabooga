@@ -3,8 +3,8 @@ import type { GasAPI } from '@oogabooga/gas-api/types'
 import type { IndexerAPI, TimeUnit } from '@oogabooga/indexer/types'
 import type { InfoApi } from '@oogabooga/info-api'
 import type { MetaAPI } from '@oogabooga/meta-api/types'
+import type { PublicAPI } from '@oogabooga/public-api/types'
 import type { RouterAPI } from '@oogabooga/router-api/types'
-import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 import { type Address, getAddress, type Hex } from 'viem'
 import type { GetTradeDataParams } from '@/api/ob-api/types'
 import { getChainIdConfig, type SupportedChainIds } from '@/config/env'
@@ -14,12 +14,6 @@ const getInfoClient = (chainId: SupportedChainIds) => {
   const currentApiBaseUrl = getChainIdConfig(chainId)?.OB_API_BASE_URL
 
   return treaty<InfoApi>(currentApiBaseUrl)
-}
-
-const getTokenListClient = (chainId: SupportedChainIds) => {
-  const currentApiBaseUrl = getChainIdConfig(chainId).OB_API_BASE_URL
-
-  return treaty<TokenListAPI>(currentApiBaseUrl)
 }
 
 const getIndexerClient = (chainId: SupportedChainIds) => {
@@ -45,6 +39,12 @@ const getMetaAggregatorClient = (chainId: SupportedChainIds) => {
   return treaty<MetaAPI>(currentApiBaseUrl)
 }
 
+const getPublicAPIClient = (chainId: SupportedChainIds) => {
+  const publicApiBaseUrl = getChainIdConfig(chainId).PUBLIC_API_BASE_URL
+
+  return treaty<PublicAPI>(publicApiBaseUrl)
+}
+
 export const getAggregators = async (chainId: SupportedChainIds) => {
   const aggregatorClient = getMetaAggregatorClient(chainId)
   const { data, error } = await aggregatorClient.meta.aggregators.get()
@@ -61,27 +61,28 @@ export const getAggregators = async (chainId: SupportedChainIds) => {
 }
 
 export const getTokenList = async (chainId: SupportedChainIds) => {
-  const tokenListClient = getTokenListClient(chainId)
-  const tokens = await tokenListClient['token-list'].tokens.get({
-    query: {
-      chainId: chainId,
-    },
-  })
-  return tokens.data
+  const client = getPublicAPIClient(chainId)
+  const { data, error } = await client.v1.tokens.get({})
+
+  if (error) {
+    throw error
+  }
+
+  return data
 }
 
 export const getToken = async (
   address: Address,
   chainId: SupportedChainIds,
 ) => {
-  const tokenListClient = getTokenListClient(chainId)
-  const tokens = await tokenListClient['token-list'].tokens.get({
-    query: {
-      chainId: chainId,
-    },
-  })
+  const client = getPublicAPIClient(chainId)
+  const { data, error } = await client.v1.tokens.get({})
 
-  return tokens.data?.find((t) => getAddress(t.address) === address)
+  if (error) {
+    throw error
+  }
+
+  return data?.find((t) => getAddress(t.address) === address)
 }
 
 export const getNotificationBanners = async (chainId: SupportedChainIds) => {
@@ -106,10 +107,10 @@ export const getAPY = async (chainId: SupportedChainIds) => {
 }
 
 export const getTokenPrices = async (chainId: SupportedChainIds) => {
-  const routerClient = getRouterClient(chainId)
+  const client = getPublicAPIClient(chainId)
 
-  const { data, error } = await routerClient.route.price.v1.get({
-    query: {},
+  const { data, error } = await client.v1.prices.get({
+    query: { currency: 'USD' },
   })
 
   if (error) {
@@ -120,13 +121,19 @@ export const getTokenPrices = async (chainId: SupportedChainIds) => {
     throw new Error('Token prices empty response')
   }
 
-  return data
+  return data.reduce(
+    (acc, { address, price }) => {
+      acc[address.toLowerCase()] = price
+      return acc
+    },
+    {} as Record<string, number>,
+  )
 }
 
 export const getLiquidityProvidersList = async (chainId: SupportedChainIds) => {
-  const client = getRouterClient(chainId)
+  const client = getPublicAPIClient(chainId)
 
-  const { data, error } = await client.route['liquidity-providers'].get({})
+  const { data, error } = await client.v1['liquidity-sources'].get({})
 
   if (error) {
     throw error
@@ -155,24 +162,65 @@ export const getTradeData = async (
     (typeof routerClient.route.swap.v1)['get']
   >['data']
 
-  // Required
   const params = new URLSearchParams({
     tokenIn,
     tokenOut,
     amount: amount.toString(),
   })
-  // Optional
   if (to) params.append('to', to)
-  if (slippage) params.append('maxSlippage', slippage.toString())
+  if (slippage) params.append('slippage', slippage.toString())
   liquidityProviders?.forEach((lp) => {
-    params.append('liquidityProviders', lp)
+    params.append('liquiditySources', lp)
   })
 
-  const url = `${getChainIdConfig(chainId).OB_API_BASE_URL}/route/swap/v1/?${params}`
-
+  const url = `${getChainIdConfig(chainId).PUBLIC_API_BASE_URL}/v1/swap?${params}`
   const response = await fetch(url).then((res) => res.json())
 
-  return response as SwapReturn
+  if (!response || !response.route) {
+    return {
+      status: 'NoWay',
+      blockNumber: 0,
+      hasExecutionArgs: false,
+      competitors: [],
+    } as SwapReturn
+  }
+
+  if (response.status === 'NoWay') {
+    return {
+      ...response,
+      hasExecutionArgs: false,
+      competitors: [],
+    } as SwapReturn
+  }
+
+  const mappedRoute = response.route.map((r: { liquiditySource: string }) => ({
+    ...r,
+    liquidityProvider: r.liquiditySource,
+  }))
+
+  const baseResponse = {
+    ...response,
+    swapPrice: response.price,
+    gasSpent: response.gas,
+    route: mappedRoute,
+    competitors: [],
+  }
+
+  if (response.hasExecutionParams) {
+    return {
+      ...baseResponse,
+      hasExecutionArgs: true,
+      routerArgs: {
+        ...response.routerParams,
+        txdata: response.tx.data,
+      },
+    } as SwapReturn
+  }
+
+  return {
+    ...baseResponse,
+    hasExecutionArgs: false,
+  } as SwapReturn
 }
 
 export const getFeesGasData = async (chainId: SupportedChainIds) => {

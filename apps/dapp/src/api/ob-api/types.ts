@@ -28,7 +28,12 @@ export type TokenPricesResult = Awaited<ReturnType<typeof getTokenPrices>>
 export type TokenVolumeStats = ExtractElysiaReturn<typeof getTokenVolumeStats>
 
 type Tokens = ExtractElysiaReturn<typeof getTokenList>
-export type Token = Tokens[number]
+type BaseToken = Tokens[number]
+export type Token = BaseToken & {
+  isNative?: boolean
+  tags?: string[]
+  onTwap?: boolean
+}
 export const tags = [
   'featured',
   'memecoins',

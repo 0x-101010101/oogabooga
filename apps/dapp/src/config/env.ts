@@ -23,6 +23,7 @@ export const DEFAULT_CHAIN = getChain(DEFAULT_CHAIN_ID)
 
 type ChainConfig = {
   OB_API_BASE_URL: string
+  PUBLIC_API_BASE_URL: string
   ANALYTICS_API_BASE_URL: string
   OOGA_TOKEN_ADDRESS: Address
   BOOGA_TOKEN_ADDRESS: Address
@@ -85,6 +86,8 @@ export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
   [berachain.id]: {
     OB_API_BASE_URL:
       'https://internal-gateway-mainnet-dev-development-testnet.up.railway.app',
+    PUBLIC_API_BASE_URL:
+      'https://internal-gateway-mainnet-dev-development-testnet.up.railway.app/swap',
     OOGA_TOKEN_ADDRESS: '0x009af46Df68DB0E76BFe9EA35663f6Ed17877956',
     BOOGA_TOKEN_ADDRESS: '0xFa663E26B34EC3A45f5e1d3484CFBF3cF10f42af',
     OOGA_REWARDS_ADDRESS: '0x74289002d52e767b7528b82450ba56dc6aa37fcd',
@@ -100,6 +103,8 @@ export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
   },
   [hyperEvm.id]: {
     OB_API_BASE_URL: 'https://internal-gateway-hyperevm-dev.up.railway.app',
+    PUBLIC_API_BASE_URL:
+      'https://internal-gateway-hyperevm-dev.up.railway.app/swap',
     OOGA_TOKEN_ADDRESS: '0x',
     BOOGA_TOKEN_ADDRESS: '0x',
     OOGA_REWARDS_ADDRESS: '0x',
@@ -114,6 +119,7 @@ export const DEV_CHAIN_CONFIG: Record<SupportDevChainIds, ChainConfig> = {
 export const PROD_CHAIN_CONFIG: Record<SupportProdChainIds, ChainConfig> = {
   [berachain.id]: {
     OB_API_BASE_URL: 'https://mainnet.internal.oogabooga.io',
+    PUBLIC_API_BASE_URL: 'https://mainnet.internal.oogabooga.io/swap',
     OOGA_TOKEN_ADDRESS: '0x009af46Df68DB0E76BFe9EA35663f6Ed17877956',
     BOOGA_TOKEN_ADDRESS: '0xFa663E26B34EC3A45f5e1d3484CFBF3cF10f42af',
     OOGA_REWARDS_ADDRESS: '0x74289002d52e767b7528b82450ba56dc6aa37fcd',
@@ -128,6 +134,7 @@ export const PROD_CHAIN_CONFIG: Record<SupportProdChainIds, ChainConfig> = {
   },
   [hyperEvm.id]: {
     OB_API_BASE_URL: 'https://hyperevm.internal.oogabooga.io',
+    PUBLIC_API_BASE_URL: 'https://hyperevm.internal.oogabooga.io/swap',
     OOGA_TOKEN_ADDRESS: '0x',
     BOOGA_TOKEN_ADDRESS: '0x',
     OOGA_REWARDS_ADDRESS: '0x',

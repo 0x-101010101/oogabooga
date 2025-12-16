@@ -12,6 +12,7 @@
   "dependencies": {
     "@oogabooga/core": "workspace:*",
     "@oogabooga/indexer": "workspace:*",
+    "@oogabooga/public-api": "workspace:*",
     "@oogabooga/router-api": "workspace:*",
     "@radix-ui/react-slot": "^1.0.2",
     "@tanstack/react-query": "5.90.12",

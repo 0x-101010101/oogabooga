@@ -17,6 +17,7 @@
     "@oogabooga/indexer": "workspace:*",
     "@oogabooga/info-api": "workspace:*",
     "@oogabooga/meta-api": "workspace:*",
+    "@oogabooga/public-api": "workspace:*",
     "@oogabooga/router-api": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
     "@oogabooga/tokens": "workspace:*",

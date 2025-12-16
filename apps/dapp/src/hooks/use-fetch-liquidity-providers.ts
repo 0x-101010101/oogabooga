@@ -29,7 +29,7 @@ export const useFetchLiquidityProviders = () => {
 
       const updatedSelectedLiquidityProviders =
         selectedLiquidityProviders.filter((provider: LiquidityProvider) =>
-          data.includes(provider),
+          (data as LiquidityProvider[]).includes(provider),
         )
 
       setLiquidityProviders(Object.assign([], data))
