@@ -1,12 +1,11 @@
 import { AddressMap, loopInterval, reliableFetchJson } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { z } from '@oogabooga/core/zod'
-import { type BrownFiV2ChainId, PYTH_BASE_URL } from '@oogabooga/graph/config'
+import type { BrownFiV2ChainId } from '@oogabooga/graph/config'
 import type { Token } from '@oogabooga/graph/currency'
 import { containsToken } from '@oogabooga/graph/currency'
 import { BrownFiV2PoolCode } from '@oogabooga/graph/router'
 import { BrownFiV2RPool } from '@oogabooga/graph/tines'
-import { HermesClient } from '@pythnetwork/hermes-client'
 import {
   type Address,
   decodeEventLog,
@@ -19,10 +18,8 @@ import type { EventType } from '../Bex/types.js'
 import type { LogFilter2 } from '../LogFilter2.js'
 import { MemoryProfiler } from '../MemoryProfiler.js'
 import type { MultiCallAggregator } from '../MulticallAggregator.js'
-import type { PythPriceWatcher } from '../PythPriceWatcher/PythPriceWatcher.js'
-import type { PriceResSchema } from '../PythPriceWatcher/pyth.schema.js'
 import type { TokenManager } from '../TokenManager.js'
-import { FactoryV2Abi, PairV2Abi } from './BrownFiV2.abi.js'
+import { PairV2Abi } from './BrownFiV2.abi.js'
 import { brownFiV2Events } from './BrownFiV2Events.js'
 import { BrownFiV2PoolSchema } from './schema.js'
 import type { BrownFiV2Factory, BrownFiV2PoolState } from './types.js'
@@ -39,8 +36,6 @@ export class BrownFiV2Extractor {
   readonly priceFeedIds: Set<Hex> = new Set()
 
   readonly logFilter: LogFilter2
-  readonly pythConnection: HermesClient
-  private readonly priceWatcher: PythPriceWatcher
   public watchedPools = 0
   public started = false
   readonly acceptableStaleness = 5_000 // 5 s
@@ -55,17 +50,14 @@ export class BrownFiV2Extractor {
     multiCallAggregator: MultiCallAggregator,
     factory: BrownFiV2Factory,
     logFilter: LogFilter2,
-    priceWatcher: PythPriceWatcher,
     tokenManager: TokenManager,
   ) {
     this.client = client
     this.chainId = multiCallAggregator.chainId as BrownFiV2ChainId
     this.tokenManager = tokenManager
-    this.pythConnection = new HermesClient(PYTH_BASE_URL, {})
 
     this.factory = factory
     this.logFilter = logFilter
-    this.priceWatcher = priceWatcher
 
     logFilter.addFilter(brownFiV2Events, (logs?: Log[]) => {
       if (!logs) {
@@ -121,9 +113,6 @@ export class BrownFiV2Extractor {
         blockNumber: await this.client.getBlockNumber(),
       })
     }
-
-    this.priceWatcher.addCallback(this.handlePriceUpdate)
-
     // start a price updater loop
     loopInterval(
       () => this.updateAssetPricesFromApi(),
@@ -137,31 +126,6 @@ export class BrownFiV2Extractor {
     )
 
     this.started = true
-  }
-
-  private readonly handlePriceUpdate = (
-    priceRes: z.infer<typeof PriceResSchema>,
-  ) => {
-    if (this.poolState.size === 0) return
-
-    for (const { id } of priceRes.parsed) {
-      const feedId: Hex = `0x${id}`
-
-      const asset = this.priceWatcher.poolToFeedIdMap.get(feedId)
-      if (!asset) {
-        logger.warning('[BrownFiV2Extractor] Could not find asset')
-        continue
-      }
-
-      const poolTracker = this.poolState.get(asset)
-      if (!poolTracker) {
-        logger.warning('[BrownFiV2Extractor] Could not find poolTracker')
-        continue
-      }
-
-      poolTracker.updateFeeData = `0x${priceRes.binary.data[0]}`
-      this.poolState.set(asset, poolTracker)
-    }
   }
 
   private async updateAssetPricesFromApi() {
@@ -191,7 +155,7 @@ export class BrownFiV2Extractor {
 
       poolTracker.price0 = pool.price0
       poolTracker.price1 = pool.price1
-      // poolTracker.updateFeeData = pool.updateData
+      poolTracker.updateFeeData = pool.updateData
       this.poolState.set(poolTracker.address, poolTracker)
     }
   }
@@ -248,106 +212,72 @@ export class BrownFiV2Extractor {
     }
   }
 
-  async getPool(pool: Address): Promise<BrownFiV2PoolState> {
-    const [token0Result, token1Result, reserves, kappa, lambda, fee] =
-      await this.client.multicall({
-        contracts: [
-          {
-            address: pool,
-            abi: PairV2Abi,
-            functionName: 'token0',
-          },
-          {
-            address: pool,
-            abi: PairV2Abi,
-            functionName: 'token1',
-          },
-          {
-            address: pool,
-            abi: PairV2Abi,
-            functionName: 'getReserves',
-          },
-          {
-            address: pool,
-            abi: PairV2Abi,
-            functionName: 'k',
-          },
-          {
-            address: pool,
-            abi: PairV2Abi,
-            functionName: 'lambda',
-          },
-          {
-            address: pool,
-            abi: PairV2Abi,
-            functionName: 'fee',
-          },
-        ],
-      })
+  private async processApiPool(
+    apiPool: z.infer<typeof BrownFiV2PoolSchema>[number],
+  ): Promise<BrownFiV2PoolState> {
+    const poolAddress = getAddress(apiPool.address)
 
-    if (token0Result.error || token1Result.error) {
-      throw new Error(`Failed to get tokens for pool: ${pool}`)
-    }
-
-    const token0Address = token0Result.result
-    const token1Address = token1Result.result
+    // Extract token addresses from API response
+    const token0Address = getAddress(apiPool.token0.address)
+    const token1Address = getAddress(apiPool.token1.address)
 
     const token0 = await this.tokenManager.findToken(token0Address)
     const token1 = await this.tokenManager.findToken(token1Address)
 
     if (!token0 || !token1) {
-      throw new Error(`Failed to initialize tokens for pool: ${pool}`)
+      throw new Error(`Failed to initialize tokens for pool: ${poolAddress}`)
     }
 
-    const [priceFeedId0Result, priceFeedId1Result] =
-      await this.client.multicall({
-        contracts: [
-          {
-            address: this.factory.address,
-            abi: FactoryV2Abi,
-            functionName: 'priceFeedIds',
-            args: [token0Address],
-          },
-          {
-            address: this.factory.address,
-            abi: FactoryV2Abi,
-            functionName: 'priceFeedIds',
-            args: [token1Address],
-          },
-        ],
-      })
-
-    if (priceFeedId0Result.error || priceFeedId1Result.error) {
-      throw new Error(`Failed to get price feed ids for pool: ${pool}`)
-    }
-
-    const priceFeedId0 = priceFeedId0Result.result
-    const priceFeedId1 = priceFeedId1Result.result
-
-    this.priceWatcher.addFeedAssetPair(token0Address, priceFeedId0)
-    this.priceWatcher.addFeedAssetPair(token1Address, priceFeedId1)
+    // Extract priceFeedIds from API response
+    // API returns priceFeedId as hex string (e.g., "0x6ec879b1...")
+    const priceFeedId0 = apiPool.token0.priceFeedId as Hex
+    const priceFeedId1 = apiPool.token1.priceFeedId as Hex
 
     this.priceFeedIds.add(priceFeedId0)
     this.priceFeedIds.add(priceFeedId1)
 
-    const priceFeedUpdateData = await this.pythConnection.getLatestPriceUpdates(
-      this.priceFeedIds.values().toArray(),
+    // Convert reserves from API (numbers) to bigint (scaled by token decimals)
+    // API returns reserves as numbers, need to multiply by 10^decimals
+    const reserve0 = BigInt(
+      Math.floor(apiPool.reserve0 * 10 ** apiPool.token0.decimals),
+    )
+    const reserve1 = BigInt(
+      Math.floor(apiPool.reserve1 * 10 ** apiPool.token1.decimals),
     )
 
-    if (reserves.error) {
-      throw new Error(`Failed to get reserves for pool: ${pool}`)
-    }
+    // Still need to fetch kappa, lambda, and fee from on-chain
+    const [kappa, lambda, fee] = await this.client.multicall({
+      contracts: [
+        {
+          address: poolAddress,
+          abi: PairV2Abi,
+          functionName: 'k',
+        },
+        {
+          address: poolAddress,
+          abi: PairV2Abi,
+          functionName: 'lambda',
+        },
+        {
+          address: poolAddress,
+          abi: PairV2Abi,
+          functionName: 'fee',
+        },
+      ],
+    })
 
     if (kappa.error || lambda.error || fee.error) {
-      throw new Error(`Failed to get kappa, lambda, or fee for pool: ${pool}`)
+      throw new Error(
+        `Failed to get kappa, lambda, or fee for pool: ${poolAddress}`,
+      )
     }
 
     return {
-      address: pool,
+      address: poolAddress,
       token0: token0.toRToken,
       token1: token1.toRToken,
-      reserve0: reserves.result?.[0],
-      reserve1: reserves.result?.[1],
+      reserve0: reserve0,
+      reserve1: reserve1,
       kappa: kappa.result,
       lambda: lambda.result,
       fee: fee.result,
@@ -355,8 +285,31 @@ export class BrownFiV2Extractor {
       price1: 0n, // Will be updated by price watcher
       priceFeedId0: priceFeedId0,
       priceFeedId1: priceFeedId1,
-      updateFeeData: `0x${priceFeedUpdateData.binary.data[0]}`,
+      updateFeeData: apiPool.updateData as Hex,
     }
+  }
+
+  async getPool(pool: Address): Promise<BrownFiV2PoolState> {
+    // Fetch pool data from BrownFi API
+    const [apiError, apiPools] = await reliableFetchJson(
+      BrownFiV2PoolSchema,
+      new Request(
+        `${this.factory.brownFiV2BaseEndpoint}/pools?chainId=${this.chainId}`,
+      ),
+    )
+
+    if (apiError) {
+      throw new Error(`Failed to fetch pools from API: ${apiError}`)
+    }
+
+    const apiPool = apiPools.find(
+      (p) => getAddress(p.address) === getAddress(pool),
+    )
+    if (!apiPool) {
+      throw new Error(`Pool ${pool} not found in API response`)
+    }
+
+    return this.processApiPool(apiPool)
   }
 
   async addOrUpdatePool(pool: Address): Promise<void> {
@@ -387,31 +340,23 @@ export class BrownFiV2Extractor {
   }
 
   async getAllPools(): Promise<BrownFiV2PoolState[]> {
-    const allPairLength = await this.client.readContract({
-      address: this.factory.address,
-      abi: FactoryV2Abi,
-      functionName: 'allPairsLength',
-      args: [],
-    })
-
-    const poolAddresses = await this.client.multicall({
-      allowFailure: false,
-      contracts: [...Array(Number(allPairLength)).keys()].map(
-        (idx) =>
-          ({
-            address: this.factory.address,
-            abi: FactoryV2Abi,
-            functionName: 'allPairs',
-            args: [idx],
-          }) as const,
+    // Fetch all pools from BrownFi API
+    const [apiError, apiPools] = await reliableFetchJson(
+      BrownFiV2PoolSchema,
+      new Request(
+        `${this.factory.brownFiV2BaseEndpoint}/pools?chainId=${this.chainId}`,
       ),
-    })
-
-    const poolStates = await Promise.all(
-      poolAddresses.map((poolAddress: Address) => {
-        return this.getPool(poolAddress)
-      }),
     )
+
+    if (apiError) {
+      throw new Error(`Failed to fetch pools from API: ${apiError}`)
+    }
+
+    // Process all pools from API
+    const poolStates = await Promise.all(
+      apiPools.map((apiPool) => this.processApiPool(apiPool)),
+    )
+
     return poolStates
   }
 
@@ -448,16 +393,6 @@ export class BrownFiV2Extractor {
   }
 
   getCurrentPoolCodes(): BrownFiV2PoolCode[] {
-    if (
-      Date.now() - this.priceWatcher.lastUpdateTime * 1_000 >
-      this.acceptableStaleness
-    ) {
-      logger.warning('BrownFiV2 Extractor: Price watcher is stale', {
-        lastUpdateTime: this.priceWatcher.lastUpdateTime,
-        acceptableStaleness: this.acceptableStaleness,
-      })
-      return []
-    }
     const pools = Array.from(this.poolState.values())
     return pools.map((p) => this.getPoolCode(p))
   }
