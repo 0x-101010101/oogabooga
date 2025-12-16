@@ -1,13 +1,6 @@
-import {
-  type Address,
-  bytesToHex,
-  encodeAbiParameters,
-  encodePacked,
-  type Hex,
-} from 'viem'
+import { type Address, encodePacked, type Hex } from 'viem'
 import { ChainId } from '../../chain/index.js'
 import type { BrownFiV2RPool, MultiRoute, RouteLeg } from '../../tines/index.js'
-import { SplitByteStream } from '../ByteStreamSplitter.js'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
@@ -37,23 +30,13 @@ export class BrownFiV2PoolCode extends PoolCode<
     to: Address,
     updateFeeData: Hex,
   ): Hex {
-    const [chunks, originalLength] = SplitByteStream.splitBytes(updateFeeData)
-
-    const hexedChunks: Hex[] = []
-    for (const chunk of chunks) {
-      hexedChunks.push(bytesToHex(chunk))
-    }
-
-    const encodedChunks = encodeAbiParameters(
-      [{ type: 'bytes32[]' }],
-      [hexedChunks],
-    )
-
+    const originalLength = (updateFeeData.length - 2) / 2;
     const encoded = encodePacked(
-      ['uint8', 'address', 'address', 'address', 'uint256', 'bytes'],
-      [poolType, router, tokenOut, to, BigInt(originalLength), encodedChunks],
+      ['uint8', 'address', 'address', 'address', 'uint256'],
+      [poolType, router, tokenOut, to, BigInt(originalLength)],
     )
-    return encoded
+    // append the update fee data to the encoded data
+    return `${encoded}${updateFeeData.slice(2)}`
   }
 
   // No longer used
