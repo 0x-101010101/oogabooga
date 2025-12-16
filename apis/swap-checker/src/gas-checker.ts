@@ -7,12 +7,12 @@ import {
 import { logger } from '@oogabooga/core/logger'
 import type { LiquidityProviders } from '@oogabooga/graph'
 import { SIMULATION_FROM } from '@oogabooga/graph/config'
-import type { Address, Hex, PublicClient } from 'viem'
-import type { RouterAPIClient } from './config'
+import type { Address, PublicClient } from 'viem'
+import type { PublicAPIClient } from './config'
 
 export const testGasEstimateSingle = async (
   client: PublicClient,
-  router: RouterAPIClient,
+  router: PublicAPIClient,
   tokenIn: Address,
   tokenOut: Address,
   amount: bigint,
@@ -25,14 +25,14 @@ export const testGasEstimateSingle = async (
   const queryStart = performance.now()
 
   const [swapQueryError, swapQuery] = await safeTimeoutPromise(
-    router.route.swap.v1.get({
+    router.v1.swap.get({
       query: {
         tokenIn,
         tokenOut,
         amount,
         to: account,
-        maxSlippage,
-        liquidityProviders,
+        slippage: maxSlippage,
+        liquiditySources: liquidityProviders,
       },
     }),
     10000,
@@ -68,7 +68,7 @@ export const testGasEstimateSingle = async (
     return [false, res]
   }
 
-  if (!tradeData.hasExecutionArgs) {
+  if (!tradeData.hasExecutionParams) {
     logger.error('Unexpected no execution args', tradeData)
     return [false, `Unexpected no execution args ${tradeData}`]
   }
@@ -98,7 +98,7 @@ export const testGasEstimateSingle = async (
               {
                 from: account,
                 to: tradeData.routerAddr,
-                data: tradeData.routerArgs.txdata as Hex,
+                data: tradeData.tx.data,
               },
             ],
             stateOverrides,
@@ -136,7 +136,7 @@ export const testGasEstimateSingle = async (
     return [true, desc]
   }
   const gasUsed = Number(simulationResult[0].calls[0].gasUsed)
-  const gasEstimated = tradeData.gasSpent
+  const gasEstimated = tradeData.gas
   logger.info(
     `Query: ${queryTime.toFixed(2)}ms, Simulation: ${simulationTime.toFixed(2)}ms`,
   )

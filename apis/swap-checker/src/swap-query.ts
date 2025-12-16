@@ -10,91 +10,9 @@ import type { Address } from 'viem'
 import type {
   ExtractorAPIClient,
   PublicAPIClient,
-  RouterAPIClient,
   SwapCheckerSupportedChainId,
 } from './config'
 import { PUBLIC_API_KEY } from './config'
-
-export async function internalRouterSwapQuery(
-  router: RouterAPIClient,
-  {
-    tokenIn,
-    tokenOut,
-    amount,
-    to,
-    maxSlippage,
-    liquidityProviders,
-    isProd,
-    chainId,
-  }: {
-    tokenIn: Address
-    tokenOut: Address
-    amount: bigint
-    to: Address
-    maxSlippage: number
-    liquidityProviders: LiquidityProviders
-    isProd: boolean
-    chainId: SwapCheckerSupportedChainId
-  },
-) {
-  const [err, swapQuery] = await safeTimeoutPromise(
-    router.route.swap.v1.get({
-      query: {
-        tokenIn,
-        tokenOut,
-        amount,
-        to,
-        maxSlippage,
-        liquidityProviders,
-      },
-    }),
-    10000,
-  )
-
-  if (err) {
-    const res =
-      '[swap-checker]: Swap request timed out failure on internal router'
-    logger.info(res, {
-      isProd,
-      tokenIn,
-      tokenOut,
-      amount,
-      to,
-    })
-    return safeErrorStr(res)
-  }
-
-  if (!swapQuery.data) {
-    const res = 'Swap request failure'
-    logger.warning(res, {
-      tokenIn,
-      tokenOut,
-      amount,
-      to,
-    })
-    return safeErrorStr(res)
-  }
-
-  const tradeData = swapQuery.data
-
-  if (tradeData.status === 'NoWay') {
-    const res = `🚫 [${isProd ? 'PROD' : 'DEV'}] ${chainId} No way ${amount} ${tokenIn} -> ${tokenOut} ${liquidityProviders}`
-    logger.info(res)
-    return safeErrorStr(res)
-  }
-
-  if (!tradeData.hasExecutionArgs) {
-    logger.error('Unexpected no execution args', tradeData)
-    return safeErrorStr(`Unexpected no execution args ${tradeData}`)
-  }
-
-  return safeResult({
-    ...tradeData,
-    liquidityProviders: new Set(tradeData.route.map((x) => x.liquidityProvider))
-      .values()
-      .toArray() as LiquidityProviders,
-  })
-}
 
 export async function extractorInsightsQuery(
   extractor: ExtractorAPIClient,
@@ -229,26 +147,4 @@ export async function publicRouterPriceQuery(publicRouter: PublicAPIClient) {
   }
 
   return safeResult(new Map(result.data.map((d) => [d.address, d.price])))
-}
-
-export async function internalRouterPriceQuery(router: RouterAPIClient) {
-  const [err, result] = await safeTimeoutPromise(
-    router.route.price.v1.get({ query: {} }),
-    10000,
-  )
-
-  if (err) {
-    const res =
-      '[price-checker]: Price request timed out failure internal router'
-    logger.warning(res)
-    return safeErrorStr(res)
-  }
-
-  if (!result.data) {
-    const res = 'Price request failure'
-    logger.warning(res)
-    return safeErrorStr(res)
-  }
-
-  return safeResult(new Map(Object.entries(result.data)))
 }

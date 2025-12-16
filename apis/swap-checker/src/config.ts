@@ -12,7 +12,6 @@ import {
 } from '@oogabooga/graph'
 import { publicClientConfig } from '@oogabooga/graph/config'
 import type { PublicAPI } from '@oogabooga/public-api/types'
-import type { RouterAPI } from '@oogabooga/router-api/types'
 import {
   type Address,
   createPublicClient,
@@ -31,8 +30,6 @@ export const {
   RPC_URL_MAINNET,
   EXTRACTOR_URL_MAINNET_PROD,
   EXTRACTOR_URL_MAINNET_DEV,
-  ROUTER_URL_MAINNET_PROD,
-  ROUTER_URL_MAINNET_DEV,
   PUBLIC_ROUTER_MAINNET_DEV,
   PUBLIC_ROUTER_MAINNET_PROD,
 
@@ -41,8 +38,6 @@ export const {
   EXTRACTOR_URL_HYPE_PROD,
   PUBLIC_ROUTER_HYPE_DEV,
   PUBLIC_ROUTER_HYPE_PROD,
-  ROUTER_URL_HYPE_PROD,
-  ROUTER_URL_HYPE_DEV,
 
   RPC_URL_BOTANIX,
   EXTRACTOR_URL_BOTANIX_DEV,
@@ -58,8 +53,6 @@ export const {
 } = getEnvVarsWithBase({
   PORT: zPort(95),
 
-  ROUTER_URL_MAINNET_PROD: z.url(),
-  ROUTER_URL_MAINNET_DEV: z.url(),
   EXTRACTOR_URL_MAINNET_PROD: z.url(),
   EXTRACTOR_URL_MAINNET_DEV: z.url(),
   PUBLIC_ROUTER_MAINNET_DEV: z.url(),
@@ -69,8 +62,6 @@ export const {
   EXTRACTOR_URL_HYPE_DEV: z.url(),
   PUBLIC_ROUTER_HYPE_DEV: z.url(),
   PUBLIC_ROUTER_HYPE_PROD: z.url(),
-  ROUTER_URL_HYPE_PROD: z.url(),
-  ROUTER_URL_HYPE_DEV: z.url(),
 
   EXTRACTOR_URL_BOTANIX_PROD: z.url(),
   EXTRACTOR_URL_BOTANIX_DEV: z.url(),
@@ -111,8 +102,6 @@ export type SwapCheckerSupportedChainId =
 type Config = {
   trades: Trades
   client: PublicClient
-  prodRouter: string
-  devRouter: string
   prodExtractor: string
   devExtractor: string
   devPublicRouter: string
@@ -140,8 +129,6 @@ export const CONFIG = {
       },
       chain: publicClientConfig[ChainId.BERACHAIN].chain,
     }),
-    prodRouter: ROUTER_URL_MAINNET_PROD,
-    devRouter: ROUTER_URL_MAINNET_DEV,
     prodExtractor: EXTRACTOR_URL_MAINNET_PROD,
     devExtractor: EXTRACTOR_URL_MAINNET_DEV,
     devPublicRouter: PUBLIC_ROUTER_MAINNET_DEV,
@@ -167,8 +154,6 @@ export const CONFIG = {
       },
       chain: publicClientConfig[ChainId.HYPER_EVM].chain,
     }),
-    prodRouter: ROUTER_URL_HYPE_PROD,
-    devRouter: ROUTER_URL_HYPE_DEV,
     prodExtractor: EXTRACTOR_URL_HYPE_PROD,
     devExtractor: EXTRACTOR_URL_HYPE_DEV,
     devPublicRouter: PUBLIC_ROUTER_HYPE_DEV,
@@ -194,9 +179,6 @@ export const CONFIG = {
       },
       chain: publicClientConfig[ChainId.BOTANIX].chain,
     }),
-    // No router, only public api
-    prodRouter: '',
-    devRouter: '',
     prodExtractor: EXTRACTOR_URL_BOTANIX_PROD,
     devExtractor: EXTRACTOR_URL_BOTANIX_DEV,
     devPublicRouter: PUBLIC_ROUTER_BOTANIX_DEV,
@@ -222,9 +204,6 @@ export const CONFIG = {
       },
       chain: publicClientConfig[ChainId.MONAD].chain,
     }),
-    // No router, only public api
-    prodRouter: '',
-    devRouter: '',
     prodExtractor: EXTRACTOR_URL_MONAD_PROD,
     devExtractor: EXTRACTOR_URL_MONAD_DEV,
     devPublicRouter: PUBLIC_ROUTER_MONAD_DEV,
@@ -232,13 +211,9 @@ export const CONFIG = {
   },
 } satisfies Record<SwapCheckerSupportedChainId, Config>
 
-export const getRouterAPIClient = (url: string) => treaty<RouterAPI>(url)
-
 export const getPublicAPIClient = (url: string) => treaty<PublicAPI>(url)
 
 export const getExtractorAPIClient = (url: string) => treaty<ExtractorAPI>(url)
-
-export type RouterAPIClient = ReturnType<typeof getRouterAPIClient>
 
 export type PublicAPIClient = ReturnType<typeof getPublicAPIClient>
 

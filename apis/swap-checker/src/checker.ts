@@ -19,22 +19,15 @@ import {
 import type {
   ExtractorAPIClient,
   PublicAPIClient,
-  RouterAPIClient,
   SwapCheckerSupportedChainId,
 } from './config'
-import {
-  extractorInsightsQuery,
-  internalRouterSwapQuery,
-  publicRouterSwapQuery,
-} from './swap-query'
+import { extractorInsightsQuery, publicRouterSwapQuery } from './swap-query'
 import { extractCallAndDecodeError } from './utils'
 
 export const testSwapSingle = async (
   client: PublicClient,
-  router: RouterAPIClient,
   publicRouter: PublicAPIClient,
   extractor: ExtractorAPIClient,
-  isPublicRouter: boolean,
   tokenIn: Address,
   tokenOut: Address,
   amount: bigint,
@@ -45,27 +38,19 @@ export const testSwapSingle = async (
   maxSlippage = 0.001,
   liquidityProviders: LiquidityProviders = [],
 ): Promise<[boolean, string]> => {
-  const [swapQueryError, tradeData] = isPublicRouter
-    ? await publicRouterSwapQuery(publicRouter, {
-        tokenIn,
-        tokenOut,
-        amount,
-        to: account,
-        maxSlippage,
-        liquidityProviders,
-        isProd,
-        chainId,
-      })
-    : await internalRouterSwapQuery(router, {
-        tokenIn,
-        tokenOut,
-        amount,
-        to: account,
-        maxSlippage,
-        liquidityProviders,
-        isProd,
-        chainId,
-      })
+  const [swapQueryError, tradeData] = await publicRouterSwapQuery(
+    publicRouter,
+    {
+      tokenIn,
+      tokenOut,
+      amount,
+      to: account,
+      maxSlippage,
+      liquidityProviders,
+      isProd,
+      chainId,
+    },
+  )
 
   if (swapQueryError || !tradeData) {
     return [false, swapQueryError]

@@ -2,23 +2,12 @@ import { safeReliableTry, toLowerCaseAddress } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import type { LiquidityProviders } from '@oogabooga/graph'
 import { type Address, erc20Abi, type PublicClient } from 'viem'
-import type {
-  PublicAPIClient,
-  RouterAPIClient,
-  SwapCheckerSupportedChainId,
-} from './config'
-import {
-  internalRouterPriceQuery,
-  internalRouterSwapQuery,
-  publicRouterPriceQuery,
-  publicRouterSwapQuery,
-} from './swap-query'
+import type { PublicAPIClient, SwapCheckerSupportedChainId } from './config'
+import { publicRouterPriceQuery, publicRouterSwapQuery } from './swap-query'
 
 export const testPricesReliability = async (
   client: PublicClient,
-  router: RouterAPIClient,
   publicRouter: PublicAPIClient,
-  isPublicRouter: boolean,
   tokenIn: Address,
   tokenOut: Address,
   amount: bigint,
@@ -30,30 +19,17 @@ export const testPricesReliability = async (
   deviationTolerance = 0.01,
 ) => {
   const [swapResults, pricesResults, tokenMetadataResults] = await Promise.all([
-    isPublicRouter
-      ? publicRouterSwapQuery(publicRouter, {
-          tokenIn,
-          tokenOut,
-          amount,
-          to: account,
-          maxSlippage,
-          liquidityProviders,
-          isProd,
-          chainId,
-        })
-      : internalRouterSwapQuery(router, {
-          tokenIn,
-          tokenOut,
-          amount,
-          to: account,
-          maxSlippage,
-          liquidityProviders,
-          isProd,
-          chainId,
-        }),
-    isPublicRouter
-      ? publicRouterPriceQuery(publicRouter)
-      : internalRouterPriceQuery(router),
+    publicRouterSwapQuery(publicRouter, {
+      tokenIn,
+      tokenOut,
+      amount,
+      to: account,
+      maxSlippage,
+      liquidityProviders,
+      isProd,
+      chainId,
+    }),
+    publicRouterPriceQuery(publicRouter),
     safeReliableTry(() =>
       client.multicall({
         allowFailure: false,

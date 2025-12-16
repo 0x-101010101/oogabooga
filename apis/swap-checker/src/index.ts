@@ -25,7 +25,6 @@ import {
   CONFIG,
   getExtractorAPIClient,
   getPublicAPIClient,
-  getRouterAPIClient,
   getTokenTracer,
   PORT,
   SENTRY_DSN,
@@ -45,9 +44,6 @@ createElysiaCore({
     'swap',
     async ({ status, query }) => {
       const config = CONFIG[query.chainId]
-      const router = getRouterAPIClient(
-        query.env === 'production' ? config.prodRouter : config.devRouter,
-      )
       const publicRouter = getPublicAPIClient(
         query.env === 'production'
           ? config.prodPublicRouter
@@ -62,10 +58,8 @@ createElysiaCore({
         config.trades.map((trade) =>
           testSwapSingle(
             config.client,
-            router,
             publicRouter,
             extractor,
-            true,
             trade.tokenIn,
             trade.tokenOut,
             trade.amount,
@@ -103,9 +97,6 @@ createElysiaCore({
     'swap/single',
     async ({ status, query }) => {
       const config = CONFIG[query.chainId]
-      const router = getRouterAPIClient(
-        query.env === 'production' ? config.prodRouter : config.devRouter,
-      )
       const publicRouter = getPublicAPIClient(
         query.env === 'production'
           ? config.prodPublicRouter
@@ -117,10 +108,8 @@ createElysiaCore({
       const tokenSlotTracer = getTokenTracer(query.chainId)
       const [success, res] = await testSwapSingle(
         config.client,
-        router,
         publicRouter,
         extractor,
-        true,
         query.tokenIn,
         query.tokenOut,
         query.amount,
@@ -161,8 +150,10 @@ createElysiaCore({
     'gas',
     async ({ status, query }) => {
       const config = CONFIG[query.chainId]
-      const router = getRouterAPIClient(
-        query.env === 'production' ? config.prodRouter : config.devRouter,
+      const router = getPublicAPIClient(
+        query.env === 'production'
+          ? config.prodPublicRouter
+          : config.devPublicRouter,
       )
       const tokenSlotTracer = getTokenTracer(query.chainId)
       const res = await Promise.all(
@@ -202,8 +193,10 @@ createElysiaCore({
     'gas/single',
     async ({ status, query }) => {
       const config = CONFIG[query.chainId]
-      const router = getRouterAPIClient(
-        query.env === 'production' ? config.prodRouter : config.devRouter,
+      const router = getPublicAPIClient(
+        query.env === 'production'
+          ? config.prodPublicRouter
+          : config.devPublicRouter,
       )
       const tokenSlotTracer = getTokenTracer(query.chainId)
       const [success, res] = await testGasEstimateSingle(
@@ -320,9 +313,7 @@ createElysiaCore({
 
       const [success, res] = await testPricesReliability(
         config.client,
-        getRouterAPIClient(config.devRouter),
-        getPublicAPIClient(config.prodRouter),
-        true,
+        getPublicAPIClient(config.prodPublicRouter),
         query.tokenIn,
         query.tokenOut,
         query.amount,
