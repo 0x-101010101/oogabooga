@@ -57,7 +57,7 @@
     "lodash": "^4.17.21",
     "lucide-react": "0.561.0",
     "moment-timezone": "^0.6.0",
-    "next": "15.5.7",
+    "next": "15.5.9",
     "pino": "10.1.0",
     "posthog-js": "1.306.2",
     "react": "19.2.3",
