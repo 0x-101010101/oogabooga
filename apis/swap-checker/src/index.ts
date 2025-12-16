@@ -65,7 +65,7 @@ createElysiaCore({
             router,
             publicRouter,
             extractor,
-            query.isPublicRouter ?? false,
+            true,
             trade.tokenIn,
             trade.tokenOut,
             trade.amount,
@@ -96,11 +96,6 @@ createElysiaCore({
         slippage: t.Optional(
           t.Number({ exclusiveMinimum: 0, exclusiveMaximum: 1 }),
         ),
-        isPublicRouter: t.Optional(
-          t.BooleanString({
-            default: false,
-          }),
-        ),
       }),
     },
   )
@@ -125,7 +120,7 @@ createElysiaCore({
         router,
         publicRouter,
         extractor,
-        query.isPublicRouter ?? false,
+        true,
         query.tokenIn,
         query.tokenOut,
         query.amount,
@@ -159,7 +154,6 @@ createElysiaCore({
         sender: t.Optional(tAddress()),
         liquidityProviders: t.Optional(tLiquidityProvidersAllSchema()),
         expectNoWay: t.Optional(t.BooleanString({ default: false })),
-        isPublicRouter: t.Optional(t.BooleanString({ default: false })),
       }),
     },
   )
@@ -328,7 +322,7 @@ createElysiaCore({
         config.client,
         getRouterAPIClient(config.devRouter),
         getPublicAPIClient(config.prodRouter),
-        query.isPublicRouter ?? false,
+        true,
         query.tokenIn,
         query.tokenOut,
         query.amount,
@@ -362,11 +356,6 @@ createElysiaCore({
           t.Number({
             exclusiveMinimum: 0,
             exclusiveMaximum: 1,
-          }),
-        ),
-        isPublicRouter: t.Optional(
-          t.BooleanString({
-            default: false,
           }),
         ),
       }),
