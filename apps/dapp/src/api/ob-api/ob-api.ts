@@ -5,7 +5,7 @@ import type { InfoApi } from '@oogabooga/info-api'
 import type { MetaAPI } from '@oogabooga/meta-api/types'
 import type { PublicAPI } from '@oogabooga/public-api/types'
 import type { RouterAPI } from '@oogabooga/router-api/types'
-import { type Address, getAddress, type Hex } from 'viem'
+import { type Address, getAddress, type Hex, zeroAddress } from 'viem'
 import type { GetTradeDataParams } from '@/api/ob-api/types'
 import { getChainIdConfig, type SupportedChainIds } from '@/config/env'
 import { type ExtractElysiaReturn, isEqualAddress } from '@/lib/utils'
@@ -68,7 +68,10 @@ export const getTokenList = async (chainId: SupportedChainIds) => {
     throw error
   }
 
-  return data
+  return data?.map((token: (typeof data)[number]) => ({
+    ...token,
+    isNative: isEqualAddress(token.address, zeroAddress),
+  }))
 }
 
 export const getToken = async (
@@ -82,7 +85,12 @@ export const getToken = async (
     throw error
   }
 
-  return data?.find((t) => getAddress(t.address) === address)
+  const token = data?.find(
+    (t: (typeof data)[number]) => getAddress(t.address) === address,
+  )
+  return token
+    ? { ...token, isNative: isEqualAddress(token.address, zeroAddress) }
+    : undefined
 }
 
 export const getNotificationBanners = async (chainId: SupportedChainIds) => {

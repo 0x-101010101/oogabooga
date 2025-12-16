@@ -36,11 +36,12 @@ export const useFetchTokenList = (): useTokenListResult => {
     () =>
       (fetchedTokens || [])
         .filter(
-          (token, index, self) =>
-            self.findIndex((t) => isEqualAddress(t.address, token.address)) ===
-            index,
+          (token: Token, index: number, self: Token[]) =>
+            self.findIndex((t: Token) =>
+              isEqualAddress(t.address, token.address),
+            ) === index,
         )
-        .map((token) => ({ ...token, ...DEFAULT_BALANCE_DATA })),
+        .map((token: Token) => ({ ...token, ...DEFAULT_BALANCE_DATA })),
     [fetchedTokens],
   )
 
