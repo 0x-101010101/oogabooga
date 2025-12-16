@@ -10,7 +10,7 @@
     "start": "bun run ./src/index.ts 2>&1 | bunx pino-pretty"
   },
   "dependencies": {
-    "@elysiajs/bearer": "1.4.1",
+    "@elysiajs/bearer": "1.4.2",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/core": "workspace:*",
     "@oogabooga/analytics": "workspace:*",

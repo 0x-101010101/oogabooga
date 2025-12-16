@@ -19,7 +19,7 @@
     "@oogabooga/router-api": "workspace:*",
     "@oogabooga/indexer": "workspace:*",
     "bignumber.js": "^9.1.2",
-    "graphql-request": "7.3.5",
+    "graphql-request": "7.4.0",
     "luxon": "3.7.2",
     "@oogabooga/graph": "workspace:*",
     "viem": "catalog:"

@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6
       - uses: biomejs/setup-biome@v2
         with:
-          version: 2.3.8
+          version: 2.3.9
       - run: biome ci .
 
   changes:
