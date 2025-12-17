@@ -30,13 +30,12 @@ export class BrownFiV2PoolCode extends PoolCode<
     to: Address,
     updateFeeData: Hex,
   ): Hex {
-    const originalLength = (updateFeeData.length - 2) / 2;
+    const originalLength = (updateFeeData.length - 2) / 2
     const encoded = encodePacked(
-      ['uint8', 'address', 'address', 'address', 'uint256'],
-      [poolType, router, tokenOut, to, BigInt(originalLength)],
+      ['uint8', 'address', 'address', 'address', 'uint256', 'bytes'],
+      [poolType, router, tokenOut, to, BigInt(originalLength), updateFeeData],
     )
-    // append the update fee data to the encoded data
-    return `${encoded}${updateFeeData.slice(2)}`
+    return encoded
   }
 
   // No longer used
