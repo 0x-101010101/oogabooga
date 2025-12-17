@@ -1,33 +1,49 @@
-import type { Address } from 'viem'
 import { ChainId } from '../chain/constants.js'
 import { BBHLP_ADDRESS } from '../currency/token-addresses.js'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import LowSwapAmountError from '../error/LowSwapAmount.js'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
 import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
+import { PoolTypeIndex } from '../router/PoolTypeIndex.js'
+import {
+  deserializeToPoolSchema,
+  serializeFromPoolSchema,
+} from '../serializer/SerialisationHelpers.js'
+import {
+  createPoolSchema,
+  type InferConfigFromSchema,
+} from '../serializer/schema/PoolSchemaBuilder.js'
+import type {
+  DeserializationContext,
+  SerializationContext,
+} from '../serializer/types.js'
 import { RPool } from './RPool.js'
-import { PoolType, type RToken } from './types.js'
+import { PoolType } from './types.js'
+
+const blueberrySchema = createPoolSchema({
+  address: { type: 'address' },
+  token0: { type: 'token' },
+  token1: { type: 'token' },
+  rate: { type: 'float64' },
+  maxRedeemable: { type: 'bigUInt' },
+  minDeposit: { type: 'bigUInt' },
+} as const)
 
 export class BlueberryRPool extends RPool {
+  static readonly schema = {
+    poolTypeIndex: PoolTypeIndex.Blueberry,
+    fields: blueberrySchema,
+  }
+
   maxRedeemable: bigint
   minDeposit: bigint
   rate: number
-  constructor(
-    // router
-    router: Address,
-    // asset
-    token0: RToken,
-    // vault
-    token1: RToken,
-    // rate
-    rate: number,
-    maxRedeemable: bigint,
-    minDeposit: bigint,
-  ) {
+
+  constructor(public cfg: InferConfigFromSchema<typeof blueberrySchema>) {
     super(
-      router,
-      token0,
-      token1,
+      cfg.address,
+      cfg.token0,
+      cfg.token1,
       0,
       -1n, // reserves0
       -1n, // reserves1
@@ -35,9 +51,37 @@ export class BlueberryRPool extends RPool {
       routeGasEstimates.BLUEBERRY_DEPOSIT, // swapCostBuy
       routeGasEstimates.BLUEBERRY_REDEEM, // swapCostSell,
     )
-    this.maxRedeemable = maxRedeemable
-    this.minDeposit = minDeposit
-    this.rate = rate
+    this.maxRedeemable = cfg.maxRedeemable
+    this.minDeposit = cfg.minDeposit
+    this.rate = cfg.rate
+  }
+
+  readonly serializationSchema = BlueberryRPool.schema
+
+  getSerializableValues(): InferConfigFromSchema<typeof blueberrySchema> {
+    return {
+      address: this.address,
+      token0: this.token0,
+      token1: this.token1,
+      rate: this.rate,
+      maxRedeemable: this.maxRedeemable,
+      minDeposit: this.minDeposit,
+    }
+  }
+
+  serialize(ctx: SerializationContext) {
+    const schema = this.serializationSchema
+    const values = this.getSerializableValues()
+
+    ctx.stream.str16(ctx.liquidityProvider)
+    ctx.stream.uint8(schema.poolTypeIndex)
+
+    serializeFromPoolSchema(ctx, schema.fields, values)
+  }
+
+  static deserialize(ctx: DeserializationContext) {
+    const cfg = deserializeToPoolSchema(ctx, blueberrySchema)
+    return new BlueberryRPool(cfg)
   }
 
   override poolType(): PoolType {

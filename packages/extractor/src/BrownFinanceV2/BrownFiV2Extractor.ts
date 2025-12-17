@@ -399,21 +399,21 @@ export class BrownFiV2Extractor {
 
   private getPoolCode(pool: BrownFiV2PoolState): BrownFiV2PoolCode {
     return new BrownFiV2PoolCode(
-      new BrownFiV2RPool(
-        this.chainId,
-        this.factory.router,
-        pool.address,
-        pool.token0,
-        pool.token1,
-        pool.price0,
-        pool.price1,
-        pool.reserve0,
-        pool.reserve1,
-        pool.kappa,
-        pool.lambda,
-        pool.fee,
-        pool.updateFeeData,
-      ),
+      new BrownFiV2RPool({
+        chainId: this.chainId,
+        router: this.factory.router,
+        address: pool.address,
+        token0: pool.token0,
+        token1: pool.token1,
+        price0: pool.price0,
+        price1: pool.price1,
+        reserve0: pool.reserve0,
+        reserve1: pool.reserve1,
+        kappa: pool.kappa,
+        lambda: pool.lambda,
+        rawFee: pool.fee,
+        updateFeeData: pool.updateFeeData,
+      }),
     )
   }
 

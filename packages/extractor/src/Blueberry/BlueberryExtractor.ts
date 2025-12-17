@@ -366,15 +366,14 @@ export class BlueberryExtractor {
 
   private getPoolCode(vault: BlueberryPoolState): BlueberryPoolCode {
     return new BlueberryPoolCode(
-      new BlueberryRPool(
-        this.factory.router,
-        vault.token0,
-        vault.token1,
-        // rate
-        vault.rate,
-        this.maxRedeemable,
-        this.minDeposit,
-      ),
+      new BlueberryRPool({
+        address: this.factory.router,
+        token0: vault.token0,
+        token1: vault.token1,
+        rate: vault.rate,
+        maxRedeemable: this.maxRedeemable,
+        minDeposit: this.minDeposit,
+      }),
     )
   }
 

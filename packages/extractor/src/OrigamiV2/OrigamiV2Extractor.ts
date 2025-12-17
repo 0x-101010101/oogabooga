@@ -288,13 +288,13 @@ export class OrigamiV2Extractor {
 
   private getPoolCode(vault: OrigamiV2VaultState): OrigamiV2PoolCode {
     return new OrigamiV2PoolCode(
-      new OrigamiV2RPool(
-        vault.asset,
-        vault.vault,
-        this.getTotalAssets(vault),
-        vault.totalSupply,
-        vault.withdrawalFee,
-      ),
+      new OrigamiV2RPool({
+        token0: vault.asset,
+        token1: vault.vault,
+        reserve0: this.getTotalAssets(vault),
+        reserve1: vault.totalSupply,
+        withdrawFee: vault.withdrawalFee,
+      }),
     )
   }
 

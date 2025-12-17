@@ -1,15 +1,49 @@
-import { type Address, getAddress } from 'viem'
-import { routeGasEstimates } from '../../router'
-import { ERC4626RPool, ERC4626SupportedDirection } from '../ERC4626RPool'
-import type { RToken } from '../types'
-import { OpenStateError } from './error'
+import { getAddress } from 'viem'
+import { routeGasEstimates } from '../../router/index.js'
+import { PoolTypeIndex } from '../../router/PoolTypeIndex.js'
+import {
+  deserializeToPoolSchema,
+  serializeFromPoolSchema,
+} from '../../serializer/SerialisationHelpers.js'
+import {
+  createPoolSchema,
+  type InferConfigFromSchema,
+} from '../../serializer/schema/PoolSchemaBuilder.js'
+import type {
+  DeserializationContext,
+  SerializationContext,
+} from '../../serializer/types.js'
+import { ERC4626RPool, ERC4626SupportedDirection } from '../ERC4626RPool.js'
+import { OpenStateError } from './error.js'
 
 export enum Rounding {
   ROUND_DOWN = 0,
   ROUND_UP = 1,
 }
 
+const openStateSchema = createPoolSchema({
+  token0: { type: 'token' },
+  token1: { type: 'token' },
+  address: { type: 'address' },
+  reserve0: { type: 'bigUInt' },
+  reserve1: { type: 'bigUInt' },
+  entryFee: { type: 'uint16' },
+  exitFee: { type: 'uint16' },
+  isExtractorFeeExempt: { type: 'uint8' },
+  totalShares: { type: 'bigUInt' },
+} as const)
+
+export type OpenStateRPoolConfig = InferConfigFromSchema<typeof openStateSchema>
+
 export class OpenStateRPool extends ERC4626RPool {
+  static readonly schema: {
+    poolTypeIndex: PoolTypeIndex
+    fields: typeof openStateSchema
+  } = {
+    poolTypeIndex: PoolTypeIndex.OpenState,
+    fields: openStateSchema,
+  }
+
   public readonly MAX_FEE = 15_000
   public readonly FEE_PRECISION = 1_000_000
   public readonly BASIS_POINTS_DIVISOR = 10_000n
@@ -18,36 +52,59 @@ export class OpenStateRPool extends ERC4626RPool {
   public exitFee: number
   public isExtractorFeeExempt: boolean
   public totalShares: bigint
+  public declare cfg: OpenStateRPoolConfig
 
-  constructor(
-    // asset
-    token0: RToken,
-    // vault
-    token1: RToken,
-    psm: Address,
-    reserve0: bigint,
-    reserve1: bigint,
-    entryFee: number,
-    exitFee: number,
-    isExtractorFeeExempt: boolean,
-    totalShares: bigint,
-  ) {
-    super(
+  constructor(cfg: OpenStateRPoolConfig) {
+    super({
       // address of the vault
-      getAddress(psm),
-      token0,
-      token1,
-      reserve0,
-      reserve1,
+      address: getAddress(cfg.address),
+      token0: cfg.token0,
+      token1: cfg.token1,
+      reserve0: cfg.reserve0,
+      reserve1: cfg.reserve1,
       // Taken from
-      routeGasEstimates.OPENSTATE_BUY,
-      routeGasEstimates.OPENSTATE_SELL,
-      ERC4626SupportedDirection.BOTH,
-    )
-    this.isExtractorFeeExempt = isExtractorFeeExempt
-    this.entryFee = entryFee
-    this.exitFee = exitFee
-    this.totalShares = totalShares
+      swapGasCostBuy: routeGasEstimates.OPENSTATE_BUY,
+      swapGasCostSell: routeGasEstimates.OPENSTATE_SELL,
+      supportedDirection: ERC4626SupportedDirection.BOTH,
+    })
+    this.cfg = cfg
+    this.isExtractorFeeExempt = cfg.isExtractorFeeExempt === 1
+    this.entryFee = cfg.entryFee
+    this.exitFee = cfg.exitFee
+    this.totalShares = cfg.totalShares
+  }
+
+  readonly serializationSchema = OpenStateRPool.schema
+
+  override getSerializableValues(): InferConfigFromSchema<
+    typeof openStateSchema
+  > {
+    return {
+      token0: this.token0,
+      token1: this.token1,
+      address: this.address,
+      reserve0: this.reserve0,
+      reserve1: this.reserve1,
+      entryFee: this.entryFee,
+      exitFee: this.exitFee,
+      isExtractorFeeExempt: this.isExtractorFeeExempt ? 1 : 0,
+      totalShares: this.totalShares,
+    }
+  }
+
+  serialize(ctx: SerializationContext) {
+    const schema = this.serializationSchema
+    const values = this.getSerializableValues()
+
+    ctx.stream.str16(ctx.liquidityProvider)
+    ctx.stream.uint8(schema.poolTypeIndex)
+
+    serializeFromPoolSchema(ctx, schema.fields, values)
+  }
+
+  static deserialize(ctx: DeserializationContext) {
+    const cfg = deserializeToPoolSchema(ctx, openStateSchema)
+    return new OpenStateRPool(cfg)
   }
 
   protected convertToAssetsWithOffset(shares: bigint, assets: bigint): bigint {

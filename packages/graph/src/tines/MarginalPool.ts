@@ -1,13 +1,38 @@
 import invariant from 'tiny-invariant'
-import type { Address } from 'viem'
+import { PoolTypeIndex } from '../router/PoolTypeIndex.js'
+import {
+  deserializeToPoolSchema,
+  serializeFromPoolSchema,
+} from '../serializer/SerialisationHelpers.js'
+import {
+  createPoolSchema,
+  type InferConfigFromSchema,
+} from '../serializer/schema/PoolSchemaBuilder.js'
+import type {
+  DeserializationContext,
+  SerializationContext,
+} from '../serializer/types.js'
 import { RPool, TYPICAL_MINIMAL_LIQUIDITY } from './RPool.js'
-import { PoolType, type RToken } from './types'
+import { PoolType } from './types.js'
 
 const BASE_GAS_CONSUMPTION = 70_000 // todo needs adjustment
 
 const two96 = BigInt(2 ** 96)
 
+const marginalSchema = createPoolSchema({
+  address: { type: 'address' },
+  token0: { type: 'token' },
+  token1: { type: 'token' },
+  liquidity: { type: 'bigUInt' },
+  sqrtPriceX96: { type: 'bigUInt' },
+} as const)
+
 export class MarginalRPool extends RPool {
+  static readonly schema = {
+    poolTypeIndex: PoolTypeIndex.Marginal,
+    fields: marginalSchema,
+  }
+
   liquidity: bigint
   sqrtPriceX96: bigint
 
@@ -19,33 +44,54 @@ export class MarginalRPool extends RPool {
   /// @param reserve1 Pool's reserve of token1 - await token1.balanceOf(pool.address)
   /// @param liquidity Current pool liquidity - await pool.liquidity()
   /// @param sqrtPriceX96 Square root of the current pool price multiplied 2^96 - (await pool.slot0())[0]
-  constructor(
-    address: Address,
-    token0: RToken,
-    token1: RToken,
-    liquidity: bigint,
-    sqrtPriceX96: bigint,
-  ) {
+  constructor(public cfg: InferConfigFromSchema<typeof marginalSchema>) {
     super(
-      address,
-      token0,
-      token1,
+      cfg.address,
+      cfg.token0,
+      cfg.token1,
       0.001, // Fixed
       // Due to serializer the liquidity and sqrtPriceX96 are undefined for a moment
-      MarginalRPool.calcReserve0(liquidity ?? 0n, sqrtPriceX96 ?? 0n),
+      MarginalRPool.calcReserve0(cfg.liquidity ?? 0n, cfg.sqrtPriceX96 ?? 0n),
       // Due to serializer the liquidity and sqrtPriceX96 are undefined for a moment
-      MarginalRPool.calcReserve1(liquidity ?? 0n, sqrtPriceX96 ?? 0n),
+      MarginalRPool.calcReserve1(cfg.liquidity ?? 0n, cfg.sqrtPriceX96 ?? 0n),
       TYPICAL_MINIMAL_LIQUIDITY,
       75_000,
     )
-    if (address !== undefined) {
-      this.liquidity = liquidity
-      this.sqrtPriceX96 = sqrtPriceX96
+    if (cfg.address !== undefined) {
+      this.liquidity = cfg.liquidity
+      this.sqrtPriceX96 = cfg.sqrtPriceX96
     } else {
       // for deserialization
       this.liquidity = undefined as unknown as bigint
       this.sqrtPriceX96 = undefined as unknown as bigint
     }
+  }
+
+  readonly serializationSchema = MarginalRPool.schema
+
+  getSerializableValues(): InferConfigFromSchema<typeof marginalSchema> {
+    return {
+      address: this.address,
+      token0: this.token0,
+      token1: this.token1,
+      liquidity: this.liquidity,
+      sqrtPriceX96: this.sqrtPriceX96,
+    }
+  }
+
+  serialize(ctx: SerializationContext) {
+    const schema = this.serializationSchema
+    const values = this.getSerializableValues()
+
+    ctx.stream.str16(ctx.liquidityProvider)
+    ctx.stream.uint8(schema.poolTypeIndex)
+
+    serializeFromPoolSchema(ctx, schema.fields, values)
+  }
+
+  static deserialize(ctx: DeserializationContext) {
+    const cfg = deserializeToPoolSchema(ctx, marginalSchema)
+    return new MarginalRPool(cfg)
   }
 
   private static calcReserve0(liquidity: bigint, sqrtPriceX96: bigint) {
@@ -62,6 +108,9 @@ export class MarginalRPool extends RPool {
   updateState(liquidity: bigint, sqrtPriceX96: bigint) {
     this.liquidity = liquidity
     this.sqrtPriceX96 = sqrtPriceX96
+    // Update config for serialization
+    this.cfg.liquidity = liquidity
+    this.cfg.sqrtPriceX96 = sqrtPriceX96
     // TODO: Update this
     this.updateReserves(
       MarginalRPool.calcReserve0(liquidity, sqrtPriceX96),

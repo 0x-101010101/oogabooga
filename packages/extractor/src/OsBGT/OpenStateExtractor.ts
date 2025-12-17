@@ -341,17 +341,17 @@ export class OpenStateExtractor {
 
   private getPoolCode(vault: OpenStateVaultState): OpenStatePoolCode {
     return new OpenStatePoolCode(
-      new OpenStateRPool(
-        vault.asset,
-        vault.osbgt,
-        this.factory.psm,
-        this.getTotalAssets(vault),
-        vault.totalSupply,
-        Number(vault.entryFee),
-        Number(vault.exitFee),
-        vault.isExtractorFeeExempt,
-        vault.totalShares,
-      ),
+      new OpenStateRPool({
+        token0: vault.asset,
+        token1: vault.osbgt,
+        address: this.factory.psm,
+        reserve0: this.getTotalAssets(vault),
+        reserve1: vault.totalSupply,
+        entryFee: Number(vault.entryFee),
+        exitFee: Number(vault.exitFee),
+        isExtractorFeeExempt: vault.isExtractorFeeExempt ? 1 : 0,
+        totalShares: vault.totalShares,
+      }),
     )
   }
 

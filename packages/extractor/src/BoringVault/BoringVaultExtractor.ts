@@ -234,12 +234,12 @@ export class BoringVaultExtractor {
 
   private getPoolCode(vault: BoringVaultState): BoringVaultPoolCode {
     return new BoringVaultPoolCode(
-      new BoringVaultRPool(
-        vault.token0,
-        vault.token1,
-        vault.quoteRate,
-        vault.depositGasEstimate,
-      ),
+      new BoringVaultRPool({
+        token0: vault.token0,
+        token1: vault.token1,
+        quoteRate: vault.quoteRate,
+        depositGasEstimate: vault.depositGasEstimate,
+      }),
       vault.liquidityProvider,
       vault.interactionContract,
       vault.usesDepositorContract,

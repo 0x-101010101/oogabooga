@@ -1,8 +1,22 @@
 import type { Address } from 'viem'
-import LowLiquidityError from '../error/LowLiquidityError'
-import SingleSideLiquidity from '../error/SingleSideLiquidityError'
+import LowLiquidityError from '../error/LowLiquidityError.js'
+import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
+import { PoolTypeIndex } from '../router/PoolTypeIndex.js'
+import {
+  deserializeToPoolSchema,
+  serializeFromPoolSchema,
+} from '../serializer/SerialisationHelpers.js'
+import {
+  createPoolSchema,
+  type InferConfigFromSchema,
+} from '../serializer/schema/PoolSchemaBuilder.js'
+import type { SchemaDef } from '../serializer/schema/schema.types.js'
+import type {
+  DeserializationContext,
+  SerializationContext,
+} from '../serializer/types.js'
 import { RPool } from './RPool.js'
-import { PoolType, type RToken } from './types'
+import { PoolType, type RToken } from './types.js'
 
 // Making enum for ease of serialization.
 export enum ERC4626SupportedDirection {
@@ -11,35 +25,104 @@ export enum ERC4626SupportedDirection {
   REDEEM = 2,
 }
 
+const erc4626Schema = createPoolSchema({
+  address: { type: 'address' },
+  token0: { type: 'token' },
+  token1: { type: 'token' },
+  reserve0: { type: 'bigUInt' },
+  reserve1: { type: 'bigUInt' },
+  swapGasCostBuy: { type: 'uint24' },
+  swapGasCostSell: { type: 'uint24' },
+  supportedDirection: { type: 'uint8' },
+} as const)
+
 export class ERC4626RPool extends RPool {
+  static readonly schema: {
+    poolTypeIndex: PoolTypeIndex
+    fields: SchemaDef
+  } = {
+    poolTypeIndex: PoolTypeIndex.ERC4626,
+    fields: erc4626Schema,
+  }
+
   supportedDirection: ERC4626SupportedDirection
 
   constructor(
-    address: Address,
-    // asset
-    token0: RToken,
-    // vault
-    token1: RToken,
-    // totalAsset
-    reserve0: bigint,
-    // totalSupply
-    reserve1: bigint,
-    swapCostBuy: number,
-    swapCostSell: number,
-    supportedDirection: ERC4626SupportedDirection,
+    cfg:
+      | InferConfigFromSchema<typeof erc4626Schema>
+      | {
+          address: Address
+          token0: RToken
+          token1: RToken
+          reserve0: bigint
+          reserve1: bigint
+          swapGasCostBuy: number
+          swapGasCostSell: number
+          supportedDirection: ERC4626SupportedDirection
+        }
+      | Record<string, unknown>, // Allow child classes to pass their own config types
   ) {
+    const erc4626Cfg = cfg as {
+      address: Address
+      token0: RToken
+      token1: RToken
+      reserve0: bigint
+      reserve1: bigint
+      swapGasCostBuy: number
+      swapGasCostSell: number
+      supportedDirection: ERC4626SupportedDirection
+    }
     super(
-      address,
-      token0,
-      token1,
+      erc4626Cfg.address,
+      erc4626Cfg.token0,
+      erc4626Cfg.token1,
       0,
-      reserve0,
-      reserve1,
+      erc4626Cfg.reserve0,
+      erc4626Cfg.reserve1,
       undefined,
-      swapCostBuy,
-      swapCostSell,
+      erc4626Cfg.swapGasCostBuy,
+      erc4626Cfg.swapGasCostSell,
     )
-    this.supportedDirection = supportedDirection
+    this.supportedDirection =
+      erc4626Cfg.supportedDirection as ERC4626SupportedDirection
+  }
+
+  readonly serializationSchema:
+    | typeof ERC4626RPool.schema
+    | { poolTypeIndex: PoolTypeIndex; fields: SchemaDef } = ERC4626RPool.schema
+
+  getSerializableValues():
+    | InferConfigFromSchema<typeof erc4626Schema>
+    | Record<string, unknown> {
+    return {
+      address: this.address,
+      token0: this.token0,
+      token1: this.token1,
+      reserve0: this.reserve0,
+      reserve1: this.reserve1,
+      swapGasCostBuy: this.swapGasCostBuy,
+      swapGasCostSell: this.swapGasCostSell,
+      supportedDirection: this.supportedDirection,
+    }
+  }
+
+  serialize(ctx: SerializationContext) {
+    const schema = this.serializationSchema
+    const values = this.getSerializableValues()
+
+    ctx.stream.str16(ctx.liquidityProvider)
+    ctx.stream.uint8(schema.poolTypeIndex)
+
+    serializeFromPoolSchema(
+      ctx,
+      schema.fields,
+      values as InferConfigFromSchema<typeof erc4626Schema>,
+    )
+  }
+
+  static deserialize(ctx: DeserializationContext) {
+    const cfg = deserializeToPoolSchema(ctx, erc4626Schema)
+    return new ERC4626RPool(cfg)
   }
 
   override poolType(): PoolType {

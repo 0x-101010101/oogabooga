@@ -1,10 +1,45 @@
 import { routeGasEstimates } from '../../../router'
+import { PoolTypeIndex } from '../../../router/PoolTypeIndex.js'
+import {
+  deserializeToPoolSchema,
+  serializeFromPoolSchema,
+} from '../../../serializer/SerialisationHelpers.js'
+import {
+  createPoolSchema,
+  type InferConfigFromSchema,
+} from '../../../serializer/schema/PoolSchemaBuilder.js'
+import type {
+  DeserializationContext,
+  SerializationContext,
+} from '../../../serializer/types.js'
 import { KhypeError } from '../../kHype/error'
 import { RPool } from '../../RPool'
 import { ValantisError } from '../error'
 import type { ValantisKHypeState } from '../types'
+import { ValantisPoolType } from '../types'
+
+const valantisKHypeSchema = createPoolSchema({
+  address: { type: 'address' },
+  token0: { type: 'token' },
+  token1: { type: 'token' },
+  reserve0: { type: 'bigUInt' },
+  reserve1: { type: 'bigUInt' },
+  amountToken1LendingPool: { type: 'bigUInt' },
+  minThresholdToken1: { type: 'bigUInt' },
+  maxThresholdToken1: { type: 'bigUInt' },
+  totalStaked: { type: 'bigUInt' },
+  totalClaimed: { type: 'bigUInt' },
+  totalSlashing: { type: 'bigUInt' },
+  totalRewards: { type: 'bigUInt' },
+  totalSupply: { type: 'bigUInt' },
+} as const)
 
 export class ValantisKHypeRPool extends RPool {
+  static readonly schema = {
+    poolTypeIndex: PoolTypeIndex.Valantis,
+    fields: valantisKHypeSchema,
+  }
+
   readonly cfg: Omit<ValantisKHypeState, 'isRebaseTokenPool'>
 
   readonly ONE_ETHER = 10n ** 18n
@@ -25,6 +60,70 @@ export class ValantisKHypeRPool extends RPool {
     )
     this.cfg = cfg
     this.numStepsToken0FeeCurve = BigInt(cfg.feeStepsBitwise.length)
+  }
+
+  readonly serializationSchema = ValantisKHypeRPool.schema
+
+  getSerializableValues(): InferConfigFromSchema<typeof valantisKHypeSchema> {
+    return {
+      address: this.cfg.address,
+      token0: this.cfg.token0,
+      token1: this.cfg.token1,
+      reserve0: this.cfg.reserve0,
+      reserve1: this.cfg.reserve1,
+      amountToken1LendingPool: this.cfg.amountToken1LendingPool,
+      minThresholdToken1: this.cfg.minThresholdToken1,
+      maxThresholdToken1: this.cfg.maxThresholdToken1,
+      totalStaked: this.cfg.totalStaked,
+      totalClaimed: this.cfg.totalClaimed,
+      totalSlashing: this.cfg.totalSlashing,
+      totalRewards: this.cfg.totalRewards,
+      totalSupply: this.cfg.totalSupply,
+    }
+  }
+
+  serialize(ctx: SerializationContext) {
+    const schema = this.serializationSchema
+    const values = this.getSerializableValues()
+
+    ctx.stream.str16(ctx.liquidityProvider)
+    ctx.stream.uint8(schema.poolTypeIndex)
+
+    serializeFromPoolSchema(ctx, schema.fields, values)
+
+    // Write valantisPoolType
+    ctx.stream.uint8(ValantisPoolType.kHype)
+
+    // Manual serialization for feeStepsBitwise array
+    ctx.stream.uint16(this.cfg.feeStepsBitwise.length)
+    this.cfg.feeStepsBitwise.forEach((fee) => {
+      ctx.stream.uint16(fee)
+    })
+  }
+
+  static deserialize(ctx: DeserializationContext): ValantisKHypeRPool {
+    const cfg = deserializeToPoolSchema(ctx, valantisKHypeSchema)
+
+    // Read valantisPoolType (should be kHype)
+    const typeTag = ctx.stream.uint8()
+    if (typeTag !== ValantisPoolType.kHype) {
+      throw new Error(
+        `Expected ValantisPoolType.kHype (${ValantisPoolType.kHype}), got ${typeTag}`,
+      )
+    }
+
+    // Manual deserialization for feeStepsBitwise array
+    const feeLen = ctx.stream.uint16()
+    const feeStepsBitwise: number[] = new Array(feeLen)
+    for (let i = 0; i < feeLen; ++i) {
+      feeStepsBitwise[i] = ctx.stream.uint16()
+    }
+
+    return new ValantisKHypeRPool({
+      valantisPoolType: ValantisPoolType.kHype,
+      ...cfg,
+      feeStepsBitwise,
+    })
   }
 
   private exchangeRatio(): bigint {

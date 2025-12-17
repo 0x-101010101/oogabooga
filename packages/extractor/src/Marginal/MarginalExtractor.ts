@@ -369,15 +369,17 @@ export class MarginalExtractor {
       status: PoolStatus.ValidPool,
       latestBlock: poolData.blockNumber,
       poolCode: new MarginalPoolCode(
-        new MarginalRPool(
-          poolAddress,
-          knownToken0.toRToken,
-          knownToken1.toRToken,
-          poolTracker.liquidity ? poolTracker.liquidity : poolData.liquidity,
-          poolTracker.sqrtPriceX96
+        new MarginalRPool({
+          address: poolAddress,
+          token0: knownToken0.toRToken,
+          token1: knownToken1.toRToken,
+          liquidity: poolTracker.liquidity
+            ? poolTracker.liquidity
+            : poolData.liquidity,
+          sqrtPriceX96: poolTracker.sqrtPriceX96
             ? poolTracker.sqrtPriceX96
             : poolData.sqrtPriceX96,
-        ),
+        }),
       ),
     })
     this.poolPermanentCache.add({
@@ -449,13 +451,13 @@ export class MarginalExtractor {
 
     if (!poolTracker || poolTracker.status !== PoolStatus.AddingPool) return
 
-    const poolInstance = new MarginalRPool(
-      pool,
-      token0.toRToken,
-      token1.toRToken,
-      poolTracker.liquidity,
-      poolTracker.sqrtPriceX96,
-    )
+    const poolInstance = new MarginalRPool({
+      address: pool,
+      token0: token0.toRToken,
+      token1: token1.toRToken,
+      liquidity: poolTracker.liquidity,
+      sqrtPriceX96: poolTracker.sqrtPriceX96,
+    })
 
     this.poolMap.set(poolAddress, {
       status: PoolStatus.ValidPool,
@@ -650,17 +652,17 @@ export class MarginalExtractor {
           return undefined
         }
 
-        const pool = new MarginalRPool(
-          poolMetadata.address,
-          token0.toRToken,
-          token1.toRToken,
-          existingPoolTracker.liquidity
+        const pool = new MarginalRPool({
+          address: poolMetadata.address,
+          token0: token0.toRToken,
+          token1: token1.toRToken,
+          liquidity: existingPoolTracker.liquidity
             ? existingPoolTracker.liquidity
             : poolData.liquidity,
-          existingPoolTracker.sqrtPriceX96
+          sqrtPriceX96: existingPoolTracker.sqrtPriceX96
             ? existingPoolTracker.sqrtPriceX96
             : poolData.sqrtPriceX96,
-        )
+        })
 
         const poolTracker: ValidOrUpdatingPoolTracker = {
           poolCode: new MarginalPoolCode(pool),

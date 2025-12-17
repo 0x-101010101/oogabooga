@@ -210,19 +210,19 @@ export class ObricExtractor {
     this.pools.set(address, {
       latestSnapshotBlock: Number(blockNumber),
       poolCode: new ObricPoolCode(
-        new ObricRPool(
-          pool.pool,
-          pool.token0,
-          pool.token1,
-          state.reserveX,
-          state.reserveY,
-          state.currentXK,
-          state.K,
-          state.feeMillionth,
-          Number(state.multMaxAge),
-          Number(state.multUpdateTime),
-          state.isLocked,
-        ),
+        new ObricRPool({
+          address: pool.pool,
+          token0: pool.token0,
+          token1: pool.token1,
+          reserve0: state.reserveX,
+          reserve1: state.reserveY,
+          xK: state.currentXK,
+          k: state.K,
+          feeMillionth: state.feeMillionth,
+          multMaxAge: Number(state.multMaxAge),
+          multUpdateTime: Number(state.multUpdateTime),
+          isLocked: state.isLocked ? 1 : 0,
+        }),
       ),
     } satisfies ObricPoolState)
     logger.info(
@@ -317,19 +317,19 @@ export class ObricExtractor {
         return {
           latestSnapshotBlock: Number(blockNumber),
           poolCode: new ObricPoolCode(
-            new ObricRPool(
-              pool,
+            new ObricRPool({
+              address: pool,
               token0,
               token1,
-              reserveX,
-              reserveY,
-              currentXK,
-              K,
+              reserve0: reserveX,
+              reserve1: reserveY,
+              xK: currentXK,
+              k: K,
               feeMillionth,
-              Number(multMaxAge),
-              Number(multUpdateTime),
-              isLocked,
-            ),
+              multMaxAge: Number(multMaxAge),
+              multUpdateTime: Number(multUpdateTime),
+              isLocked: isLocked ? 1 : 0,
+            }),
           ),
         } satisfies ObricPoolState
       },

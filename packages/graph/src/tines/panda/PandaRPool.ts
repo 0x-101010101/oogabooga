@@ -1,52 +1,116 @@
 import { BigIntMath } from '@oogabooga/core'
-import type { Address } from 'viem'
 import LowLiquidityError from '../../error/LowLiquidityError.js'
-import InsufficientSwapAmount from '../../error/LowSwapAmount'
+import InsufficientSwapAmount from '../../error/LowSwapAmount.js'
 import { routeGasEstimates } from '../../router/gas-helpers/gas-helper-config.js'
-import { RPool, TYPICAL_MINIMAL_LIQUIDITY } from '../RPool'
-import { PoolType, type RToken } from '../types'
+import { PoolTypeIndex } from '../../router/PoolTypeIndex.js'
+import {
+  deserializeToPoolSchema,
+  serializeFromPoolSchema,
+} from '../../serializer/SerialisationHelpers.js'
+import {
+  createPoolSchema,
+  type InferConfigFromSchema,
+} from '../../serializer/schema/PoolSchemaBuilder.js'
+import type {
+  DeserializationContext,
+  SerializationContext,
+} from '../../serializer/types.js'
+import { RPool, TYPICAL_MINIMAL_LIQUIDITY } from '../RPool.js'
+import { PoolType } from '../types.js'
 
 const PRICE_SCALE = 10n ** 36n
 
-export class PandaRPool extends RPool {
-  price: number
+const pandaSchema = createPoolSchema({
+  address: { type: 'address' },
+  token0: { type: 'token' },
+  token1: { type: 'token' },
+  reserve0: { type: 'bigUInt' },
+  reserve1: { type: 'bigUInt' },
+  buyFee: { type: 'uint24_univ2' },
+  sellFee: { type: 'uint24_univ2' },
+  liquidity: { type: 'bigUInt' },
+  sqrtPa: { type: 'bigUInt' },
+  sqrtPb: { type: 'bigUInt' },
+  minTradeSize: { type: 'bigUInt' },
+  totalRaise: { type: 'bigUInt' },
+} as const)
 
-  constructor(
-    address: Address,
-    // base
-    token0: RToken,
-    // panda
-    token1: RToken,
-    // baseReserve
-    reserve0: bigint,
-    // pandaReserve
-    reserve1: bigint,
-    readonly buyFee: number,
-    readonly sellFee: number,
-    readonly liquidity: bigint,
-    readonly sqrtPa: bigint,
-    readonly sqrtPb: bigint,
-    readonly minTradeSize: bigint,
-    readonly totalRaise: bigint,
-  ) {
+export class PandaRPool extends RPool {
+  static readonly schema = {
+    poolTypeIndex: PoolTypeIndex.Panda,
+    fields: pandaSchema,
+  }
+
+  price: number
+  readonly buyFee: number
+  readonly sellFee: number
+  readonly liquidity: bigint
+  readonly sqrtPa: bigint
+  readonly sqrtPb: bigint
+  readonly minTradeSize: bigint
+  readonly totalRaise: bigint
+
+  constructor(public cfg: InferConfigFromSchema<typeof pandaSchema>) {
     super(
-      address,
-      token0,
-      token1,
+      cfg.address,
+      cfg.token0,
+      cfg.token1,
       0,
-      reserve0,
-      reserve1,
+      cfg.reserve0,
+      cfg.reserve1,
       TYPICAL_MINIMAL_LIQUIDITY,
       routeGasEstimates.PANDA_BUY,
       routeGasEstimates.PANDA_SELL,
     )
-    this.liquidity = liquidity
+    this.buyFee = cfg.buyFee
+    this.sellFee = cfg.sellFee
+    this.liquidity = cfg.liquidity
+    this.sqrtPa = cfg.sqrtPa
+    this.sqrtPb = cfg.sqrtPb
+    this.minTradeSize = cfg.minTradeSize
+    this.totalRaise = cfg.totalRaise
     this.price = this.getPrice()
+  }
+
+  readonly serializationSchema = PandaRPool.schema
+
+  getSerializableValues(): InferConfigFromSchema<typeof pandaSchema> {
+    return {
+      address: this.address,
+      token0: this.token0,
+      token1: this.token1,
+      reserve0: this.reserve0,
+      reserve1: this.reserve1,
+      buyFee: this.buyFee,
+      sellFee: this.sellFee,
+      liquidity: this.liquidity,
+      sqrtPa: this.sqrtPa,
+      sqrtPb: this.sqrtPb,
+      minTradeSize: this.minTradeSize,
+      totalRaise: this.totalRaise,
+    }
+  }
+
+  serialize(ctx: SerializationContext) {
+    const schema = this.serializationSchema
+    const values = this.getSerializableValues()
+
+    ctx.stream.str16(ctx.liquidityProvider)
+    ctx.stream.uint8(schema.poolTypeIndex)
+
+    serializeFromPoolSchema(ctx, schema.fields, values)
+  }
+
+  static deserialize(ctx: DeserializationContext) {
+    const cfg = deserializeToPoolSchema(ctx, pandaSchema)
+    return new PandaRPool(cfg)
   }
 
   override updateReserves(res0: bigint, res1: bigint): void {
     this.reserve0 = res0
     this.reserve1 = res1
+    this.cfg.reserve0 = res0
+    this.cfg.reserve1 = res1
     this.price = this.getPrice()
   }
 

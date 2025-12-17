@@ -323,16 +323,16 @@ export class IBeraExtractor {
 
     return safeResult({
       poolCode: new IBeraPoolCode(
-        new IBeraRPool(
-          this.factory.IBERA,
-          Native.onChain(berachain.id),
-          this.iberaRToken,
+        new IBeraRPool({
+          address: this.factory.IBERA,
+          token0: Native.onChain(berachain.id),
+          token1: this.iberaRToken,
           deposits,
           totalSupply,
           feeReceivorBalance,
           shareholderFees,
           feeShareholders,
-        ),
+        }),
       ),
       latestBlockUpdate: blockNumber,
     })

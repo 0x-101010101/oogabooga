@@ -2,7 +2,7 @@ import { logger } from '@oogabooga/core/logger'
 import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import { abs } from '../math/index.js'
-import { PoolTypeIndex } from '../router/PoolBinarySerialization.js'
+import { PoolTypeIndex } from '../router/PoolTypeIndex.js'
 import {
   deserializeToPoolSchema,
   serializeFromPoolSchema,

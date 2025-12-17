@@ -1,27 +1,75 @@
 import { type Address, maxUint256 } from 'viem'
+import { PoolTypeIndex } from '../router/PoolTypeIndex.js'
+import {
+  deserializeToPoolSchema,
+  serializeFromPoolSchema,
+} from '../serializer/SerialisationHelpers.js'
+import {
+  createPoolSchema,
+  type InferConfigFromSchema,
+} from '../serializer/schema/PoolSchemaBuilder.js'
+import type {
+  DeserializationContext,
+  SerializationContext,
+} from '../serializer/types.js'
 import { RPool } from './RPool.js'
-import { PoolType, type RToken } from './types'
+import { PoolType } from './types.js'
+
+const bridgeUnlimitedSchema = createPoolSchema({
+  address: { type: 'address' },
+  token0: { type: 'token' },
+  token1: { type: 'token' },
+  fee: { type: 'uint24_univ2' },
+  swapGasCostBuy: { type: 'uint24' },
+  swapGasCostSell: { type: 'uint24' },
+} as const)
 
 export class BridgeUnlimited extends RPool {
-  constructor(
-    address: Address,
-    token0: RToken,
-    token1: RToken,
-    fee: number,
-    swapGasCostBuy = 150_000,
-    swapGasCostSell = 150_000,
-  ) {
+  static readonly schema = {
+    poolTypeIndex: PoolTypeIndex.Bridge,
+    fields: bridgeUnlimitedSchema,
+  }
+
+  constructor(public cfg: InferConfigFromSchema<typeof bridgeUnlimitedSchema>) {
     super(
-      address as Address,
-      token0,
-      token1,
-      fee,
+      cfg.address as Address,
+      cfg.token0,
+      cfg.token1,
+      cfg.fee,
       -1n,
       -1n,
       0,
-      swapGasCostBuy,
-      swapGasCostSell,
+      cfg.swapGasCostBuy,
+      cfg.swapGasCostSell,
     )
+  }
+
+  readonly serializationSchema = BridgeUnlimited.schema
+
+  getSerializableValues(): InferConfigFromSchema<typeof bridgeUnlimitedSchema> {
+    return {
+      address: this.address,
+      token0: this.token0,
+      token1: this.token1,
+      fee: this.fee,
+      swapGasCostBuy: this.swapGasCostBuy,
+      swapGasCostSell: this.swapGasCostSell,
+    }
+  }
+
+  serialize(ctx: SerializationContext) {
+    const schema = this.serializationSchema
+    const values = this.getSerializableValues()
+
+    ctx.stream.str16(ctx.liquidityProvider)
+    ctx.stream.uint8(schema.poolTypeIndex)
+
+    serializeFromPoolSchema(ctx, schema.fields, values)
+  }
+
+  static deserialize(ctx: DeserializationContext) {
+    const cfg = deserializeToPoolSchema(ctx, bridgeUnlimitedSchema)
+    return new BridgeUnlimited(cfg)
   }
 
   override getReserve0() {

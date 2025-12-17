@@ -24,6 +24,7 @@ import {
 } from '../tines/balv3/index.js'
 import { CurveV2RPool } from '../tines/curve/CurveV2RPool.js'
 import {
+  type AssetRelativeCap,
   BalV2FXPoolCore,
   BeradromeRedeemRPool,
   BeradromeRPool,
@@ -84,7 +85,9 @@ import { OpenStateRPool } from '../tines/osBGT/OpenStateRPool.js'
 import { PBERARPool } from '../tines/pBera'
 import type { WOOFiTokenState } from '../tines/woofi/types.js'
 import { SplitByteStream } from './ByteStreamSplitter.js'
+import { routeGasEstimates } from './gas-helpers/gas-helper-config.js'
 import type { ChainLiquidityProviders } from './liquidity-providers/index.js'
+import { PoolTypeIndex } from './PoolTypeIndex.js'
 import type { BalancerV2SupportedChainIds } from './pool-codes/balancerV2/index.js'
 import { BalancerV3WeightedPoolCode } from './pool-codes/balancerV3/BalancerV3WeighredPoolCode.js'
 import {
@@ -133,53 +136,6 @@ import {
 } from './pool-codes/index.js'
 import { OpenStatePoolCode } from './pool-codes/OpenStatePool.js'
 import { UniV3DirectionalFeesPoolCode } from './pool-codes/UniV3Pool.js'
-
-export enum PoolTypeIndex {
-  Bridge = 0,
-  Classic = 1,
-  Concentrated = 2,
-  ConcentratedDirectionalFees = 3,
-  Izumi = 4,
-  Beradrome = 5,
-  BeradromeRedeem = 6,
-  Bex = 7,
-  BalancerV2ComposableStable = 94,
-  BalancerV2Weighted = 92,
-  BalancerV2Fx = 93,
-  HoneySwap = 11,
-  Berp = 12,
-  Marginal = 14,
-  WeBera = 15,
-  Panda = 16,
-  HoneySwapV2 = 17,
-  OrigamiV2 = 19,
-  PendleSY = 20,
-  IBera = 22,
-  PendleMarket = 21,
-  OpenState = 23,
-  Obric = 24,
-  BrownFi = 25,
-  YBera = 26,
-  Nabla = 27,
-  Valantis = 29,
-  Velodrome = 30,
-  CurveStable = 31,
-  WooFi = 32,
-  CurveV2 = 33,
-  BrownFiV2 = 34,
-  KHype = 36,
-  ERC4626 = 37,
-  STHype = 38,
-  HyperBeatStable = 39,
-  HyperBrick = 40,
-  BalancerV3Stable = 42,
-  Burve = 43,
-  LHype = 44,
-  Blueberry = 45,
-  BoringVault = 46,
-  PBera = 47,
-  BalancerV3Weighted = 48,
-}
 
 const FEE_FRACTIONS = 10_000_000
 const SMALL_FEE_FRACTION = 10_000
@@ -310,7 +266,7 @@ export function serializePoolsBinary(
         }
       } else if (pc instanceof UniV3DirectionalFeesPoolCode) {
         // Must come before UniV3PoolCode because of inheritance
-        const p = pc.pool as UniV3DirectionalFeesPool
+        const p = pc.pool as unknown as UniV3DirectionalFeesPool
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.ConcentratedDirectionalFees)
         stream.address(p.address)
@@ -1522,21 +1478,21 @@ function readBrownFiV2Pool(
     logger.error(`BrownFiV2 Pool Serialisation: Unsupported ChainId ${chainId}`)
     throw new Error('unsupported BrownFiV2 ChainId')
   }
-  return new BrownFiV2RPool(
+  return new BrownFiV2RPool({
     chainId,
     router,
     address,
     token0,
     token1,
-    BigInt(price0),
-    BigInt(price1),
+    price0,
+    price1,
     reserve0,
     reserve1,
     kappa,
     lambda,
-    fee,
+    rawFee: fee,
     updateFeeData,
-  )
+  })
 }
 function readUniV3Pool(
   stream: BinReadStream,
@@ -1561,22 +1517,21 @@ function readUniV3Pool(
   const swapBuyGas = stream.uint24()
   const swapSellGas = stream.uint24()
   const stepGasCost = stream.uint24()
-  return new UniV3Pool(
+  return new UniV3Pool({
     address,
     token0,
     token1,
     fee,
     reserve0,
     reserve1,
-    0, // tick is not needed if we already have nearestTick
+    nearestTick,
     liquidity,
     sqrtPriceX96,
-    ticks,
-    swapBuyGas,
-    swapSellGas,
+    swapGasCostBuy: swapBuyGas,
+    swapGasCostSell: swapSellGas,
     stepGasCost,
-    nearestTick,
-  )
+    ticks,
+  })
 }
 
 function readUniV3DirectionalFeesPool(
@@ -1602,7 +1557,7 @@ function readUniV3DirectionalFeesPool(
   }
   const swapBuyGas = stream.uint24()
   const swapSellGas = stream.uint24()
-  return new UniV3DirectionalFeesPool(
+  return new UniV3DirectionalFeesPool({
     address,
     token0,
     token1,
@@ -1610,14 +1565,13 @@ function readUniV3DirectionalFeesPool(
     sellFee,
     reserve0,
     reserve1,
-    0, // tick is not needed if we already have nearestTick
+    nearestTick,
     liquidity,
     sqrtPriceX96,
+    swapGasCostBuy: swapBuyGas,
+    swapGasCostSell: swapSellGas,
     ticks,
-    swapBuyGas,
-    swapSellGas,
-    nearestTick,
-  )
+  })
 }
 
 function readNativeWrapRPool(
@@ -1628,7 +1582,14 @@ function readNativeWrapRPool(
   const token0 = tokensArray[stream.uint24()] as RToken
   const token1 = tokensArray[stream.uint24()] as RToken
   const fee = stream.uint24() / FEE_FRACTIONS
-  return new BridgeUnlimited(address, token0, token1, fee)
+  return new BridgeUnlimited({
+    address,
+    token0,
+    token1,
+    fee,
+    swapGasCostBuy: 150_000, // Default wrap/unwrap gas cost
+    swapGasCostSell: 150_000,
+  })
 }
 
 function readIzumiRPool(stream: BinReadStream, tokensArray: RToken[]) {
@@ -1664,7 +1625,7 @@ function readIzumiRPool(stream: BinReadStream, tokensArray: RToken[]) {
     const sellingToken = stream.bigInt()
     limitOrdersY[i] = { index, sellingToken }
   }
-  return new IzumiPool(
+  return new IzumiPool({
     address,
     token0,
     token1,
@@ -1675,11 +1636,11 @@ function readIzumiRPool(stream: BinReadStream, tokensArray: RToken[]) {
     liquidity,
     liquidityX,
     sqrtPriceX96,
-    points,
     pointDelta,
+    points,
     limitOrdersX,
     limitOrdersY,
-  )
+  })
 }
 
 function readBeradromeRPool(
@@ -1692,14 +1653,14 @@ function readBeradromeRPool(
   const reserve0 = stream.bigUInt()
   const reserve1 = stream.bigUInt()
   const virtualReserve0 = stream.bigUInt()
-  return new BeradromeRPool(
+  return new BeradromeRPool({
     address,
     token0,
     token1,
     virtualReserve0,
     reserve0,
     reserve1,
-  )
+  })
 }
 
 function readBeradromeRedeemRPool(
@@ -1710,7 +1671,12 @@ function readBeradromeRedeemRPool(
   const token0 = tokensArray[stream.uint24()] as RToken
   const token1 = tokensArray[stream.uint24()] as RToken
   const frRes0 = stream.bigUInt()
-  return new BeradromeRedeemRPool(address, token0, token1, frRes0)
+  return new BeradromeRedeemRPool({
+    address,
+    token0,
+    token1,
+    reserve0: frRes0,
+  })
 }
 
 function readBexRPool(
@@ -1805,27 +1771,26 @@ function readHoneySwapV2RPool(
     deserializedObj[mapKey] = deserializedMapping
   }
 
-  return new HoneySwapRPoolV2(
+  return new HoneySwapRPoolV2({
     address,
     token0,
     token1,
     mintFee,
     redeemFee,
     reserve0,
-    isBasketModeMint,
-    isBasketModeRedeem,
-    cappedGlobalMint,
-    cappedGlobalRedeem,
-    cappedRelative,
+    isBasketModeMint: isBasketModeMint ? 1 : 0,
+    isBasketModeRedeem: isBasketModeRedeem ? 1 : 0,
+    cappedGlobalMint: cappedGlobalMint ? 1 : 0,
+    cappedGlobalRedeem: cappedGlobalRedeem ? 1 : 0,
+    cappedRelative: cappedRelative ? 1 : 0,
     totalShares,
     totalAssets,
     vaultShares,
     vaultTotalAssets,
     polFeeCollectorFeeRate,
     collectedAssetFeesShares,
-    // biome-ignore lint/suspicious/noExplicitAny: object already validated
-    deserializedObj as any,
-  )
+    assetRelativeCaps: deserializedObj as Record<string, AssetRelativeCap>,
+  })
 }
 
 function readMarginalRPool(
@@ -1838,7 +1803,13 @@ function readMarginalRPool(
   const liquidity = stream.bigUInt()
   const sqrtPriceX96 = stream.bigUInt()
 
-  return new MarginalRPool(address, token0, token1, liquidity, sqrtPriceX96)
+  return new MarginalRPool({
+    address,
+    token0,
+    token1,
+    liquidity,
+    sqrtPriceX96,
+  })
 }
 
 function readBalV2ComposableStablePoolCore(
@@ -1995,7 +1966,12 @@ function readWeBeraRPool(
   const reserve0 = stream.bigUInt()
   const reserve1 = stream.bigUInt()
 
-  return new WeBeraRPool(token0, token1, reserve0, reserve1)
+  return new WeBeraRPool({
+    token0,
+    token1,
+    reserve0,
+    reserve1,
+  })
 }
 
 function readPandaRPool(
@@ -2015,7 +1991,7 @@ function readPandaRPool(
   const minTradeSize = stream.bigUInt()
   const totalRaise = stream.bigUInt()
 
-  return new PandaRPool(
+  return new PandaRPool({
     address,
     token0,
     token1,
@@ -2028,7 +2004,7 @@ function readPandaRPool(
     sqrtPb,
     minTradeSize,
     totalRaise,
-  )
+  })
 }
 
 function readOrigamiV2RPool(
@@ -2039,9 +2015,16 @@ function readOrigamiV2RPool(
   const token1 = tokensArray[stream.uint24()] as RToken
   const reserve0 = stream.bigUInt()
   const reserve1 = stream.bigUInt()
-  const withdrawFee = stream.uint16() * SMALL_FEE_FRACTION
+  const withdrawFeeUint16 = stream.uint16()
+  const withdrawFee = withdrawFeeUint16 * SMALL_FEE_FRACTION
 
-  return new OrigamiV2RPool(token0, token1, reserve0, reserve1, withdrawFee)
+  return new OrigamiV2RPool({
+    token0,
+    token1,
+    reserve0,
+    reserve1,
+    withdrawFee,
+  })
 }
 
 function readPendleSYRPool(
@@ -2051,7 +2034,10 @@ function readPendleSYRPool(
   const token0 = tokensArray[stream.uint24()] as RToken
   const token1 = tokensArray[stream.uint24()] as RToken
 
-  return new PendleSYRPool(token0, token1)
+  return new PendleSYRPool({
+    token0,
+    token1,
+  })
 }
 
 function readPendleMarketPool(
@@ -2071,16 +2057,16 @@ function readPendleMarketPool(
     lastLnImpliedRate: stream.bigUInt(),
   }
   const pyIndex = stream.bigUInt()
-  const currTimestamp = BigInt(stream.uint32())
+  const currTimestamp = stream.uint32()
 
-  return new PendleMarketRPool(
+  return new PendleMarketRPool({
     address,
     token0,
     token1,
     marketState,
     pyIndex,
     currTimestamp,
-  )
+  })
 }
 
 function readOsBGTRPool(
@@ -2097,17 +2083,17 @@ function readOsBGTRPool(
   const isExtractorExempt = stream.uint8() > 0
   const totalShares = stream.bigUInt()
 
-  return new OpenStateRPool(
+  return new OpenStateRPool({
     token0,
     token1,
-    psm,
+    address: psm,
     reserve0,
     reserve1,
     entryFee,
     exitFee,
-    isExtractorExempt,
+    isExtractorFeeExempt: isExtractorExempt ? 1 : 0,
     totalShares,
-  )
+  })
 }
 
 function readIBeraPool(
@@ -2123,7 +2109,7 @@ function readIBeraPool(
   const shareholderFees = stream.bigUInt()
   const feeShareholders = stream.uint64()
 
-  return new IBeraRPool(
+  return new IBeraRPool({
     address,
     token0,
     token1,
@@ -2132,7 +2118,7 @@ function readIBeraPool(
     feeReceivorBalance,
     shareholderFees,
     feeShareholders,
-  )
+  })
 }
 
 function readObricRPool(
@@ -2151,7 +2137,7 @@ function readObricRPool(
   const multUpdateTime = stream.uint32()
   const isLocked = stream.uint8() > 0
 
-  return new ObricRPool(
+  return new ObricRPool({
     address,
     token0,
     token1,
@@ -2159,11 +2145,11 @@ function readObricRPool(
     reserve1,
     xK,
     k,
-    BigInt(fee),
+    feeMillionth: fee, // Schema says uint24 (number), constructor will handle conversion
     multMaxAge,
     multUpdateTime,
-    isLocked,
-  )
+    isLocked: isLocked ? 1 : 0,
+  })
 }
 
 function readYBeraRPool(
@@ -2173,7 +2159,14 @@ function readYBeraRPool(
   const token0 = tokensArray[stream.uint24()] as RToken
   const token1 = tokensArray[stream.uint24()] as RToken
 
-  return new YBERAPool(token0, token1)
+  return new YBERAPool({
+    address: token1.address as Address,
+    token0,
+    token1,
+    fee: 0,
+    swapGasCostBuy: routeGasEstimates.YBERA_DEPOSIT,
+    swapGasCostSell: routeGasEstimates.YBERA_WITHDRAW,
+  })
 }
 
 function readPBeraRPool(
@@ -2184,7 +2177,14 @@ function readPBeraRPool(
   const token0 = tokensArray[stream.uint24()] as RToken
   const token1 = tokensArray[stream.uint24()] as RToken
 
-  return new PBERARPool(stacker, token0, token1)
+  return new PBERARPool({
+    address: stacker,
+    token0,
+    token1,
+    fee: 0,
+    swapGasCostBuy: routeGasEstimates.PBERA_DEPOSIT,
+    swapGasCostSell: routeGasEstimates.PBERA_DEPOSIT,
+  })
 }
 
 function readERC4626RPool(
@@ -2200,16 +2200,16 @@ function readERC4626RPool(
   const swapGasCostSell = stream.uint24()
   const supportedDirection = stream.uint8() as ERC4626SupportedDirection
 
-  return new ERC4626RPool(
+  return new ERC4626RPool({
     address,
     token0,
     token1,
-    res0,
-    res1,
+    reserve0: res0,
+    reserve1: res1,
     swapGasCostBuy,
     swapGasCostSell,
     supportedDirection,
-  )
+  })
 }
 
 function readNablaPoolCore(
@@ -2546,9 +2546,13 @@ function readLHypePool(
   const exchangeRateInQuoteDecimals = stream.bigUInt()
   const isPeggedToBase = stream.uint8() > 0
 
-  return new LHypeRPool(address, token0, token1, accountantExchangeRate, {
+  return new LHypeRPool({
+    address,
+    token0,
+    token1,
+    accountantExchangeRate,
     exchangeRateInQuoteDecimals,
-    isPeggedToBase,
+    isPeggedToBase: isPeggedToBase ? 1 : 0,
   })
 }
 
@@ -2560,7 +2564,14 @@ function readSTHypePool(
   const token0 = tokensArray[stream.uint24()] as RToken
   const token1 = tokensArray[stream.uint24()] as RToken
 
-  return new StHypeRPool(stakingManager, token0, token1)
+  return new StHypeRPool({
+    address: stakingManager,
+    token0,
+    token1,
+    fee: 0,
+    swapGasCostBuy: routeGasEstimates.STHYPE_DEPOSIT,
+    swapGasCostSell: 0,
+  })
 }
 
 function readHyperBeatStablePool(
@@ -2842,14 +2853,14 @@ function readBlueberryRPool(
   const rate = stream.float64()
   const maxRedeemable = stream.bigUInt()
   const minDeposit = stream.bigUInt()
-  return new BlueberryRPool(
-    router,
+  return new BlueberryRPool({
+    address: router,
     token0,
     token1,
     rate,
     maxRedeemable,
     minDeposit,
-  )
+  })
 }
 
 function readBoringVaultRPool(
@@ -2860,7 +2871,12 @@ function readBoringVaultRPool(
   const token1 = tokensArray[stream.uint24()]
   const quoteRate = stream.float64()
   const depositGasEstimate = stream.uint24()
-  return new BoringVaultRPool(token0, token1, quoteRate, depositGasEstimate)
+  return new BoringVaultRPool({
+    token0,
+    token1,
+    quoteRate,
+    depositGasEstimate,
+  })
 }
 
 function readBalV3WeightedPoolCore(

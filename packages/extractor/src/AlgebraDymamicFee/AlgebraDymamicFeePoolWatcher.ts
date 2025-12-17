@@ -5,6 +5,7 @@ import type { Token } from '@oogabooga/graph/currency'
 import { type PoolCode, UniV3PoolCode } from '@oogabooga/graph/router'
 import {
   type CLTick,
+  STEP_GAS_CONSUMPTION,
   UniV3DirectionalFeesPool,
   UniV3Pool,
 } from '@oogabooga/graph/tines'
@@ -452,20 +453,22 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
               ? this.state.fee
               : this.fee.overrideFee) + this.fee.pluginFee,
           ) / 1_000_000
-        const v3Pool = new UniV3Pool(
-          this.address,
-          this.token0.toRToken,
-          this.token1.toRToken,
-          totalFee,
-          this.state.reserve0,
-          this.state.reserve1,
-          this.state.tick,
-          this.state.liquidity,
-          this.state.sqrtPriceX96,
+        const v3Pool = new UniV3Pool({
+          address: this.address,
+          token0: this.token0.toRToken,
+          token1: this.token1.toRToken,
+          fee: totalFee,
+          reserve0: this.state.reserve0,
+          reserve1: this.state.reserve1,
+          tick: this.state.tick,
+          liquidity: this.state.liquidity,
+          sqrtPriceX96: this.state.sqrtPriceX96,
           ticks,
-          this.factory.buyGasCost,
-          this.factory.sellGasCost,
-        )
+          swapGasCostBuy: this.factory.buyGasCost,
+          swapGasCostSell: this.factory.sellGasCost,
+          stepGasCost: STEP_GAS_CONSUMPTION,
+          nearestTick: 0, // Will be calculated in constructor
+        })
         this.lastPoolCode = new UniV3PoolCode(v3Pool, this.factory.provider)
         break
       }
@@ -482,21 +485,22 @@ export class AlgebraDymamicFeePoolWatcher extends EventEmitter {
               ? this.state.fee
               : this.fee.sellOverrideFee) + this.fee.sellPluginFee,
           ) / 1_000_000
-        const pool = new UniV3DirectionalFeesPool(
-          this.address,
-          this.token0.toRToken,
-          this.token1.toRToken,
+        const pool = new UniV3DirectionalFeesPool({
+          address: this.address,
+          token0: this.token0.toRToken,
+          token1: this.token1.toRToken,
           buyFee,
           sellFee,
-          this.state.reserve0,
-          this.state.reserve1,
-          this.state.tick,
-          this.state.liquidity,
-          this.state.sqrtPriceX96,
+          reserve0: this.state.reserve0,
+          reserve1: this.state.reserve1,
+          tick: this.state.tick,
+          liquidity: this.state.liquidity,
+          sqrtPriceX96: this.state.sqrtPriceX96,
           ticks,
-          this.factory.buyGasCost,
-          this.factory.sellGasCost,
-        )
+          swapGasCostBuy: this.factory.buyGasCost,
+          swapGasCostSell: this.factory.sellGasCost,
+          nearestTick: 0, // Will be calculated in constructor
+        })
         this.lastPoolCode = new UniV3DirectionalFeesPoolCode(
           pool,
           this.factory.provider,

@@ -138,16 +138,16 @@ export class ERC4626Extractor {
 
   private getPoolCode(vault: ERC4626VaultState): ERC4626PoolCode {
     return new ERC4626PoolCode(
-      new ERC4626RPool(
-        vault.metadata.address,
-        vault.asset.toRToken,
-        vault.vault.toRToken,
-        vault.totalSupply,
-        vault.totalAssets,
-        vault.metadata.swapGasCostBuy,
-        vault.metadata.swapGasCostSell,
-        vault.metadata.supportedDirection,
-      ),
+      new ERC4626RPool({
+        address: vault.metadata.address,
+        token0: vault.asset.toRToken,
+        token1: vault.vault.toRToken,
+        reserve0: vault.totalAssets,
+        reserve1: vault.totalSupply,
+        swapGasCostBuy: vault.metadata.swapGasCostBuy,
+        swapGasCostSell: vault.metadata.swapGasCostSell,
+        supportedDirection: vault.metadata.supportedDirection,
+      }),
       vault.metadata.liquidityProvider,
     )
   }

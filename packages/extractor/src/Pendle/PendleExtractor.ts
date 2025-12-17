@@ -525,20 +525,23 @@ export class PendleExtractor {
     }
     return [
       new PendleSYPoolCode(
-        new PendleSYRPool(market.metadata.underlying, market.metadata.sy),
+        new PendleSYRPool({
+          token0: market.metadata.underlying,
+          token1: market.metadata.sy,
+        }),
       ),
       new PendleMarketPoolCode(
-        new PendleMarketRPool(
-          market.metadata.market,
-          market.metadata.sy,
-          market.metadata.pt,
-          {
+        new PendleMarketRPool({
+          address: market.metadata.market,
+          token0: market.metadata.sy,
+          token1: market.metadata.pt,
+          marketState: {
             ...market.marketState,
             reserveFeePercent: this.reserveFeePercent,
           },
-          market.pyIndex,
-          BigInt(Math.floor(Date.now() / 1000)),
-        ),
+          pyIndex: market.pyIndex,
+          currTimestamp: BigInt(Math.floor(Date.now() / 1000)),
+        }),
       ),
     ]
   }

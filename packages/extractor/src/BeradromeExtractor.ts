@@ -498,14 +498,14 @@ export class BeradromeExtractor {
   }) {
     const startTime =
       args.startTime === undefined ? performance.now() : args.startTime
-    const pool = new BeradromeRPool(
-      args.address,
-      args.token0.toRToken,
-      args.token1.toRToken,
-      args.virtualReserve0,
-      args.reserve0,
-      args.reserve1,
-    )
+    const pool = new BeradromeRPool({
+      address: args.address,
+      token0: args.token0.toRToken,
+      token1: args.token1.toRToken,
+      virtualReserve0: args.virtualReserve0,
+      reserve0: args.reserve0,
+      reserve1: args.reserve1,
+    })
     const poolState: PoolState = {
       status: PoolStatus.ValidPool,
       poolCode: new BeradromePoolCode(pool),
@@ -546,12 +546,12 @@ export class BeradromeExtractor {
     token1: Token
     frReserve0: bigint
   }) {
-    const redeemPool = new BeradromeRedeemRPool(
-      args.address,
-      args.token0.toRToken,
-      args.token1.toRToken,
-      args.frReserve0,
-    )
+    const redeemPool = new BeradromeRedeemRPool({
+      address: args.address,
+      token0: args.token0.toRToken,
+      token1: args.token1.toRToken,
+      reserve0: args.frReserve0,
+    })
     const redeemPoolCode = new BeradromeRedeemPoolCode(redeemPool)
     this.redeemPoolMap.set(args.address.toLowerCase(), redeemPoolCode)
     ++this.watchedPools

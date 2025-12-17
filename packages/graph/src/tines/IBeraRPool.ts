@@ -1,32 +1,49 @@
-import type { Address } from 'viem'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError.js'
 import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
+import { PoolTypeIndex } from '../router/PoolTypeIndex.js'
+import {
+  deserializeToPoolSchema,
+  serializeFromPoolSchema,
+} from '../serializer/SerialisationHelpers.js'
+import {
+  createPoolSchema,
+  type InferConfigFromSchema,
+} from '../serializer/schema/PoolSchemaBuilder.js'
+import type {
+  DeserializationContext,
+  SerializationContext,
+} from '../serializer/types.js'
 import { RPool } from './RPool.js'
-import { PoolType, type RToken } from './types'
+import { PoolType } from './types.js'
+
+const iberaSchema = createPoolSchema({
+  address: { type: 'address' },
+  token0: { type: 'token' },
+  token1: { type: 'token' },
+  deposits: { type: 'bigUInt' },
+  totalSupply: { type: 'bigUInt' },
+  feeReceivorBalance: { type: 'bigUInt' },
+  shareholderFees: { type: 'bigUInt' },
+  feeShareholders: { type: 'uint64' },
+} as const)
 
 export class IBeraRPool extends RPool {
+  static readonly schema = {
+    poolTypeIndex: PoolTypeIndex.IBera,
+    fields: iberaSchema,
+  }
+
   totalSupply: bigint
   deposits: bigint
   feeReceivorBalance: bigint
   shareholderFees: bigint
   feeShareholders: number
 
-  constructor(
-    address: Address,
-    // asset
-    token0: RToken,
-    // vault
-    token1: RToken,
-    deposits: bigint,
-    totalSupply: bigint,
-    feeReceivorBalance: bigint,
-    shareholderFees: bigint,
-    feeShareholders: number,
-  ) {
+  constructor(public cfg: InferConfigFromSchema<typeof iberaSchema>) {
     super(
-      address,
-      token0,
-      token1,
+      cfg.address,
+      cfg.token0,
+      cfg.token1,
       0,
       -1n, // deposits
       -1n, // totalSupply
@@ -34,11 +51,41 @@ export class IBeraRPool extends RPool {
       routeGasEstimates.MINT_IBERA,
       0, // currently burn is not allowed
     )
-    this.feeReceivorBalance = feeReceivorBalance
-    this.shareholderFees = shareholderFees
-    this.feeShareholders = feeShareholders
-    this.totalSupply = totalSupply
-    this.deposits = deposits
+    this.feeReceivorBalance = cfg.feeReceivorBalance
+    this.shareholderFees = cfg.shareholderFees
+    this.feeShareholders = cfg.feeShareholders
+    this.totalSupply = cfg.totalSupply
+    this.deposits = cfg.deposits
+  }
+
+  readonly serializationSchema = IBeraRPool.schema
+
+  getSerializableValues(): InferConfigFromSchema<typeof iberaSchema> {
+    return {
+      address: this.address,
+      token0: this.token0,
+      token1: this.token1,
+      deposits: this.deposits,
+      totalSupply: this.totalSupply,
+      feeReceivorBalance: this.feeReceivorBalance,
+      shareholderFees: this.shareholderFees,
+      feeShareholders: this.feeShareholders,
+    }
+  }
+
+  serialize(ctx: SerializationContext) {
+    const schema = this.serializationSchema
+    const values = this.getSerializableValues()
+
+    ctx.stream.str16(ctx.liquidityProvider)
+    ctx.stream.uint8(schema.poolTypeIndex)
+
+    serializeFromPoolSchema(ctx, schema.fields, values)
+  }
+
+  static deserialize(ctx: DeserializationContext) {
+    const cfg = deserializeToPoolSchema(ctx, iberaSchema)
+    return new IBeraRPool(cfg)
   }
 
   override updateReserves(_reserve0: bigint, _reserve1: bigint) {
@@ -101,6 +148,7 @@ export class IBeraRPool extends RPool {
 
   public updateReceivorBalance(receivorBalance: bigint) {
     this.feeReceivorBalance = receivorBalance
+    this.cfg.feeReceivorBalance = receivorBalance
   }
 
   calcOutByIn(
