@@ -260,7 +260,7 @@ export function serializePoolsBinary(
         }
       } else if (pc instanceof UniV3DirectionalFeesPoolCode) {
         // Must come before UniV3PoolCode because of inheritance
-        const p = pc.pool as unknown as UniV3DirectionalFeesPool
+        const p = pc.pool as UniV3DirectionalFeesPool
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.ConcentratedDirectionalFees)
         stream.address(p.address)
@@ -1492,7 +1492,7 @@ function readUniV3Pool(
     swapGasCostSell: swapSellGas,
     stepGasCost,
     ticks,
-    tick: 0, // tick is not needed if we already have nearestTick (matches old behavior)
+    tick: 0, // tick is not needed if we already have nearestTick
   })
 }
 

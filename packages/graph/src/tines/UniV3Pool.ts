@@ -152,8 +152,6 @@ export class UniV3Pool extends RPool {
 
       this.liquidity = cfg.liquidity
       this.sqrtPriceX96 = cfg.sqrtPriceX96
-      // Match old behavior: if tick is non-zero, calculate nearestTick from it
-      // Otherwise use the provided nearestTick (for deserialization where tick=0)
       this.nearestTick =
         cfg.tick !== 0 ? this._findTickForPrice(cfg.tick) : cfg.nearestTick
     } else {
