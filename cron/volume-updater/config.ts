@@ -38,8 +38,8 @@ export const {
   PONDER_DATABASE_URL,
   CODEX_API_KEY,
   TOKENS_URL,
-  PUBLIC_URL_BERACHAIN,
-  PUBLIC_URL_HYPER_EVM,
+  PUBLIC_API_URL_BERACHAIN,
+  PUBLIC_API_URL_HYPER_EVM,
   PONDER_SCHEMA_ID,
   OVERRIDE_CHAIN_ID,
 } = getEnvVarsWithBase({
@@ -49,8 +49,8 @@ export const {
   PONDER_DATABASE_URL: z.string(),
   TOKENS_URL: z.url(),
   CODEX_API_KEY: z.string(),
-  PUBLIC_URL_BERACHAIN: z.url(),
-  PUBLIC_URL_HYPER_EVM: z.url(),
+  PUBLIC_API_URL_BERACHAIN: z.url(),
+  PUBLIC_API_URL_HYPER_EVM: z.url(),
   PONDER_SCHEMA_ID: z.string(),
   OVERRIDE_CHAIN_ID: z.coerce
     .number()
@@ -78,7 +78,7 @@ export const configMap = {
     ) as PublicClient,
     chainId: ChainId.BERACHAIN,
     startTime: new Date('2025-12-07T00:00:00Z'),
-    routerAPIClient: treaty<PublicAPI>(PUBLIC_URL_BERACHAIN),
+    routerAPIClient: treaty<PublicAPI>(PUBLIC_API_URL_BERACHAIN),
   },
   [ChainId.HYPER_EVM]: {
     client: getPublicClient(
@@ -87,6 +87,6 @@ export const configMap = {
     ) as PublicClient,
     chainId: ChainId.HYPER_EVM,
     startTime: new Date('2025-12-07T00:00:00Z'),
-    routerAPIClient: treaty<PublicAPI>(PUBLIC_URL_HYPER_EVM),
+    routerAPIClient: treaty<PublicAPI>(PUBLIC_API_URL_HYPER_EVM),
   },
 } satisfies Record<VolumeCronChainId, Config>
