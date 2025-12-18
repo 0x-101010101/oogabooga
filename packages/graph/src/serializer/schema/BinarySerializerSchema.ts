@@ -1,6 +1,7 @@
 import type { Address, Hex } from 'viem'
 import { bytesToHex, hexToBytes } from 'viem'
 import { SplitByteStream } from '../../router/ByteStreamSplitter'
+import type { MarketState } from '../../tines/pendle/types'
 import type { RToken } from '../../tines/types'
 import type { BinReadStream, BinWriteStream } from '../BinarySerialization'
 import type { ContextSerializerMethods } from '../types'
@@ -100,6 +101,30 @@ export const CUSTOM_BINARY_DATA_TYPE_REGISTRY = {
       return SplitByteStream.joinBytesHex(chunks, originalLength)
     },
   } as ContextSerializerMethods<Hex>,
+  pendleMarketState: {
+    write: (ctx, value, _field, _writeField) => {
+      const marketState = value as MarketState
+      ctx.stream.bigUInt(marketState.totalPt)
+      ctx.stream.bigUInt(marketState.totalSy)
+      ctx.stream.bigInt(marketState.scalarRoot)
+      ctx.stream.uint32(Number(marketState.expiry))
+      ctx.stream.bigUInt(marketState.lnFeeRateRoot)
+      ctx.stream.uint8(marketState.reserveFeePercent)
+      ctx.stream.bigUInt(marketState.lastLnImpliedRate)
+    },
+    read: (ctx, _field, _readField) => {
+      const marketState: MarketState = {
+        totalPt: ctx.stream.bigUInt(),
+        totalSy: ctx.stream.bigUInt(),
+        scalarRoot: ctx.stream.bigInt(),
+        expiry: BigInt(ctx.stream.uint32()),
+        lnFeeRateRoot: ctx.stream.bigUInt(),
+        reserveFeePercent: ctx.stream.uint8(),
+        lastLnImpliedRate: ctx.stream.bigUInt(),
+      }
+      return marketState
+    },
+  } as ContextSerializerMethods<MarketState>,
   array: {
     write: (ctx, value, field, writeField) => {
       if (!Array.isArray(value)) {

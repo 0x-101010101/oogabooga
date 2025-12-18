@@ -18,11 +18,13 @@ describe('PendleMarketRPool', () => {
   beforeEach(() => {
     // 2904346 block number
     vi.setSystemTime(new Date('2023-01-01T00:00:00Z'))
-    market = new PendleMarketRPool(
-      zeroAddress,
-      tokenBase('x'),
-      tokenBase('y'),
-      {
+    market = new PendleMarketRPool({
+      address: zeroAddress,
+      token0: tokenBase('x'),
+      token1: tokenBase('y'),
+      pyIndex: 1007275151599355497n,
+      currTimestamp: 1743082886,
+      marketState: {
         totalPt: 4451805917683873601689n,
         expiry: 1750896000n,
         totalSy: 26304135022529183127326n,
@@ -31,9 +33,7 @@ describe('PendleMarketRPool', () => {
         lnFeeRateRoot: 9950330853168082n,
         lastLnImpliedRate: 55287733415939755n,
       },
-      1007275151599355497n,
-      1743082886n,
-    )
+    })
   })
 
   // it('marketPrecompute', () => {

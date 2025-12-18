@@ -567,26 +567,18 @@ export function serializePoolsBinary(
         stream.uint16(Math.floor(p.withdrawFee * SMALL_FEE_FRACTION)) // can be optimized - usually 0.003
       } else if (pc instanceof PendleSYPoolCode) {
         const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.PendleSY)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
+        p.serialize({
+          stream,
+          tokenIndex,
+          liquidityProvider: pc.liquidityProvider,
+        })
       } else if (pc instanceof PendleMarketPoolCode) {
         const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.PendleMarket)
-        stream.address(pc.pool.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.bigUInt(pc.pool.marketState.totalPt)
-        stream.bigUInt(pc.pool.marketState.totalSy)
-        stream.bigInt(pc.pool.marketState.scalarRoot)
-        stream.uint32(Number(pc.pool.marketState.expiry))
-        stream.bigUInt(pc.pool.marketState.lnFeeRateRoot)
-        stream.uint8(pc.pool.marketState.reserveFeePercent)
-        stream.bigUInt(pc.pool.marketState.lastLnImpliedRate)
-        stream.bigUInt(pc.pool.pyIndex)
-        stream.uint32(Number(pc.pool.currTimestamp))
+        p.serialize({
+          stream,
+          tokenIndex,
+          liquidityProvider: pc.liquidityProvider,
+        })
       } else if (pc instanceof OpenStatePoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -629,17 +621,18 @@ export function serializePoolsBinary(
         stream.uint8(p.isLocked ? 1 : 0)
       } else if (pc instanceof YBeraPoolCode) {
         const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.YBera)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
+        p.serialize({
+          stream,
+          tokenIndex,
+          liquidityProvider: pc.liquidityProvider,
+        })
       } else if (pc instanceof PberaPoolCode) {
         const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.PBera)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
+        p.serialize({
+          stream,
+          tokenIndex,
+          liquidityProvider: pc.liquidityProvider,
+        })
       } else if (pc instanceof NablaPoolCode) {
         const p = pc.pool
 
@@ -857,11 +850,11 @@ export function serializePoolsBinary(
         stream.uint8(p.token0RateData.isPeggedToBase ? 1 : 0)
       } else if (pc instanceof STHypePoolCode) {
         const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.STHype)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
+        p.serialize({
+          stream,
+          tokenIndex,
+          liquidityProvider: pc.liquidityProvider,
+        })
       } else if (pc instanceof HyperBeatStablePoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -1237,12 +1230,22 @@ export function deserializePoolsBinary(
         break
       case PoolTypeIndex.PendleSY:
         pools[i++] = new PendleSYPoolCode(
-          readPendleSYRPool(stream, tokensArray),
+          PendleSYRPool.deserialize({
+            stream,
+            tokensArray,
+            liquidityProvider:
+              liquidityProvider as ChainLiquidityProviders<ChainId>,
+          }),
         )
         break
       case PoolTypeIndex.PendleMarket:
         pools[i++] = new PendleMarketPoolCode(
-          readPendleMarketPool(stream, tokensArray),
+          PendleMarketRPool.deserialize({
+            stream,
+            tokensArray,
+            liquidityProvider:
+              liquidityProvider as ChainLiquidityProviders<ChainId>,
+          }),
         )
         break
       case PoolTypeIndex.OpenState:
@@ -1255,10 +1258,22 @@ export function deserializePoolsBinary(
         pools[i++] = new ObricPoolCode(readObricRPool(stream, tokensArray))
         break
       case PoolTypeIndex.YBera:
-        pools[i++] = new YBeraPoolCode(readYBeraRPool(stream, tokensArray))
+        pools[i++] = new YBeraPoolCode(
+          YBERAPool.deserialize({
+            stream,
+            tokensArray,
+            liquidityProvider,
+          }),
+        )
         break
       case PoolTypeIndex.PBera:
-        pools[i++] = new PberaPoolCode(readPBeraRPool(stream, tokensArray))
+        pools[i++] = new PberaPoolCode(
+          PBERARPool.deserialize({
+            stream,
+            tokensArray,
+            liquidityProvider,
+          }),
+        )
         break
       case PoolTypeIndex.BrownFi:
         pools[i++] = new BrownFiPoolCode(readBrownFiPool(stream, tokensArray))
@@ -1327,7 +1342,13 @@ export function deserializePoolsBinary(
         pools[i++] = new LHypePoolCode(readLHypePool(stream, tokensArray))
         break
       case PoolTypeIndex.STHype:
-        pools[i++] = new STHypePoolCode(readSTHypePool(stream, tokensArray))
+        pools[i++] = new STHypePoolCode(
+          StHypeRPool.deserialize({
+            stream,
+            tokensArray,
+            liquidityProvider,
+          }),
+        )
         break
       case PoolTypeIndex.HyperBeatStable:
         pools[i++] = new HyperBeatStablePoolCode(
@@ -1582,7 +1603,14 @@ function readNativeWrapRPool(
   const token0 = tokensArray[stream.uint24()] as RToken
   const token1 = tokensArray[stream.uint24()] as RToken
   const fee = stream.uint24() / FEE_FRACTIONS
-  return new BridgeUnlimited(address, token0, token1, fee)
+  return new BridgeUnlimited({
+    address,
+    token0,
+    token1,
+    fee,
+    swapGasCostBuy: 0,
+    swapGasCostSell: 0,
+  })
 }
 
 function readIzumiRPool(stream: BinReadStream, tokensArray: RToken[]) {
@@ -1998,45 +2026,6 @@ function readOrigamiV2RPool(
   return new OrigamiV2RPool(token0, token1, reserve0, reserve1, withdrawFee)
 }
 
-function readPendleSYRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): PendleSYRPool {
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-
-  return new PendleSYRPool(token0, token1)
-}
-
-function readPendleMarketPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): PendleMarketRPool {
-  const address = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-  const marketState = {
-    totalPt: stream.bigUInt(),
-    totalSy: stream.bigUInt(),
-    scalarRoot: stream.bigInt(),
-    expiry: BigInt(stream.uint32()),
-    lnFeeRateRoot: stream.bigUInt(),
-    reserveFeePercent: stream.uint8(),
-    lastLnImpliedRate: stream.bigUInt(),
-  }
-  const pyIndex = stream.bigUInt()
-  const currTimestamp = BigInt(stream.uint32())
-
-  return new PendleMarketRPool(
-    address,
-    token0,
-    token1,
-    marketState,
-    pyIndex,
-    currTimestamp,
-  )
-}
-
 function readOsBGTRPool(
   stream: BinReadStream,
   tokensArray: RToken[],
@@ -2118,27 +2107,6 @@ function readObricRPool(
     multUpdateTime,
     isLocked,
   )
-}
-
-function readYBeraRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): YBERAPool {
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-
-  return new YBERAPool(token0, token1)
-}
-
-function readPBeraRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): PBERARPool {
-  const stacker = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-
-  return new PBERARPool(stacker, token0, token1)
 }
 
 function readERC4626RPool(
@@ -2504,17 +2472,6 @@ function readLHypePool(
     exchangeRateInQuoteDecimals,
     isPeggedToBase,
   })
-}
-
-function readSTHypePool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): StHypeRPool {
-  const stakingManager = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-
-  return new StHypeRPool(stakingManager, token0, token1)
 }
 
 function readHyperBeatStablePool(
