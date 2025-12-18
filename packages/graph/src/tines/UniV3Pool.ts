@@ -1,5 +1,5 @@
 import LowLiquidityError from '../error/LowLiquidityError.js'
-import { PoolTypeIndex } from '../router/PoolBinarySerialization.js'
+import { PoolTypeIndex } from '../router/PoolTypeIndex.js'
 import {
   deserializeToPoolSchema,
   serializeFromPoolSchema,

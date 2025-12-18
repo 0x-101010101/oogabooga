@@ -2,7 +2,7 @@ import JSBI from 'jsbi'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import InsufficientSwapAmount from '../error/LowSwapAmount.js'
 import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
-import { PoolTypeIndex } from '../router/PoolBinarySerialization.js'
+import { PoolTypeIndex } from '../router/PoolTypeIndex.js'
 import {
   deserializeToPoolSchema,
   serializeFromPoolSchema,
