@@ -2974,7 +2974,7 @@ function comparePools(poolsA: PoolCode, poolsB: PoolCode): boolean {
     poolsA instanceof UniV3PoolCode &&
     poolsB instanceof UniV3PoolCode
   ) {
-    res = compareUniV3Pool(poolsA.pool, poolsB.pool)
+    res = compareUniV3Pool(poolsA.pool as UniV3Pool, poolsB.pool as UniV3Pool)
   } else if (
     poolsA instanceof NativeWrapBridgePoolCode &&
     poolsB instanceof NativeWrapBridgePoolCode

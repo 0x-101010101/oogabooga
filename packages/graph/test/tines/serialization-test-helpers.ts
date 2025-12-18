@@ -25,7 +25,8 @@ interface PoolWithSerialize {
 export function testPoolSerializationRoundTrip<T extends RPool>(
   pool: T,
   PoolClass: {
-    new (...args: unknown[]): T
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    new (...args: any[]): T
     deserialize(ctx: DeserializationContext): T
   },
   liquidityProvider: ChainLiquidityProviders = 'test' as ChainLiquidityProviders,

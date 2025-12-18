@@ -83,9 +83,13 @@ export type ValidatedFieldDef<T extends FieldDef> = T extends {
 
 /**
  * Recursively validates that a SchemaDef uses only valid FieldDef values
+ * This type is structurally compatible with SchemaDef but ensures type safety
+ * The intersection with SchemaDef ensures assignability
  */
 export type ValidatedSchemaDef<T extends SchemaDef> = {
   readonly [K in keyof T]: ValidatedFieldDef<T[K]>
+} & {
+  readonly [K in string]: FieldDef
 }
 
 /**

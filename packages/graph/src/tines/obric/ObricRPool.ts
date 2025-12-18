@@ -121,7 +121,7 @@ export class ObricRPool extends RPool {
     this.cfg.reserve1 = state.reserveY
     this.cfg.xK = state.currentXK
     this.cfg.k = state.K
-    this.cfg.feeMillionth = state.feeMillionth
+    this.cfg.feeMillionth = Number(state.feeMillionth)
     this.cfg.multMaxAge = Number(state.multMaxAge)
     this.cfg.multUpdateTime = Number(state.multUpdateTime)
     this.cfg.isLocked = state.isLocked ? 1 : 0

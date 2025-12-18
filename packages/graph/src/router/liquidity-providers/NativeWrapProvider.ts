@@ -23,13 +23,14 @@ export class NativeWrapProvider extends LiquidityProvider {
       chainId: chainId,
       decimals: 18,
     }
-    const bridge = new BridgeUnlimited(
-      WNATIVE_ADDRESS[chainId],
-      nativeRToken,
-      WNATIVE[chainId] as RToken,
-      0,
-      50_000,
-    )
+    const bridge = new BridgeUnlimited({
+      address: WNATIVE_ADDRESS[chainId],
+      token0: nativeRToken,
+      token1: WNATIVE[chainId] as RToken,
+      fee: 0,
+      swapGasCostBuy: 50_000,
+      swapGasCostSell: 50_000,
+    })
     this.poolCodes = [new NativeWrapBridgePoolCode(bridge)]
     this.lastUpdateBlock = -1
   }

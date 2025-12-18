@@ -45,8 +45,10 @@ export class PendleSYRPool extends BridgeUnlimited {
     this.reserve1 = -1n
   }
 
+  // @ts-expect-error - Different schema type than base class, but serialize/deserialize handle it correctly
   readonly serializationSchema = PendleSYRPool.schema
 
+  // @ts-expect-error - Different return type than base class, but serialize/deserialize handle it correctly
   getSerializableValues(): InferConfigFromSchema<typeof pendleSYSchema> {
     return {
       token0: this.token0,

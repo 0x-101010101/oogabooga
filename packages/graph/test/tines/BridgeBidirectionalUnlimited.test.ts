@@ -1,9 +1,9 @@
-import { zeroAddress } from 'viem'
+import { type Address, zeroAddress } from 'viem'
 import { describe, expect, it } from 'vitest'
 import { BridgeUnlimited } from '../../src/tines/BridgeBidirectionalUnlimited.js'
 import { testPoolSerializationRoundTrip } from './serialization-test-helpers.js'
 
-const tokenBase = (name: string, address = zeroAddress) => ({
+const tokenBase = (name: string, address: Address = zeroAddress) => ({
   address: address,
   decimals: 18,
   chainId: 80094,
@@ -16,11 +16,11 @@ describe('BridgeUnlimited Serialization', () => {
   it('should serialize and deserialize correctly', () => {
     const token0 = tokenBase(
       'Token0',
-      '0x1111111111111111111111111111111111111111',
+      '0x1111111111111111111111111111111111111111' as Address,
     )
     const token1 = tokenBase(
       'Token1',
-      '0x2222222222222222222222222222222222222222',
+      '0x2222222222222222222222222222222222222222' as Address,
     )
 
     const pool = new BridgeUnlimited({

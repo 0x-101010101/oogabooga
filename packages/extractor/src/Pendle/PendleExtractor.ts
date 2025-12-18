@@ -540,7 +540,7 @@ export class PendleExtractor {
             reserveFeePercent: this.reserveFeePercent,
           },
           pyIndex: market.pyIndex,
-          currTimestamp: BigInt(Math.floor(Date.now() / 1000)),
+          currTimestamp: Math.floor(Date.now() / 1000),
         }),
       ),
     ]
