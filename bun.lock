@@ -508,7 +508,7 @@
         "@oogabooga/graph": "workspace:*",
         "@oogabooga/indexer": "workspace:*",
         "@oogabooga/ponder": "workspace:*",
-        "@oogabooga/router-api": "workspace:*",
+        "@oogabooga/public-api": "workspace:*",
         "bignumber.js": "^9.1.2",
         "graphql-request": "7.4.0",
         "luxon": "3.7.2",

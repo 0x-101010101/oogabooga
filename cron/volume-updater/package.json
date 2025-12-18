@@ -16,7 +16,7 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/ponder": "workspace:*",
-    "@oogabooga/router-api": "workspace:*",
+    "@oogabooga/public-api": "workspace:*",
     "@oogabooga/indexer": "workspace:*",
     "bignumber.js": "^9.1.2",
     "graphql-request": "7.4.0",

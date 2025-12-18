@@ -7,7 +7,7 @@ import { createCoreDb } from '@oogabooga/database'
 import { ChainId } from '@oogabooga/graph/chain'
 import { createPonderDb, eq, type SQL } from '@oogabooga/ponder'
 import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
-import type { RouterAPI } from '@oogabooga/router-api/types'
+import type { PublicAPI } from '@oogabooga/public-api/types'
 import type { PublicClient } from 'viem'
 
 export const zVolumeCronSupportedChainIds = z
@@ -20,6 +20,7 @@ type Config = {
   client: PublicClient
   chainId: VolumeCronChainId
   startTime: Date
+  routerAPIClient: ReturnType<typeof treaty<PublicAPI>>
 }
 
 export const isVolumeCronSupportedChainId = (
@@ -37,7 +38,8 @@ export const {
   PONDER_DATABASE_URL,
   CODEX_API_KEY,
   TOKENS_URL,
-  ROUTER_URL,
+  ROUTER_URL_BERACHAIN,
+  ROUTER_URL_HYPER_EVM,
   PONDER_SCHEMA_ID,
   OVERRIDE_CHAIN_ID,
 } = getEnvVarsWithBase({
@@ -47,7 +49,8 @@ export const {
   PONDER_DATABASE_URL: z.string(),
   TOKENS_URL: z.url(),
   CODEX_API_KEY: z.string(),
-  ROUTER_URL: z.url(),
+  ROUTER_URL_BERACHAIN: z.url(),
+  ROUTER_URL_HYPER_EVM: z.url(),
   PONDER_SCHEMA_ID: z.string(),
   OVERRIDE_CHAIN_ID: z.coerce
     .number()
@@ -61,7 +64,6 @@ logger.init('update-daily-volume-info-cron', '', SENTRY_DSN, SENTRY_ENVIRONMENT)
 
 export const coreDb = createCoreDb(CORE_DATABASE_URL)
 export const ponderDb = createPonderDb(PONDER_DATABASE_URL, PONDER_SCHEMA_ID)
-export const routerAPIClient = treaty<RouterAPI>(ROUTER_URL)
 
 export const filterRunChainIds = (): SQL | undefined => {
   if (!OVERRIDE_CHAIN_ID) return undefined
@@ -76,6 +78,7 @@ export const configMap = {
     ) as PublicClient,
     chainId: ChainId.BERACHAIN,
     startTime: new Date('2025-12-07T00:00:00Z'),
+    routerAPIClient: treaty<PublicAPI>(ROUTER_URL_BERACHAIN),
   },
   [ChainId.HYPER_EVM]: {
     client: getPublicClient(
@@ -84,5 +87,6 @@ export const configMap = {
     ) as PublicClient,
     chainId: ChainId.HYPER_EVM,
     startTime: new Date('2025-12-07T00:00:00Z'),
+    routerAPIClient: treaty<PublicAPI>(ROUTER_URL_HYPER_EVM),
   },
 } satisfies Record<VolumeCronChainId, Config>
