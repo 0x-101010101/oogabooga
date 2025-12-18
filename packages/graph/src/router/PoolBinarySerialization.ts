@@ -85,6 +85,7 @@ import { PBERARPool } from '../tines/pBera'
 import type { WOOFiTokenState } from '../tines/woofi/types.js'
 import { SplitByteStream } from './ByteStreamSplitter.js'
 import type { ChainLiquidityProviders } from './liquidity-providers/index.js'
+import { PoolTypeIndex } from './PoolTypeIndex.js'
 import type { BalancerV2SupportedChainIds } from './pool-codes/balancerV2/index.js'
 import { BalancerV3WeightedPoolCode } from './pool-codes/balancerV3/BalancerV3WeighredPoolCode.js'
 import {
@@ -133,53 +134,6 @@ import {
 } from './pool-codes/index.js'
 import { OpenStatePoolCode } from './pool-codes/OpenStatePool.js'
 import { UniV3DirectionalFeesPoolCode } from './pool-codes/UniV3Pool.js'
-
-export enum PoolTypeIndex {
-  Bridge = 0,
-  Classic = 1,
-  Concentrated = 2,
-  ConcentratedDirectionalFees = 3,
-  Izumi = 4,
-  Beradrome = 5,
-  BeradromeRedeem = 6,
-  Bex = 7,
-  BalancerV2ComposableStable = 94,
-  BalancerV2Weighted = 92,
-  BalancerV2Fx = 93,
-  HoneySwap = 11,
-  Berp = 12,
-  Marginal = 14,
-  WeBera = 15,
-  Panda = 16,
-  HoneySwapV2 = 17,
-  OrigamiV2 = 19,
-  PendleSY = 20,
-  IBera = 22,
-  PendleMarket = 21,
-  OpenState = 23,
-  Obric = 24,
-  BrownFi = 25,
-  YBera = 26,
-  Nabla = 27,
-  Valantis = 29,
-  Velodrome = 30,
-  CurveStable = 31,
-  WooFi = 32,
-  CurveV2 = 33,
-  BrownFiV2 = 34,
-  KHype = 36,
-  ERC4626 = 37,
-  STHype = 38,
-  HyperBeatStable = 39,
-  HyperBrick = 40,
-  BalancerV3Stable = 42,
-  Burve = 43,
-  LHype = 44,
-  Blueberry = 45,
-  BoringVault = 46,
-  PBera = 47,
-  BalancerV3Weighted = 48,
-}
 
 const FEE_FRACTIONS = 10_000_000
 const SMALL_FEE_FRACTION = 10_000

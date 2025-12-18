@@ -2,7 +2,7 @@ import { logger } from '@oogabooga/core/logger'
 import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import { abs } from '../math/index.js'
-import { PoolTypeIndex } from '../router/PoolBinarySerialization.js'
+import { PoolTypeIndex } from '../router/PoolTypeIndex.js'
 import {
   deserializeToPoolSchema,
   serializeFromPoolSchema,
@@ -27,7 +27,7 @@ const constantProductSchema = createPoolSchema({
   address: { type: 'address' },
   token0: { type: 'token' },
   token1: { type: 'token' },
-  fee: { type: 'uint24_univ2' },
+  fee: { type: 'uint24_fee_bps' },
   reserve0: { type: 'bigUInt' },
   reserve1: { type: 'bigUInt' },
   swapGasCostBuy: { type: 'uint24' },
