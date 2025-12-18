@@ -826,7 +826,7 @@ export class HyperBrickExtractor {
     const pools = this.poolState
       .values()
       .toArray()
-      .filter((p) => p.isValidPairX || p.isValidPairY)
+      .filter((p) => p.isValidPairX && p.isValidPairY)
     return pools.map((p) => this.getPoolCode(p))
   }
 
