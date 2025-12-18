@@ -70,13 +70,71 @@ export const PRIMITIVE_BINARY_DATA_TYPE_REGISTRY = {
 
 export const CUSTOM_BINARY_DATA_TYPE_REGISTRY = {
   token: {
-    write: (ctx, value) => {
+    write: (ctx, value, _field, _writeField) => {
       ctx.stream.token(ctx.tokenIndex, value as RToken)
     },
-    read: (ctx) => {
+    read: (ctx, _field, _readField) => {
       return ctx.stream.token(ctx.tokensArray)
     },
   } as ContextSerializerMethods<RToken>,
+  array: {
+    write: (ctx, value, field, writeField) => {
+      if (!Array.isArray(value)) {
+        throw new Error(`Expected array, got ${typeof value}`)
+      }
+      if (field.type !== 'array' || !('elementType' in field)) {
+        throw new Error('Invalid array field definition')
+      }
+      ctx.stream.uint24(value.length)
+      for (const element of value) {
+        writeField(ctx, {
+          ...field.elementType,
+          value: element,
+        })
+      }
+    },
+    read: (ctx, field, readField) => {
+      if (field.type !== 'array' || !('elementType' in field)) {
+        throw new Error('Invalid array field definition')
+      }
+      const length = ctx.stream.uint24()
+      const result: unknown[] = []
+      for (let i = 0; i < length; i++) {
+        const element = readField(ctx, field.elementType)
+        result.push(element)
+      }
+      return result
+    },
+  } as ContextSerializerMethods<unknown[]>,
+  object: {
+    write: (ctx, value, field, writeField) => {
+      if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+        throw new Error(`Expected object, got ${typeof value}`)
+      }
+      if (field.type !== 'object' || !('schema' in field)) {
+        throw new Error('Invalid object field definition')
+      }
+      for (const key in field.schema) {
+        const fieldDef = field.schema[key]
+        const fieldValue = (value as Record<string, unknown>)[key]
+        writeField(ctx, {
+          ...fieldDef,
+          value: fieldValue,
+        })
+      }
+    },
+    read: (ctx, field, readField) => {
+      if (field.type !== 'object' || !('schema' in field)) {
+        throw new Error('Invalid object field definition')
+      }
+      const result: Record<string, unknown> = {}
+      for (const key in field.schema) {
+        const fieldDef = field.schema[key]
+        result[key] = readField(ctx, fieldDef)
+      }
+      return result
+    },
+  } as ContextSerializerMethods<Record<string, unknown>>,
 } as const
 
 export type PrimitiveRegistryTypeName =
@@ -96,9 +154,12 @@ export type PrimitiveTypeMap = {
 }
 
 export type CustomTypeMap = {
-  [K in CustomRegistryTypeName]: ReturnType<
+  [K in Exclude<CustomRegistryTypeName, 'array' | 'object'>]: ReturnType<
     (typeof CUSTOM_BINARY_DATA_TYPE_REGISTRY)[K]['read']
   >
+} & {
+  array: unknown[]
+  object: Record<string, unknown>
 }
 
 export type BinaryTypeToTSType = PrimitiveTypeMap & CustomTypeMap

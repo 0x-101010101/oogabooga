@@ -1,6 +1,7 @@
 import { zeroAddress } from 'viem'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ObricRPool } from '../../src/tines'
+import { testPoolSerializationRoundTrip } from './serialization-test-helpers.js'
 
 const tokenBase = (name: string, address = zeroAddress) => ({
   address: address,
@@ -21,24 +22,19 @@ describe('ObricRPool', () => {
     // Override current time
     vi.setSystemTime(new Date(1745239267 * 1000))
 
-    pool = new ObricRPool(
-      '0x01cfB6BFD0a3D8953F398D19d10761736dFa5256',
-      tokenBase('token0'),
-      tokenBase('token1'),
-      // Reserve0
-      2500003250295072727081n,
-      // Reserv1
-      9999990302n,
-      // xK
-      1250000003250295072727081n,
-      // k
-      5469062500000000000000000000000000000n,
-      // fee
-      800n,
-      120,
-      1745239233,
-      false,
-    )
+    pool = new ObricRPool({
+      address: '0x01cfB6BFD0a3D8953F398D19d10761736dFa5256',
+      token0: tokenBase('token0'),
+      token1: tokenBase('token1'),
+      reserve0: 2500003250295072727081n,
+      reserve1: 9999990302n,
+      xK: 1250000003250295072727081n,
+      k: 5469062500000000000000000000000000000n,
+      feeMillionth: 800,
+      multMaxAge: 120,
+      multUpdateTime: 1745239233,
+      isLocked: 0,
+    })
   })
 
   it('should calcOutByIn x -> y', () => {
@@ -81,5 +77,15 @@ describe('ObricRPool', () => {
   it('should calcCurrentPriceWithoutFee y->x', () => {
     const value = pool.calcCurrentPriceWithoutFee(false)
     expect(value).toBe(285697961602.32904)
+  })
+
+  it('should serialize and deserialize correctly', () => {
+    const result = testPoolSerializationRoundTrip(pool, ObricRPool)
+
+    expect(result.success).toBe(true)
+    if (!result.success) {
+      console.error('Serialization errors:', result.errors)
+    }
+    expect(result.errors).toHaveLength(0)
   })
 })

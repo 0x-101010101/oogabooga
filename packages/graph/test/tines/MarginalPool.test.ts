@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { RToken } from '../../src/tines'
 import { MarginalRPool } from '../../src/tines/MarginalPool'
+import { testPoolSerializationRoundTrip } from './serialization-test-helpers.js'
 
 const BeraticToken: RToken = {
   name: 'BEARTIC',
@@ -43,13 +44,13 @@ describe('MarginalPool', () => {
   let pool: MarginalRPool
 
   beforeEach(() => {
-    pool = new MarginalRPool(
-      TEST_POOL_ADDRESS,
-      BeraticToken,
-      WberaToken,
-      BigInt('95456598164035817714'),
-      BigInt('82998650236843728394747924'),
-    )
+    pool = new MarginalRPool({
+      address: TEST_POOL_ADDRESS,
+      token0: BeraticToken,
+      token1: WberaToken,
+      liquidity: BigInt('95456598164035817714'),
+      sqrtPriceX96: BigInt('82998650236843728394747924'),
+    })
   })
 
   expect.extend({
@@ -111,5 +112,15 @@ describe('MarginalPool', () => {
   it('should calc current price without fee', () => {
     const value = pool.calcCurrentPriceWithoutFee(false)
     expect(value).toBe(911207.1272200211)
+  })
+
+  it('should serialize and deserialize correctly', () => {
+    const result = testPoolSerializationRoundTrip(pool, MarginalRPool)
+
+    expect(result.success).toBe(true)
+    if (!result.success) {
+      console.error('Serialization errors:', result.errors)
+    }
+    expect(result.errors).toHaveLength(0)
   })
 })

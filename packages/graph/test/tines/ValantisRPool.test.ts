@@ -5,6 +5,7 @@ import {
   ValantisPoolType,
   ValantisSTHypeRPool,
 } from '../../src/tines'
+import { testPoolSerializationRoundTrip } from './serialization-test-helpers.js'
 
 const tokenBase = (name: string, address: Address, decimals: number) => ({
   address: address,
@@ -227,5 +228,32 @@ describe('ValantisRPool KHYpe', () => {
     expect(() => pool.calcInByOut(1e18, true)).toThrow(
       '[valantis-khype-0x0000000000000000000000000000000000000000] ValantisKHype: Insufficient Liquidity',
     )
+  })
+
+  it('should serialize and deserialize ValantisKHypeRPool correctly', () => {
+    pool = new ValantisKHypeRPool({
+      address: zeroAddress,
+      token0: tokenBase('t1', '0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1', 18),
+      token1: tokenBase('t2', '0x5555555555555555555555555555555555555555', 18),
+      reserve0: 447314014742605162389413n,
+      reserve1: 447314014742605162389413n,
+      amountToken1LendingPool: 383971796742186704060975n,
+      minThresholdToken1: 10000000000000000000000n,
+      maxThresholdToken1: 674668323399406364856682n,
+      feeStepsBitwise: FEE_STEPS_BITWISE,
+      valantisPoolType: ValantisPoolType.kHype,
+      totalStaked: 26549645766895830000000000n,
+      totalClaimed: 108236862929146903603235n,
+      totalSlashing: 0n,
+      totalRewards: 25041092325259100000000n,
+      totalSupply: 26429040850893150875472393n,
+    })
+    const result = testPoolSerializationRoundTrip(pool, ValantisKHypeRPool)
+
+    expect(result.success).toBe(true)
+    if (!result.success) {
+      console.error('Serialization errors:', result.errors)
+    }
+    expect(result.errors).toHaveLength(0)
   })
 })

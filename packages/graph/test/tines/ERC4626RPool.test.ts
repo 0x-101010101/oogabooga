@@ -1,6 +1,7 @@
 import { zeroAddress } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { ERC4626RPool, ERC4626SupportedDirection } from '../../src/tines'
+import { testPoolSerializationRoundTrip } from './serialization-test-helpers.js'
 
 const tokenBase = (name: string, address = zeroAddress) => ({
   address: address,
@@ -16,18 +17,16 @@ describe('ERC4626RPool', () => {
 
   beforeEach(() => {
     // Block: bArtio 7443625
-    pool = new ERC4626RPool(
-      zeroAddress,
-      tokenBase('asset'),
-      tokenBase('vault'),
-      // Total asset
-      51153533855475384211337707n,
-      // Total reserve
-      51149269652202087254527162n,
-      80_000,
-      80_000,
-      ERC4626SupportedDirection.BOTH,
-    )
+    pool = new ERC4626RPool({
+      address: zeroAddress,
+      token0: tokenBase('asset'),
+      token1: tokenBase('vault'),
+      reserve0: 51153533855475384211337707n,
+      reserve1: 51149269652202087254527162n,
+      swapGasCostBuy: 80_000,
+      swapGasCostSell: 80_000,
+      supportedDirection: ERC4626SupportedDirection.BOTH,
+    })
   })
 
   it('should calcOutByIn asset->vault', () => {
@@ -68,5 +67,15 @@ describe('ERC4626RPool', () => {
   it('should calcCurrentPriceWithoutFee vault->asset', () => {
     const value = pool.calcCurrentPriceWithoutFee(false)
     expect(value).toBe(1.0000833678232806)
+  })
+
+  it('should serialize and deserialize correctly', () => {
+    const result = testPoolSerializationRoundTrip(pool, ERC4626RPool)
+
+    expect(result.success).toBe(true)
+    if (!result.success) {
+      console.error('Serialization errors:', result.errors)
+    }
+    expect(result.errors).toHaveLength(0)
   })
 })

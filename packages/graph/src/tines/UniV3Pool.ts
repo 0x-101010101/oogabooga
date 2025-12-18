@@ -32,10 +32,19 @@ const univ3Schema = createPoolSchema({
   swapGasCostBuy: { type: 'uint24' },
   swapGasCostSell: { type: 'uint24' },
   stepGasCost: { type: 'uint24' },
+  ticks: {
+    type: 'array',
+    elementType: {
+      type: 'object',
+      schema: {
+        index: { type: 'int24' },
+        DLiquidity: { type: 'bigInt' },
+      },
+    },
+  },
 } as const)
 
 export type UniV3PoolConfig = InferConfigFromSchema<typeof univ3Schema> & {
-  ticks: CLTick[]
   tick?: number
 }
 
@@ -170,6 +179,7 @@ export class UniV3Pool extends RPool {
       swapGasCostBuy: this.swapGasCostBuy,
       swapGasCostSell: this.swapGasCostSell,
       stepGasCost: this.stepGasCost,
+      ticks: this.ticks,
     } as InferConfigFromSchema<typeof univ3Schema>
   }
 
@@ -181,27 +191,10 @@ export class UniV3Pool extends RPool {
     ctx.stream.uint8(schema.poolTypeIndex)
 
     serializeFromPoolSchema(ctx, schema.fields, values)
-
-    // Handle ticks array manually
-    ctx.stream.uint24(this.ticks.length)
-    this.ticks.forEach((tick) => {
-      ctx.stream.int24(tick.index)
-      ctx.stream.bigInt(tick.DLiquidity)
-    })
   }
 
   static deserialize(ctx: DeserializationContext) {
-    const cfg = deserializeToPoolSchema(ctx, univ3Schema) as UniV3PoolConfig
-
-    // Handle ticks array manually
-    const ticksLen = ctx.stream.uint24()
-    const ticks: CLTick[] = new Array(ticksLen)
-    for (let i = 0; i < ticksLen; ++i) {
-      const index = ctx.stream.int24()
-      const DLiquidity = ctx.stream.bigInt()
-      ticks[i] = { index, DLiquidity }
-    }
-    cfg.ticks = ticks
+    const cfg = deserializeToPoolSchema(ctx, univ3Schema)
 
     return new UniV3Pool(cfg)
   }
@@ -513,12 +506,21 @@ const univ3DirectionalFeesSchema = createPoolSchema({
   sqrtPriceX96: { type: 'bigUInt' },
   swapGasCostBuy: { type: 'uint24' },
   swapGasCostSell: { type: 'uint24' },
+  ticks: {
+    type: 'array',
+    elementType: {
+      type: 'object',
+      schema: {
+        index: { type: 'int24' },
+        DLiquidity: { type: 'bigInt' },
+      },
+    },
+  },
 } as const)
 
 export type UniV3DirectionalFeesPoolConfig = InferConfigFromSchema<
   typeof univ3DirectionalFeesSchema
 > & {
-  ticks: CLTick[]
   tick?: number
 }
 
@@ -571,6 +573,7 @@ export class UniV3DirectionalFeesPool extends UniV3Pool {
       sqrtPriceX96: this.sqrtPriceX96,
       swapGasCostBuy: this.swapGasCostBuy,
       swapGasCostSell: this.swapGasCostSell,
+      ticks: this.ticks,
     } as InferConfigFromSchema<typeof univ3DirectionalFeesSchema>
   }
 
@@ -582,13 +585,6 @@ export class UniV3DirectionalFeesPool extends UniV3Pool {
     ctx.stream.uint8(schema.poolTypeIndex)
 
     serializeFromPoolSchema(ctx, schema.fields, values)
-
-    // Handle ticks array manually
-    ctx.stream.uint24(this.ticks.length)
-    this.ticks.forEach((tick) => {
-      ctx.stream.int24(tick.index)
-      ctx.stream.bigInt(tick.DLiquidity)
-    })
   }
 
   static deserialize(ctx: DeserializationContext) {
@@ -596,16 +592,6 @@ export class UniV3DirectionalFeesPool extends UniV3Pool {
       ctx,
       univ3DirectionalFeesSchema,
     ) as UniV3DirectionalFeesPoolConfig
-
-    // Handle ticks array manually
-    const ticksLen = ctx.stream.uint24()
-    const ticks: CLTick[] = new Array(ticksLen)
-    for (let i = 0; i < ticksLen; ++i) {
-      const index = ctx.stream.int24()
-      const DLiquidity = ctx.stream.bigInt()
-      ticks[i] = { index, DLiquidity }
-    }
-    cfg.ticks = ticks
 
     return new UniV3DirectionalFeesPool(cfg)
   }

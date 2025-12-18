@@ -1,6 +1,7 @@
 import { zeroAddress } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { OpenStateRPool } from '../../src/tines'
+import { testPoolSerializationRoundTrip } from './serialization-test-helpers.js'
 
 const tokenBase = (name: string, address = zeroAddress) => ({
   address: address,
@@ -16,17 +17,17 @@ describe('OsBGTRPool Below Max Withdraw', () => {
 
   beforeEach(() => {
     // Approx Block: Bera 3521282
-    pool = new OpenStateRPool(
-      tokenBase('asset'),
-      tokenBase('vault'),
-      '0xe5CAB105E2dC57bf0c27670D1aED543Dd526B68b',
-      5427944371181578255506336n,
-      2785281901027735560426331n,
-      0,
-      0,
-      false,
-      54430553198053241624290n,
-    )
+    pool = new OpenStateRPool({
+      token0: tokenBase('asset'),
+      token1: tokenBase('vault'),
+      address: '0xe5CAB105E2dC57bf0c27670D1aED543Dd526B68b',
+      reserve0: 5427944371181578255506336n,
+      reserve1: 2785281901027735560426331n,
+      entryFee: 0,
+      exitFee: 0,
+      isExtractorFeeExempt: 0,
+      totalShares: 54430553198053241624290n,
+    })
   })
 
   it('should calcOutByIn asset->vault', () => {
@@ -74,17 +75,17 @@ describe('OsBGTRPool Exceed Max Withdraw', () => {
   let pool: OpenStateRPool
 
   beforeEach(() => {
-    pool = new OpenStateRPool(
-      tokenBase('asset'),
-      tokenBase('vault'),
-      '0xe5CAB105E2dC57bf0c27670D1aED543Dd526B68b',
-      5318625813193528313396328n,
-      2733118586015163359633559n,
-      0,
-      0,
-      false,
-      8066525278102n,
-    )
+    pool = new OpenStateRPool({
+      token0: tokenBase('asset'),
+      token1: tokenBase('vault'),
+      address: '0xe5CAB105E2dC57bf0c27670D1aED543Dd526B68b',
+      reserve0: 5318625813193528313396328n,
+      reserve1: 2733118586015163359633559n,
+      entryFee: 0,
+      exitFee: 0,
+      isExtractorFeeExempt: 0,
+      totalShares: 8066525278102n,
+    })
   })
 
   it('should calcOutByIn asset->vault', () => {
@@ -96,5 +97,15 @@ describe('OsBGTRPool Exceed Max Withdraw', () => {
     expect(() =>
       pool.calcOutByIn(Number('897126622357636736'), false),
     ).toThrowError('OpenState: amount exceeds max limit')
+  })
+
+  it('should serialize and deserialize correctly', () => {
+    const result = testPoolSerializationRoundTrip(pool, OpenStateRPool)
+
+    expect(result.success).toBe(true)
+    if (!result.success) {
+      console.error('Serialization errors:', result.errors)
+    }
+    expect(result.errors).toHaveLength(0)
   })
 })

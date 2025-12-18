@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { IBERA, Native } from '../../src/currency'
 import SingleSideLiquidity from '../../src/error/SingleSideLiquidityError'
 import { IBeraRPool, type RToken } from '../../src/tines'
+import { testPoolSerializationRoundTrip } from './serialization-test-helpers.js'
 import { isApproximatelyEqual } from './utils'
 
 const chainId = 80094
@@ -16,16 +17,16 @@ const nativeRToken: RToken = {
 }
 describe('IBera', () => {
   // 2864127
-  const pool = new IBeraRPool(
-    IBERA[chainId].address as Address,
-    nativeRToken,
-    IBERA[chainId].toRToken,
-    70555879387532197110727259n,
-    70055136260290303408455521n,
-    1042675504605799494958n,
-    192273701419078688n,
-    10,
-  )
+  const pool = new IBeraRPool({
+    address: IBERA[chainId].address as Address,
+    token0: nativeRToken,
+    token1: IBERA[chainId].toRToken,
+    deposits: 70555879387532197110727259n,
+    totalSupply: 70055136260290303408455521n,
+    feeReceivorBalance: 1042675504605799494958n,
+    shareholderFees: 192273701419078688n,
+    feeShareholders: 10,
+  })
   const error = 1e-8
   it('calcOutByIn BERA -> IBERA', () => {
     const { out } = pool.calcOutByIn(10e18, true)
@@ -77,5 +78,15 @@ describe('IBera', () => {
   it('calcCurrentPriceWithoutFee IBERA -> BERA', () => {
     const price = pool.calcCurrentPriceWithoutFee(false)
     expect(price).toBe(1.0071612359768412)
+  })
+
+  it('should serialize and deserialize correctly', () => {
+    const result = testPoolSerializationRoundTrip(pool, IBeraRPool)
+
+    expect(result.success).toBe(true)
+    if (!result.success) {
+      console.error('Serialization errors:', result.errors)
+    }
+    expect(result.errors).toHaveLength(0)
   })
 })

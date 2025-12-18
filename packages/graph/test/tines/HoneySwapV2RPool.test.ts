@@ -1,6 +1,7 @@
-import { type Address, zeroAddress } from 'viem'
+import { type Address, ethAddress, zeroAddress } from 'viem'
 import { describe, expect, it } from 'vitest'
 import { HoneySwapRPoolV2 } from '../../src/tines'
+import { testPoolSerializationRoundTrip } from './serialization-test-helpers.js'
 
 const HSV2_ERROR_CODE =
   '[HSV2:0x0000000000000000000000000000000000000000-0x0000000000000000000000000000000000000000-0x0000000000000000000000000000000000000000]'
@@ -32,26 +33,40 @@ const mockCapState = {
 
 describe('HoneySwapV2Rpool', () => {
   describe('same decimals without fees (BasketModeMint == false BasketModeRedeem == false)', () => {
-    const pool = new HoneySwapRPoolV2(
-      zeroAddress,
-      { address: zeroAddress, decimals: 18, name: 'token0', symbol: 'TKN0' },
-      { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
-      0,
-      0,
-      BigInt(100e18),
-      false,
-      false,
-      true,
-      true,
-      false,
-      BigInt(100e18),
-      BigInt(100e18),
-      BigInt(100e18),
-      BigInt(100e18),
-      0n,
-      0n,
-      mockCapState,
-    )
+    const pool = new HoneySwapRPoolV2({
+      address: zeroAddress,
+      token0: {
+        address: ethAddress,
+        decimals: 18,
+        chainId: 1,
+        tokenId: '1_0x0',
+        name: 'token0',
+        symbol: 'TKN0',
+      },
+      token1: {
+        address: zeroAddress,
+        decimals: 18,
+        chainId: 1,
+        tokenId: '1_0x0',
+        name: 'token1',
+        symbol: 'TKN1',
+      },
+      mintFee: 0,
+      redeemFee: 0,
+      reserve0: BigInt(100e18),
+      isBasketModeMint: 0,
+      isBasketModeRedeem: 0,
+      cappedGlobalMint: 1,
+      cappedGlobalRedeem: 1,
+      cappedRelative: 0,
+      totalShares: BigInt(100e18),
+      totalAssets: BigInt(100e18),
+      vaultShares: BigInt(100e18),
+      vaultTotalAssets: BigInt(100e18),
+      polFeeCollectorFeeRate: 0n,
+      collectedAssetFeesShares: 0n,
+      assetRelativeCaps: mockCapState,
+    })
 
     const inAmount = 1.235e18
     const outAmount = inAmount
@@ -82,26 +97,40 @@ describe('HoneySwapV2Rpool', () => {
   })
 
   describe('same decimals without fees (BasketModeMint == true BasketModeRedeem == false)', () => {
-    const pool = new HoneySwapRPoolV2(
-      zeroAddress,
-      { address: zeroAddress, decimals: 18, name: 'token0', symbol: 'TKN0' },
-      { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
-      0,
-      0,
-      BigInt(100e18),
-      true,
-      false,
-      true,
-      true,
-      false,
-      BigInt(100e18),
-      BigInt(100e18),
-      BigInt(100e18),
-      BigInt(100e18),
-      0n,
-      0n,
-      mockCapState,
-    )
+    const pool = new HoneySwapRPoolV2({
+      address: zeroAddress,
+      token0: {
+        address: ethAddress,
+        decimals: 18,
+        chainId: 1,
+        tokenId: '1_0x0',
+        name: 'token0',
+        symbol: 'TKN0',
+      },
+      token1: {
+        address: zeroAddress,
+        decimals: 18,
+        chainId: 1,
+        tokenId: '1_0x0',
+        name: 'token1',
+        symbol: 'TKN1',
+      },
+      mintFee: 0,
+      redeemFee: 0,
+      reserve0: BigInt(100e18),
+      isBasketModeMint: 1,
+      isBasketModeRedeem: 0,
+      cappedGlobalMint: 1,
+      cappedGlobalRedeem: 1,
+      cappedRelative: 0,
+      totalShares: BigInt(100e18),
+      totalAssets: BigInt(100e18),
+      vaultShares: BigInt(100e18),
+      vaultTotalAssets: BigInt(100e18),
+      polFeeCollectorFeeRate: 0n,
+      collectedAssetFeesShares: 0n,
+      assetRelativeCaps: mockCapState,
+    })
 
     const inAmount = 1.235e18
     const outAmount = inAmount
@@ -132,26 +161,40 @@ describe('HoneySwapV2Rpool', () => {
   })
 
   describe('same decimals without fees (BasketModeMint == true BasketModeRedeem == true)', () => {
-    const pool = new HoneySwapRPoolV2(
-      zeroAddress,
-      { address: zeroAddress, decimals: 18, name: 'token0', symbol: 'TKN0' },
-      { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
-      0.005,
-      0.005,
-      BigInt(100e18),
-      true,
-      true,
-      true,
-      true,
-      false,
-      BigInt(100e18),
-      BigInt(100e18),
-      BigInt(100e18),
-      BigInt(100e18),
-      0n,
-      0n,
-      mockCapState,
-    )
+    const pool = new HoneySwapRPoolV2({
+      address: zeroAddress,
+      token0: {
+        address: ethAddress,
+        decimals: 18,
+        chainId: 1,
+        tokenId: '1_0x0',
+        name: 'token0',
+        symbol: 'TKN0',
+      },
+      token1: {
+        address: zeroAddress,
+        decimals: 18,
+        chainId: 1,
+        tokenId: '1_0x0',
+        name: 'token1',
+        symbol: 'TKN1',
+      },
+      mintFee: 0.005,
+      redeemFee: 0.005,
+      reserve0: BigInt(100e18),
+      isBasketModeMint: 1,
+      isBasketModeRedeem: 1,
+      cappedGlobalMint: 1,
+      cappedGlobalRedeem: 1,
+      cappedRelative: 0,
+      totalShares: BigInt(100e18),
+      totalAssets: BigInt(100e18),
+      vaultShares: BigInt(100e18),
+      vaultTotalAssets: BigInt(100e18),
+      polFeeCollectorFeeRate: 0n,
+      collectedAssetFeesShares: 0n,
+      assetRelativeCaps: mockCapState,
+    })
     const inAmount = 1.235e18
     const outAmount = inAmount * 0.995
 
@@ -181,26 +224,40 @@ describe('HoneySwapV2Rpool', () => {
   })
 
   describe('same decimals without fees (BasketModeMint == false BasketModeRedeem == true)', () => {
-    const pool = new HoneySwapRPoolV2(
-      zeroAddress,
-      { address: zeroAddress, decimals: 18, name: 'token0', symbol: 'TKN0' },
-      { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
-      0.0,
-      0.005,
-      BigInt(100e18),
-      false,
-      true,
-      true,
-      true,
-      false,
-      BigInt(100e18),
-      BigInt(100e18),
-      BigInt(100e18),
-      BigInt(100e18),
-      0n,
-      0n,
-      mockCapState,
-    )
+    const pool = new HoneySwapRPoolV2({
+      address: zeroAddress,
+      token0: {
+        address: ethAddress,
+        decimals: 18,
+        chainId: 1,
+        tokenId: '1_0x0',
+        name: 'token0',
+        symbol: 'TKN0',
+      },
+      token1: {
+        address: zeroAddress,
+        decimals: 18,
+        chainId: 1,
+        tokenId: '1_0x0',
+        name: 'token1',
+        symbol: 'TKN1',
+      },
+      mintFee: 0.0,
+      redeemFee: 0.005,
+      reserve0: BigInt(100e18),
+      isBasketModeMint: 0,
+      isBasketModeRedeem: 1,
+      cappedGlobalMint: 1,
+      cappedGlobalRedeem: 1,
+      cappedRelative: 0,
+      totalShares: BigInt(100e18),
+      totalAssets: BigInt(100e18),
+      vaultShares: BigInt(100e18),
+      vaultTotalAssets: BigInt(100e18),
+      polFeeCollectorFeeRate: 0n,
+      collectedAssetFeesShares: 0n,
+      assetRelativeCaps: mockCapState,
+    })
     const inAmount = 1.235e18
     const outAmount = inAmount * 0.995
 
@@ -230,26 +287,40 @@ describe('HoneySwapV2Rpool', () => {
   })
 
   describe('different decimals with fees', () => {
-    const pool = new HoneySwapRPoolV2(
-      zeroAddress,
-      { address: zeroAddress, decimals: 6, name: 'token0', symbol: 'TKN0' },
-      { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
-      0.0,
-      0.005,
-      BigInt(100e18),
-      false,
-      false,
-      true,
-      true,
-      false,
-      BigInt(100e18),
-      BigInt(100e18),
-      BigInt(100e18),
-      BigInt(100e18),
-      0n,
-      1n,
-      mockCapState,
-    )
+    const pool = new HoneySwapRPoolV2({
+      address: zeroAddress,
+      token0: {
+        chainId: 1,
+        tokenId: '1_0x0',
+        address: ethAddress,
+        decimals: 6,
+        name: 'token0',
+        symbol: 'TKN0',
+      },
+      token1: {
+        chainId: 1,
+        tokenId: '1_0x0',
+        address: zeroAddress,
+        decimals: 18,
+        name: 'token1',
+        symbol: 'TKN1',
+      },
+      mintFee: 0.0,
+      redeemFee: 0.005,
+      reserve0: BigInt(100e18),
+      isBasketModeMint: 0,
+      isBasketModeRedeem: 0,
+      cappedGlobalMint: 1,
+      cappedGlobalRedeem: 1,
+      cappedRelative: 0,
+      totalShares: BigInt(100e18),
+      totalAssets: BigInt(100e18),
+      vaultShares: BigInt(100e18),
+      vaultTotalAssets: BigInt(100e18),
+      polFeeCollectorFeeRate: 0n,
+      collectedAssetFeesShares: 1n,
+      assetRelativeCaps: mockCapState,
+    })
 
     it('calcOutByIn zeroToOne', () => {
       const inAmount = 1.235e6
@@ -286,26 +357,40 @@ describe('HoneySwapV2Rpool', () => {
   })
 
   describe('different decimals with fees', () => {
-    const pool = new HoneySwapRPoolV2(
-      zeroAddress,
-      { address: zeroAddress, decimals: 6, name: 'token0', symbol: 'TKN0' },
-      { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
-      0.005,
-      0.002,
-      BigInt(100e18),
-      false,
-      false,
-      true,
-      true,
-      false,
-      BigInt(100e18),
-      BigInt(100e18),
-      BigInt(100e18),
-      BigInt(100e18),
-      0n,
-      0n,
-      mockCapState,
-    )
+    const pool = new HoneySwapRPoolV2({
+      address: zeroAddress,
+      token0: {
+        chainId: 1,
+        tokenId: '1_0x0',
+        address: ethAddress,
+        decimals: 6,
+        name: 'token0',
+        symbol: 'TKN0',
+      },
+      token1: {
+        chainId: 1,
+        tokenId: '1_0x0',
+        address: zeroAddress,
+        decimals: 18,
+        name: 'token1',
+        symbol: 'TKN1',
+      },
+      mintFee: 0.005,
+      redeemFee: 0.002,
+      reserve0: BigInt(100e18),
+      isBasketModeMint: 0,
+      isBasketModeRedeem: 0,
+      cappedGlobalMint: 1,
+      cappedGlobalRedeem: 1,
+      cappedRelative: 0,
+      totalShares: BigInt(100e18),
+      totalAssets: BigInt(100e18),
+      vaultShares: BigInt(100e18),
+      vaultTotalAssets: BigInt(100e18),
+      polFeeCollectorFeeRate: 0n,
+      collectedAssetFeesShares: 0n,
+      assetRelativeCaps: mockCapState,
+    })
 
     it('calcOutByIn zeroToOne', () => {
       const inAmount = 1.235e6
@@ -334,26 +419,40 @@ describe('HoneySwapV2Rpool', () => {
   })
 
   describe('different decimals without fees', () => {
-    const pool = new HoneySwapRPoolV2(
-      zeroAddress,
-      { address: zeroAddress, decimals: 6, name: 'token0', symbol: 'TKN0' },
-      { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
-      0,
-      0,
-      BigInt(100e18),
-      false,
-      false,
-      true,
-      true,
-      false,
-      BigInt(100e18),
-      BigInt(100e18),
-      BigInt(100e18),
-      BigInt(100e18),
-      0n,
-      0n,
-      mockCapState,
-    )
+    const pool = new HoneySwapRPoolV2({
+      address: zeroAddress,
+      token0: {
+        chainId: 1,
+        tokenId: '1_0x0',
+        address: zeroAddress,
+        decimals: 6,
+        name: 'token0',
+        symbol: 'TKN0',
+      },
+      token1: {
+        chainId: 1,
+        tokenId: '1_0x0',
+        address: zeroAddress,
+        decimals: 18,
+        name: 'token1',
+        symbol: 'TKN1',
+      },
+      mintFee: 0,
+      redeemFee: 0,
+      reserve0: BigInt(100e18),
+      isBasketModeMint: 0,
+      isBasketModeRedeem: 0,
+      cappedGlobalMint: 1,
+      cappedGlobalRedeem: 1,
+      cappedRelative: 0,
+      totalShares: BigInt(100e18),
+      totalAssets: BigInt(100e18),
+      vaultShares: BigInt(100e18),
+      vaultTotalAssets: BigInt(100e18),
+      polFeeCollectorFeeRate: 0n,
+      collectedAssetFeesShares: 0n,
+      assetRelativeCaps: mockCapState,
+    })
     const smallDecimalAmount = 1.235e6
     const largeDecimalAmount = 1.235e18
 
@@ -383,26 +482,40 @@ describe('HoneySwapV2Rpool', () => {
   })
 
   describe('checkInvariants check afterswap', () => {
-    const pool = new HoneySwapRPoolV2(
-      zeroAddress,
-      { address: zeroAddress, decimals: 6, name: 'token0', symbol: 'TKN0' },
-      { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
-      0,
-      0.0005,
-      3578789336108992825n, // reserve0
-      false,
-      false,
-      true,
-      true,
-      false,
-      3578789336108992825n, // totalShares
-      3580621n, // totalAssets
-      3578789336108992825n, // vaultTotalAssets
-      3578789n, // vaultShares
-      0n,
-      3282311654786317312n,
-      mockCapState,
-    )
+    const pool = new HoneySwapRPoolV2({
+      address: zeroAddress,
+      token0: {
+        chainId: 1,
+        tokenId: '1_0x0',
+        address: zeroAddress,
+        decimals: 6,
+        name: 'token0',
+        symbol: 'TKN0',
+      },
+      token1: {
+        chainId: 1,
+        tokenId: '1_0x0',
+        address: zeroAddress,
+        decimals: 18,
+        name: 'token1',
+        symbol: 'TKN1',
+      },
+      mintFee: 0,
+      redeemFee: 0.0005,
+      reserve0: 3578789336108992825n, // reserve0,
+      isBasketModeMint: 0,
+      isBasketModeRedeem: 0,
+      cappedGlobalMint: 1,
+      cappedGlobalRedeem: 1,
+      cappedRelative: 0,
+      totalShares: 3578789336108992825n, // totalShares,
+      totalAssets: 3580621n, // totalAssets,
+      vaultShares: 3578789336108992825n, // vaultTotalAssets,
+      vaultTotalAssets: 3578789n, // vaultShares,
+      polFeeCollectorFeeRate: 0n,
+      collectedAssetFeesShares: 3282311654786317312n,
+      assetRelativeCaps: mockCapState,
+    })
 
     it('calcOutByIn zeroToOne', () => {
       expect(() => pool.calcOutByIn(1e18, false)).toThrow(
@@ -413,36 +526,40 @@ describe('HoneySwapV2Rpool', () => {
 
   describe('checkInvariants check afterswap usdc->honey', () => {
     // approx block 11734549 berachain mainnnet
-    const pool = new HoneySwapRPoolV2(
-      zeroAddress,
-      {
+    const pool = new HoneySwapRPoolV2({
+      address: zeroAddress,
+      token0: {
         address: '0x549943e04f40284185054145c6E4e9568C1D3241',
         decimals: 6,
+        chainId: 1,
+        tokenId: '1_0x549943e04f40284185054145c6E4e9568C1D3241',
         name: 'Bridged USDC (Stargate)',
         symbol: 'USDC',
       },
-      {
+      token1: {
         address: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
         decimals: 18,
+        chainId: 1,
+        tokenId: '1_0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
         name: 'HONEY',
         symbol: 'HONEY',
       },
-      0,
-      0.0005,
-      1402262433290n, // reserve0
-      false,
-      false,
-      true,
-      true,
-      false,
-      1402262433290174254349477n, // totalShares
-      1402262433290n, // totalAssets
-      1402262433290174254349477n, // vaultShares
-      1402262515049n, // totalVaultAsstes
-      0n,
-      1436990963543394222080n,
-      mockCapState,
-    )
+      mintFee: 0,
+      redeemFee: 0.0005,
+      reserve0: 1402262433290n,
+      isBasketModeMint: 0,
+      isBasketModeRedeem: 0,
+      cappedGlobalMint: 1,
+      cappedGlobalRedeem: 1,
+      cappedRelative: 0,
+      totalShares: 1402262433290174254349477n,
+      totalAssets: 1402262433290n,
+      vaultShares: 1402262433290174254349477n,
+      vaultTotalAssets: 1402262515049n,
+      polFeeCollectorFeeRate: 0n,
+      collectedAssetFeesShares: 1436990963543394222080n,
+      assetRelativeCaps: mockCapState,
+    })
 
     it('calcOutByIn zeroToOne', () => {
       const shares = pool.convertToShares(1_402_261_515_549n)
@@ -467,36 +584,40 @@ describe('HoneySwapV2Rpool', () => {
 
   describe('checkInvariants check afterswap usdt->honey', () => {
     // approx block 1760384301 berachain mainnnet
-    const pool = new HoneySwapRPoolV2(
-      zeroAddress,
-      {
+    const pool = new HoneySwapRPoolV2({
+      address: zeroAddress,
+      token0: {
         address: '0x779Ded0c9e1022225f8E0630b35a9b54bE713736',
         decimals: 6,
+        chainId: 1,
+        tokenId: '1_0x779Ded0c9e1022225f8E0630b35a9b54bE713736',
         name: 'USDT0',
         symbol: 'USDT0',
       },
-      {
+      token1: {
         address: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
         decimals: 18,
+        chainId: 1,
+        tokenId: '1_0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
         name: 'HONEY',
         symbol: 'HONEY',
       },
-      0,
-      0.0005,
-      3578789n, // reserve0
-      false,
-      false,
-      true,
-      true,
-      false,
-      3578789336108992825n, // totalShares
-      3578789n, // totalAssets
-      3578789336108992825n, // vaultShares
-      3580621n, // totalVaultAsstes
-      0n,
-      3282311654786317312n,
-      mockCapState,
-    )
+      mintFee: 0,
+      redeemFee: 0.0005,
+      reserve0: 3578789n,
+      isBasketModeMint: 0,
+      isBasketModeRedeem: 0,
+      cappedGlobalMint: 1,
+      cappedGlobalRedeem: 1,
+      cappedRelative: 0,
+      totalShares: 3578789336108992825n,
+      totalAssets: 3578789n,
+      vaultShares: 3578789336108992825n,
+      vaultTotalAssets: 3580621n,
+      polFeeCollectorFeeRate: 0n,
+      collectedAssetFeesShares: 3282311654786317312n,
+      assetRelativeCaps: mockCapState,
+    })
 
     it('calcOutByIn zeroToOne', () => {
       expect(() => pool.calcOutByIn(1e18, false)).toThrow(
@@ -507,40 +628,91 @@ describe('HoneySwapV2Rpool', () => {
 
   describe('checkInvariants check afterswap byusd->honey', () => {
     // approx block 1760384301 berachain mainnnet
-    const pool = new HoneySwapRPoolV2(
-      zeroAddress,
-      {
+    const pool = new HoneySwapRPoolV2({
+      address: zeroAddress,
+      token0: {
         address: '0x688e72142674041f8f6Af4c808a4045cA1D6aC82',
         decimals: 6,
+        chainId: 1,
+        tokenId: '1_0x688e72142674041f8f6Af4c808a4045cA1D6aC82',
         name: 'BYUSD',
         symbol: 'BYUSD',
       },
-      {
+      token1: {
         address: '0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
         decimals: 18,
+        chainId: 1,
+        tokenId: '1_0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce',
         name: 'HONEY',
         symbol: 'HONEY',
       },
-      0,
-      0.0005,
-      39707847673620n, // reserve0
-      false,
-      false,
-      true,
-      true,
-      false,
-      39707847673620507388671834n, // totalShares
-      39707847673620n, // totalAssets
-      39707847673620507388671834n, // vaultShares
-      39707847693197n, // totalVaultAsstes
-      0n,
-      148642219258483360n,
-      mockCapState,
-    )
+      mintFee: 0,
+      redeemFee: 0.0005,
+      reserve0: 39707847673620n,
+      isBasketModeMint: 0,
+      isBasketModeRedeem: 0,
+      cappedGlobalMint: 1,
+      cappedGlobalRedeem: 1,
+      cappedRelative: 0,
+      totalShares: 39707847673620507388671834n,
+      totalAssets: 39707847673620n,
+      vaultShares: 39707847673620507388671834n,
+      vaultTotalAssets: 39707847693197n,
+      polFeeCollectorFeeRate: 0n,
+      collectedAssetFeesShares: 148642219258483360n,
+      assetRelativeCaps: mockCapState,
+    })
 
     it('calcOutByIn zeroToOne', () => {
       const x = pool.calcOutByIn(1000000, true)
       console.log(x)
+    })
+  })
+
+  describe('Serialization', () => {
+    it('should serialize and deserialize correctly', () => {
+      const pool = new HoneySwapRPoolV2({
+        address: zeroAddress,
+        token0: {
+          address: ethAddress,
+          decimals: 18,
+          chainId: 1,
+          tokenId: '1_0x0',
+          name: 'token0',
+          symbol: 'TKN0',
+        },
+        token1: {
+          address: zeroAddress,
+          decimals: 18,
+          chainId: 1,
+          tokenId: '1_0x0',
+          name: 'token1',
+          symbol: 'TKN1',
+        },
+        mintFee: 0,
+        redeemFee: 0,
+        reserve0: BigInt(100e18),
+        isBasketModeMint: 0,
+        isBasketModeRedeem: 0,
+        cappedGlobalMint: 1,
+        cappedGlobalRedeem: 1,
+        cappedRelative: 0,
+        totalShares: BigInt(100e18),
+        totalAssets: BigInt(100e18),
+        vaultShares: BigInt(100e18),
+        vaultTotalAssets: BigInt(100e18),
+        polFeeCollectorFeeRate: 0n,
+        collectedAssetFeesShares: 0n,
+        assetRelativeCaps: mockCapState,
+      })
+
+      const result = testPoolSerializationRoundTrip(pool, HoneySwapRPoolV2)
+
+      expect(result.success).toBe(true)
+      if (!result.success) {
+        console.error('Serialization errors:', result.errors)
+      }
+      expect(result.errors).toHaveLength(0)
     })
   })
 })

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { LHypeRPool, type RToken } from '../../src/tines'
+import { testPoolSerializationRoundTrip } from './serialization-test-helpers.js'
 
 const WHYPE: RToken = {
   name: 'WHYPE',
@@ -35,27 +36,23 @@ describe('LHypeRPool', () => {
   let kHypePool: LHypeRPool
 
   beforeEach(() => {
-    wHypePool = new LHypeRPool(
-      LHYPE_DEPOSITOR_ADDRESS,
-      WHYPE,
-      LHYPE,
-      BigInt('1010513267592267947'),
-      {
-        exchangeRateInQuoteDecimals: BigInt('0'),
-        isPeggedToBase: false,
-      },
-    )
+    wHypePool = new LHypeRPool({
+      address: LHYPE_DEPOSITOR_ADDRESS,
+      token0: WHYPE,
+      token1: LHYPE,
+      accountantExchangeRate: BigInt('1010513267592267947'),
+      exchangeRateInQuoteDecimals: BigInt('0'),
+      isPeggedToBase: 0,
+    })
 
-    kHypePool = new LHypeRPool(
-      LHYPE_DEPOSITOR_ADDRESS,
-      KHYPE,
-      LHYPE,
-      BigInt('1010513267592267947'),
-      {
-        exchangeRateInQuoteDecimals: BigInt('1000826447457703610'),
-        isPeggedToBase: false,
-      },
-    )
+    kHypePool = new LHypeRPool({
+      address: LHYPE_DEPOSITOR_ADDRESS,
+      token0: KHYPE,
+      token1: LHYPE,
+      accountantExchangeRate: BigInt('1010513267592267947'),
+      exchangeRateInQuoteDecimals: BigInt('1000826447457703610'),
+      isPeggedToBase: 0,
+    })
   })
 
   it(`should calc out by in ${WHYPE.symbol} -> ${LHYPE.symbol}`, () => {
@@ -84,5 +81,15 @@ describe('LHypeRPool', () => {
     const amountIn = 10 ** 18
     const value = kHypePool.calcInByOut(Number(amountOut), true)
     expect(value.inp).toBe(Number(amountIn))
+  })
+
+  it('should serialize and deserialize correctly', () => {
+    const result = testPoolSerializationRoundTrip(wHypePool, LHypeRPool)
+
+    expect(result.success).toBe(true)
+    if (!result.success) {
+      console.error('Serialization errors:', result.errors)
+    }
+    expect(result.errors).toHaveLength(0)
   })
 })

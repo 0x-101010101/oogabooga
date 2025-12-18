@@ -53,10 +53,24 @@ const honeySwapV2Schema = createPoolSchema({
   vaultTotalAssets: { type: 'bigUInt' },
   polFeeCollectorFeeRate: { type: 'bigUInt' },
   collectedAssetFeesShares: { type: 'bigUInt' },
+  assetRelativeCaps: {
+    type: 'array',
+    elementType: {
+      type: 'object',
+      schema: {
+        key: { type: 'str16' },
+        relativeCap: { type: 'bigInt' },
+        refCollateral: { type: 'address' },
+        balance: { type: 'bigInt' },
+        refBalance: { type: 'bigInt' },
+      },
+    },
+  },
 } as const)
 
-export type HoneySwapRPoolV2Config = InferConfigFromSchema<
-  typeof honeySwapV2Schema
+export type HoneySwapRPoolV2Config = Omit<
+  InferConfigFromSchema<typeof honeySwapV2Schema>,
+  'assetRelativeCaps'
 > & {
   assetRelativeCaps: Record<string, AssetRelativeCap>
 }
@@ -136,6 +150,15 @@ export class HoneySwapRPoolV2 extends RPool {
       vaultTotalAssets: this.vaultTotalAssets,
       polFeeCollectorFeeRate: this.polFeeCollectorFeeRate,
       collectedAssetFeesShares: this.collectedAssetFeesShares,
+      assetRelativeCaps: Object.entries(this.assetRelativeCaps).map(
+        ([key, cap]) => ({
+          key,
+          relativeCap: cap.relativeCap,
+          refCollateral: cap.refCollateral,
+          balance: cap.balance,
+          refBalance: cap.refBalance,
+        }),
+      ),
     }
   }
 
@@ -147,48 +170,33 @@ export class HoneySwapRPoolV2 extends RPool {
     ctx.stream.uint8(schema.poolTypeIndex)
 
     serializeFromPoolSchema(ctx, schema.fields, values)
-
-    // Handle assetRelativeCaps object manually (matching existing format)
-    const capEntries = Object.entries(this.assetRelativeCaps)
-    ctx.stream.uint16(capEntries.length)
-    for (const [assetAddress, cap] of capEntries) {
-      ctx.stream.str16(assetAddress)
-      ctx.stream.uint16(4) // 4 key-value pairs: relativeCap, refCollateral, balance, refBalance
-      ctx.stream.str16('relativeCap')
-      ctx.stream.bigInt(cap.relativeCap)
-      ctx.stream.str16('refCollateral')
-      ctx.stream.address(cap.refCollateral)
-      ctx.stream.str16('balance')
-      ctx.stream.bigInt(cap.balance)
-      ctx.stream.str16('refBalance')
-      ctx.stream.bigInt(cap.refBalance)
-    }
   }
 
   static deserialize(ctx: DeserializationContext) {
-    const cfg = deserializeToPoolSchema(
-      ctx,
-      honeySwapV2Schema,
-    ) as HoneySwapRPoolV2Config
+    const deserialized = deserializeToPoolSchema(ctx, honeySwapV2Schema)
 
-    // Handle assetRelativeCaps object manually (matching existing format)
-    const numMappings = ctx.stream.uint16()
+    // Convert array of objects back to Record<string, AssetRelativeCap>
+    const assetRelativeCapsArray = deserialized.assetRelativeCaps as Array<{
+      key: string
+      relativeCap: bigint
+      refCollateral: Address
+      balance: bigint
+      refBalance: bigint
+    }>
     const assetRelativeCaps: Record<string, AssetRelativeCap> = {}
-    for (let i = 0; i < numMappings; ++i) {
-      const mapKey = ctx.stream.str16()
-      const numKeyValuePairs = ctx.stream.uint16()
-      const cap: Partial<AssetRelativeCap> = {}
-      for (let j = 0; j < numKeyValuePairs; ++j) {
-        const key = ctx.stream.str16()
-        const value = j === 1 ? ctx.stream.address() : ctx.stream.bigInt()
-        if (key === 'relativeCap') cap.relativeCap = value as bigint
-        else if (key === 'refCollateral') cap.refCollateral = value as Address
-        else if (key === 'balance') cap.balance = value as bigint
-        else if (key === 'refBalance') cap.refBalance = value as bigint
+    for (const cap of assetRelativeCapsArray) {
+      assetRelativeCaps[cap.key] = {
+        relativeCap: cap.relativeCap,
+        refCollateral: cap.refCollateral,
+        balance: cap.balance,
+        refBalance: cap.refBalance,
       }
-      assetRelativeCaps[mapKey] = cap as AssetRelativeCap
     }
-    cfg.assetRelativeCaps = assetRelativeCaps
+
+    const cfg: HoneySwapRPoolV2Config = {
+      ...deserialized,
+      assetRelativeCaps,
+    }
 
     return new HoneySwapRPoolV2(cfg)
   }

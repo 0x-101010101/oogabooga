@@ -1,6 +1,7 @@
 import { zeroAddress } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { OrigamiV2RPool } from '../../src/tines'
+import { testPoolSerializationRoundTrip } from './serialization-test-helpers.js'
 
 const tokenBase = (name: string, address = zeroAddress) => ({
   address: address,
@@ -16,15 +17,13 @@ describe('OrigamiV2RPool', () => {
 
   beforeEach(() => {
     // Block: Bera 258881
-    pool = new OrigamiV2RPool(
-      tokenBase('asset'),
-      tokenBase('vault'),
-      // Total asset
-      685155644588977594297806n,
-      // Total reserve
-      682769218854460430663599n,
-      0,
-    )
+    pool = new OrigamiV2RPool({
+      token0: tokenBase('asset'),
+      token1: tokenBase('vault'),
+      reserve0: 685155644588977594297806n,
+      reserve1: 682769218854460430663599n,
+      withdrawFee: 0,
+    })
   })
 
   it('should calcOutByIn asset->vault', () => {
@@ -65,5 +64,15 @@ describe('OrigamiV2RPool', () => {
   it('should calcCurrentPriceWithoutFee vault->asset', () => {
     const value = pool.calcCurrentPriceWithoutFee(false)
     expect(value).toBe(1.0034952157604893)
+  })
+
+  it('should serialize and deserialize correctly', () => {
+    const result = testPoolSerializationRoundTrip(pool, OrigamiV2RPool)
+
+    expect(result.success).toBe(true)
+    if (!result.success) {
+      console.error('Serialization errors:', result.errors)
+    }
+    expect(result.errors).toHaveLength(0)
   })
 })

@@ -85,7 +85,7 @@ export class ObricRPool extends RPool {
       reserve1: this.reserve1,
       xK: this.xK,
       k: this.k,
-      feeMillionth: this.feeMillionth,
+      feeMillionth: Number(this.feeMillionth),
       multMaxAge: this.multMaxAge,
       multUpdateTime: this.multUpdateTime,
       isLocked: this.isLocked ? 1 : 0,

@@ -1,6 +1,7 @@
 import type { Address } from 'viem'
 import { describe, expect, it } from 'vitest'
 import { BoringVaultRPool } from '../../src/tines'
+import { testPoolSerializationRoundTrip } from './serialization-test-helpers.js'
 
 const tokenBase = (name: string, address: Address, decimals: number) => ({
   address: address,
@@ -16,44 +17,76 @@ describe('BoringVaultRPool', () => {
 
   // todo: maybe USDT0 should not dynamically update price
   it('should calcOutByIn USDT0->hwHLP', () => {
-    pool = new BoringVaultRPool(
-      tokenBase('USDT0', '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb', 6),
-      tokenBase('hwHLP', '0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1', 6),
-      1026651,
-      0, // depositGasEstimate
-    )
+    pool = new BoringVaultRPool({
+      token0: tokenBase(
+        'USDT0',
+        '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb',
+        6,
+      ),
+      token1: tokenBase(
+        'hwHLP',
+        '0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1',
+        6,
+      ),
+      quoteRate: 1026651,
+      depositGasEstimate: 0,
+    })
     const value = pool.calcOutByIn(10e6, true)
     expect(value.out).toBe(9740408)
   })
 
   // todo: maybe USDT0 should not dynamically update price
   it('should calcOutByIn USDeOFT->hwHLP', () => {
-    pool = new BoringVaultRPool(
-      tokenBase('USDeOFT', '0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34', 18),
-      tokenBase('hwHLP', '0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1', 6),
-      1026651000000000000,
-      0, // depositGasEstimate
-    )
+    pool = new BoringVaultRPool({
+      token0: tokenBase(
+        'USDeOFT',
+        '0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34',
+        18,
+      ),
+      token1: tokenBase(
+        'hwHLP',
+        '0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1',
+        6,
+      ),
+      quoteRate: 1026651000000000000,
+      depositGasEstimate: 0,
+    })
     const value = pool.calcOutByIn(10e18, true)
     expect(value.out).toBe(9740408)
   })
   it('should calcOutByIn WHYPE->hwHYPE', () => {
-    pool = new BoringVaultRPool(
-      tokenBase('WHYPE', '0x5555555555555555555555555555555555555555', 18),
-      tokenBase('hwHYPE', '0x4DE03cA1F02591B717495cfA19913aD56a2f5858', 18),
-      1005456935514585200,
-      0, // depositGasEstimate
-    )
+    pool = new BoringVaultRPool({
+      token0: tokenBase(
+        'WHYPE',
+        '0x5555555555555555555555555555555555555555',
+        18,
+      ),
+      token1: tokenBase(
+        'hwHYPE',
+        '0x4DE03cA1F02591B717495cfA19913aD56a2f5858',
+        18,
+      ),
+      quoteRate: 1005456935514585200,
+      depositGasEstimate: 0,
+    })
     const value = pool.calcOutByIn(10e18, true)
     expect(value.out).toBe(Number('9945726810151324000'))
   })
   it('should calcOutByIn USDHL->hwHLP', () => {
-    pool = new BoringVaultRPool(
-      tokenBase('USDHL', '0xb50A96253aBDF803D85efcDce07Ad8becBc52BD5', 6),
-      tokenBase('hwHLP', '0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1', 6),
-      1027164,
-      0, // depositGasEstimate
-    )
+    pool = new BoringVaultRPool({
+      token0: tokenBase(
+        'USDHL',
+        '0xb50A96253aBDF803D85efcDce07Ad8becBc52BD5',
+        6,
+      ),
+      token1: tokenBase(
+        'hwHLP',
+        '0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1',
+        6,
+      ),
+      quoteRate: 1027164,
+      depositGasEstimate: 0,
+    })
     const value = pool.calcOutByIn(10e6, true)
     expect(value.out).toBe(9735543)
   })
@@ -125,24 +158,64 @@ describe('BoringVaultRPool', () => {
   // })
 
   it('should calcCurrentPriceWithoutFee USDT0->hwHLP', () => {
-    pool = new BoringVaultRPool(
-      tokenBase('USDT0', '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb', 6),
-      tokenBase('hwHLP', '0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1', 6),
-      1026651,
-      0, // depositGasEstimate
-    )
+    pool = new BoringVaultRPool({
+      token0: tokenBase(
+        'USDT0',
+        '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb',
+        6,
+      ),
+      token1: tokenBase(
+        'hwHLP',
+        '0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1',
+        6,
+      ),
+      quoteRate: 1026651,
+      depositGasEstimate: 0,
+    })
     const value = pool.calcCurrentPriceWithoutFee(true)
     expect(value).toBe(1026651)
   })
 
   it('should calcCurrentPriceWithoutFee USDeOFT->hwHLP', () => {
-    pool = new BoringVaultRPool(
-      tokenBase('USDeOFT', '0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34', 18),
-      tokenBase('hwHLP', '0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1', 6),
-      1026651000000000000,
-      0, // depositGasEstimate
-    )
+    pool = new BoringVaultRPool({
+      token0: tokenBase(
+        'USDeOFT',
+        '0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34',
+        18,
+      ),
+      token1: tokenBase(
+        'hwHLP',
+        '0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1',
+        6,
+      ),
+      quoteRate: 1026651000000000000,
+      depositGasEstimate: 0,
+    })
     const value = pool.calcCurrentPriceWithoutFee(true)
     expect(value).toBe(1026651000000000000)
+  })
+
+  it('should serialize and deserialize correctly', () => {
+    pool = new BoringVaultRPool({
+      token0: tokenBase(
+        'USDT0',
+        '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb',
+        6,
+      ),
+      token1: tokenBase(
+        'hwHLP',
+        '0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1',
+        6,
+      ),
+      quoteRate: 1026651,
+      depositGasEstimate: 0,
+    })
+    const result = testPoolSerializationRoundTrip(pool, BoringVaultRPool)
+
+    expect(result.success).toBe(true)
+    if (!result.success) {
+      console.error('Serialization errors:', result.errors)
+    }
+    expect(result.errors).toHaveLength(0)
   })
 })
