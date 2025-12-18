@@ -59,8 +59,8 @@ export const PRIMITIVE_BINARY_DATA_TYPE_REGISTRY = {
     read: (stream: BinReadStream) => stream.tokenIndex(),
   },
   // Variant types with built-in transforms
-  // uint24_univ2: stores decimal values as integers (multiplies by 10_000_000 on write, divides on read)
-  uint24_univ2: {
+  // uint24_fee_bps: stores decimal values as integers (multiplies by 10_000_000 on write, divides on read)
+  uint24_fee_bps: {
     write: (stream: BinWriteStream, value: number) => {
       stream.uint24(Math.floor(value * 10_000_000))
     },

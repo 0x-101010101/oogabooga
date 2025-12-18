@@ -27,7 +27,7 @@ const constantProductSchema = createPoolSchema({
   address: { type: 'address' },
   token0: { type: 'token' },
   token1: { type: 'token' },
-  fee: { type: 'uint24_univ2' },
+  fee: { type: 'uint24_fee_bps' },
   reserve0: { type: 'bigUInt' },
   reserve1: { type: 'bigUInt' },
   swapGasCostBuy: { type: 'uint24' },

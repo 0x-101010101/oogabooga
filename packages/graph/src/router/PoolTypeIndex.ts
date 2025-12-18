@@ -3,7 +3,6 @@ export enum PoolTypeIndex {
   Classic = 1,
   Concentrated = 2,
   ConcentratedDirectionalFees = 3,
-  Izumi = 4,
   Beradrome = 5,
   BeradromeRedeem = 6,
   Bex = 7,

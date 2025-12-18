@@ -143,7 +143,6 @@ export const EXTRACTOR_CONFIG: Record<
       holdStationFactory(ChainId.BERACHAIN),
       factoryWinnieswap(),
     ],
-    factoriesIzumi: [],
     factoriesAlgebra: [bullaFactory(ChainId.BERACHAIN)],
     // TO-DO combine wasabee and algebra factories
     factoryAlgebraDynamicfee: [wasabeeFactory(ChainId.BERACHAIN)],
