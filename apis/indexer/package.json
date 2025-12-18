@@ -16,7 +16,7 @@
     "@oogabooga/core": "workspace:*",
     "@oogabooga/database": "workspace:*",
     "@oogabooga/ponder": "workspace:*",
-    "@oogabooga/router-api": "workspace:*",
+    "@oogabooga/public-api": "workspace:*",
     "@oogabooga/token-list-api": "workspace:*",
     "bignumber.js": "9.3.1",
     "drizzle-orm": "catalog:",

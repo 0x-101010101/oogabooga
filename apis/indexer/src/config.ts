@@ -21,7 +21,7 @@ export const {
   PONDER_DATABASE_URL,
   PORT,
   RPC_URL,
-  ROUTER_URL,
+  PUBLIC_API_URL,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
   TOKENS_URL,
@@ -32,7 +32,7 @@ export const {
   OTEL_EXPORTER_OTLP_ENDPOINT,
 } = getEnvVarsWithBase({
   PORT: zPort(86),
-  ROUTER_URL: z.url(),
+  PUBLIC_API_URL: z.url(),
   TOKENS_URL: z.url(),
   EXTRACTOR_URL: z.url(),
   EXTRACTOR_URL_HYPER_EVM: z.url(),
