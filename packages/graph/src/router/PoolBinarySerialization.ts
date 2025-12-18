@@ -310,7 +310,7 @@ export function serializePoolsBinary(
         }
       } else if (pc instanceof UniV3DirectionalFeesPoolCode) {
         // Must come before UniV3PoolCode because of inheritance
-        const p = pc.pool as UniV3DirectionalFeesPool
+        const p = pc.pool as unknown as UniV3DirectionalFeesPool
         stream.str16(pc.liquidityProvider)
         stream.uint8(PoolTypeIndex.ConcentratedDirectionalFees)
         stream.address(p.address)
@@ -1561,22 +1561,21 @@ function readUniV3Pool(
   const swapBuyGas = stream.uint24()
   const swapSellGas = stream.uint24()
   const stepGasCost = stream.uint24()
-  return new UniV3Pool(
+  return new UniV3Pool({
     address,
     token0,
     token1,
     fee,
     reserve0,
     reserve1,
-    0, // tick is not needed if we already have nearestTick
+    nearestTick,
     liquidity,
     sqrtPriceX96,
-    ticks,
-    swapBuyGas,
-    swapSellGas,
+    swapGasCostBuy: swapBuyGas,
+    swapGasCostSell: swapSellGas,
     stepGasCost,
-    nearestTick,
-  )
+    ticks,
+  })
 }
 
 function readUniV3DirectionalFeesPool(
@@ -1602,7 +1601,7 @@ function readUniV3DirectionalFeesPool(
   }
   const swapBuyGas = stream.uint24()
   const swapSellGas = stream.uint24()
-  return new UniV3DirectionalFeesPool(
+  return new UniV3DirectionalFeesPool({
     address,
     token0,
     token1,
@@ -1610,14 +1609,13 @@ function readUniV3DirectionalFeesPool(
     sellFee,
     reserve0,
     reserve1,
-    0, // tick is not needed if we already have nearestTick
+    nearestTick,
     liquidity,
     sqrtPriceX96,
+    swapGasCostBuy: swapBuyGas,
+    swapGasCostSell: swapSellGas,
     ticks,
-    swapBuyGas,
-    swapSellGas,
-    nearestTick,
-  )
+  })
 }
 
 function readNativeWrapRPool(
@@ -1628,7 +1626,14 @@ function readNativeWrapRPool(
   const token0 = tokensArray[stream.uint24()] as RToken
   const token1 = tokensArray[stream.uint24()] as RToken
   const fee = stream.uint24() / FEE_FRACTIONS
-  return new BridgeUnlimited(address, token0, token1, fee)
+  return new BridgeUnlimited({
+    address,
+    token0,
+    token1,
+    fee,
+    swapGasCostBuy: 150_000, // Default wrap/unwrap gas cost
+    swapGasCostSell: 150_000,
+  })
 }
 
 function readIzumiRPool(stream: BinReadStream, tokensArray: RToken[]) {
@@ -1664,7 +1669,7 @@ function readIzumiRPool(stream: BinReadStream, tokensArray: RToken[]) {
     const sellingToken = stream.bigInt()
     limitOrdersY[i] = { index, sellingToken }
   }
-  return new IzumiPool(
+  return new IzumiPool({
     address,
     token0,
     token1,
@@ -1675,11 +1680,11 @@ function readIzumiRPool(stream: BinReadStream, tokensArray: RToken[]) {
     liquidity,
     liquidityX,
     sqrtPriceX96,
-    points,
     pointDelta,
+    points,
     limitOrdersX,
     limitOrdersY,
-  )
+  })
 }
 
 function readBeradromeRPool(

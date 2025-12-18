@@ -9,14 +9,14 @@ import { PoolType, type RToken } from './types'
 export class YBERAPool extends BridgeUnlimited {
   // Address is the factory, and is the same for all pools
   constructor(token0: RToken, token1: RToken) {
-    super(
-      token1.address as Address,
+    super({
+      address: token1.address as Address,
       token0,
       token1,
-      0,
-      routeGasEstimates.YBERA_DEPOSIT,
-      routeGasEstimates.YBERA_WITHDRAW,
-    )
+      fee: 0,
+      swapGasCostBuy: routeGasEstimates.YBERA_DEPOSIT,
+      swapGasCostSell: routeGasEstimates.YBERA_WITHDRAW,
+    })
     // can mint infinite amount, supply between 0 and 1 are the same
     this.reserve0 = -1n
     this.reserve1 = -1n

@@ -424,22 +424,23 @@ export class IzumiWatcher extends EventEmitter {
 
     const orders = this.wordLoadManager.getAllLimitOrders()
 
-    const izPool = new IzumiPool(
-      this.address,
-      this.token0.toRToken,
-      this.token1.toRToken,
-      this.fee,
-      this.state.reserve0,
-      this.state.reserve1,
-      this.state.point,
-      this.state.liquidity,
-      this.state.liquidityX,
-      this.state.sqrtPriceX96,
+    const izPool = new IzumiPool({
+      address: this.address,
+      token0: this.token0.toRToken,
+      token1: this.token1.toRToken,
+      fee: this.fee,
+      reserve0: this.state.reserve0,
+      reserve1: this.state.reserve1,
+      point: this.state.point,
+      liquidity: this.state.liquidity,
+      liquidityX: this.state.liquidityX,
+      sqrtPriceX96: this.state.sqrtPriceX96,
       points,
-      this.spacing,
-      orders[0],
-      orders[1],
-    )
+      pointDelta: this.spacing,
+      limitOrdersX: orders[0],
+      limitOrdersY: orders[1],
+      nearestPoint: this.state.point,
+    })
 
     const pc = new IzumiPoolCode(izPool)
     return pc

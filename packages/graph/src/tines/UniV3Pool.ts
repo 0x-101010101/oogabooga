@@ -1,11 +1,52 @@
-import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError.js'
+import { PoolTypeIndex } from '../router/PoolBinarySerialization.js'
+import {
+  deserializeToPoolSchema,
+  serializeFromPoolSchema,
+} from '../serializer/SerialisationHelpers.js'
+import {
+  createPoolSchema,
+  type InferConfigFromSchema,
+} from '../serializer/schema/PoolSchemaBuilder.js'
+import type {
+  DeserializationContext,
+  SerializationContext,
+} from '../serializer/types.js'
 import { CL_MAX_TICK, CL_MIN_TICK, type CLTick } from './CLPool.js'
 import { RPool, TYPICAL_MINIMAL_LIQUIDITY } from './RPool.js'
-import { PoolType, type RToken } from './types'
+import { PoolType } from './types.js'
 
 const ZERO = 0n
 export const STEP_GAS_CONSUMPTION = 31_161
+
+const univ3Schema = createPoolSchema({
+  address: { type: 'address' },
+  token0: { type: 'token' },
+  token1: { type: 'token' },
+  fee: { type: 'uint24_univ2' },
+  reserve0: { type: 'bigUInt' },
+  reserve1: { type: 'bigUInt' },
+  nearestTick: { type: 'int24' },
+  liquidity: { type: 'bigUInt' },
+  sqrtPriceX96: { type: 'bigUInt' },
+  swapGasCostBuy: { type: 'uint24' },
+  swapGasCostSell: { type: 'uint24' },
+  stepGasCost: { type: 'uint24' },
+  ticks: {
+    type: 'array',
+    elementType: {
+      type: 'object',
+      schema: {
+        index: { type: 'int24' },
+        DLiquidity: { type: 'bigInt' },
+      },
+    },
+  },
+} as const)
+
+export type UniV3PoolConfig = InferConfigFromSchema<typeof univ3Schema> & {
+  tick?: number
+}
 
 const c01 = BigInt('0xfffcb933bd6fad37aa2d162d1a594001')
 const c02 = BigInt('0x100000000000000000000000000000000')
@@ -65,6 +106,11 @@ function getSqrtRatioAtTick(tick: number): bigint {
 const two96 = 2 ** 96
 
 export class UniV3Pool extends RPool {
+  static readonly schema = {
+    poolTypeIndex: PoolTypeIndex.Concentrated,
+    fields: univ3Schema,
+  }
+
   liquidity: bigint
   sqrtPriceX96: bigint
   nearestTick: number
@@ -81,36 +127,21 @@ export class UniV3Pool extends RPool {
   /// @param liquidity Current pool liquidity - await pool.liquidity()
   /// @param sqrtPriceX96 Square root of the current pool price multiplied 2^96 - (await pool.slot0())[0]
   /// @param ticks The list of all initialized ticks, sorted by index from low ho high
-  constructor(
-    address: Address,
-    token0: RToken,
-    token1: RToken,
-    fee: number,
-    reserve0: bigint,
-    reserve1: bigint,
-    tick: number,
-    liquidity: bigint,
-    sqrtPriceX96: bigint,
-    ticks: CLTick[],
-    buyGasCost: number,
-    sellGasCost: number,
-    stepGasCost = STEP_GAS_CONSUMPTION,
-    nearestTick?: number,
-  ) {
+  constructor(public cfg: UniV3PoolConfig) {
     super(
-      address,
-      token0,
-      token1,
-      fee,
-      reserve0,
-      reserve1,
+      cfg.address,
+      cfg.token0,
+      cfg.token1,
+      cfg.fee,
+      cfg.reserve0,
+      cfg.reserve1,
       TYPICAL_MINIMAL_LIQUIDITY,
-      buyGasCost,
-      sellGasCost,
+      cfg.swapGasCostBuy,
+      cfg.swapGasCostSell,
     )
-    this.ticks = ticks
-    this.stepGasCost = stepGasCost
-    if (address !== undefined) {
+    this.ticks = cfg.ticks
+    this.stepGasCost = cfg.stepGasCost
+    if (cfg.address !== undefined) {
       if (this.ticks.length === 0) {
         this.ticks.push({ index: CL_MIN_TICK, DLiquidity: ZERO })
         this.ticks.push({ index: CL_MAX_TICK, DLiquidity: ZERO })
@@ -120,15 +151,56 @@ export class UniV3Pool extends RPool {
       if ((this.ticks[this.ticks.length - 1] as CLTick).index < CL_MAX_TICK)
         this.ticks.push({ index: CL_MAX_TICK, DLiquidity: ZERO })
 
-      this.liquidity = liquidity
-      this.sqrtPriceX96 = sqrtPriceX96
-      this.nearestTick = nearestTick ?? this._findTickForPrice(tick)
+      this.liquidity = cfg.liquidity
+      this.sqrtPriceX96 = cfg.sqrtPriceX96
+      // Match old behavior: if tick is provided, calculate nearestTick from it
+      // Otherwise use the provided nearestTick (for deserialization)
+      this.nearestTick =
+        cfg.tick !== undefined
+          ? this._findTickForPrice(cfg.tick)
+          : cfg.nearestTick
     } else {
       // for deserialization
       this.liquidity = undefined as unknown as bigint
       this.sqrtPriceX96 = undefined as unknown as bigint
       this.nearestTick = 0
     }
+  }
+
+  serializationSchema = UniV3Pool.schema as typeof UniV3Pool.schema
+
+  getSerializableValues() {
+    return {
+      address: this.address,
+      token0: this.token0,
+      token1: this.token1,
+      fee: this.fee,
+      reserve0: this.reserve0,
+      reserve1: this.reserve1,
+      nearestTick: this.nearestTick,
+      liquidity: this.liquidity,
+      sqrtPriceX96: this.sqrtPriceX96,
+      swapGasCostBuy: this.swapGasCostBuy,
+      swapGasCostSell: this.swapGasCostSell,
+      stepGasCost: this.stepGasCost,
+      ticks: this.ticks,
+    } as InferConfigFromSchema<typeof univ3Schema>
+  }
+
+  serialize(ctx: SerializationContext) {
+    const schema = this.serializationSchema
+    const values = this.getSerializableValues()
+
+    ctx.stream.str16(ctx.liquidityProvider)
+    ctx.stream.uint8(schema.poolTypeIndex)
+
+    serializeFromPoolSchema(ctx, schema.fields, values)
+  }
+
+  static deserialize(ctx: DeserializationContext) {
+    const cfg = deserializeToPoolSchema(ctx, univ3Schema)
+
+    return new UniV3Pool(cfg)
   }
 
   updateState(
@@ -142,6 +214,12 @@ export class UniV3Pool extends RPool {
     this.liquidity = liquidity
     this.sqrtPriceX96 = sqrtPriceX96
     this.nearestTick = this._findTickForPrice(tick)
+    // Update config for serialization (if cfg exists)
+    this.cfg.reserve0 = reserve0
+    this.cfg.reserve1 = reserve1
+    this.cfg.liquidity = liquidity
+    this.cfg.sqrtPriceX96 = sqrtPriceX96
+    this.cfg.nearestTick = this.nearestTick
   }
 
   override poolType(): PoolType {
@@ -417,46 +495,103 @@ export class UniV3Pool extends RPool {
   }
 }
 
+const univ3DirectionalFeesSchema = createPoolSchema({
+  address: { type: 'address' },
+  token0: { type: 'token' },
+  token1: { type: 'token' },
+  buyFee: { type: 'uint24_univ2' },
+  sellFee: { type: 'uint24_univ2' },
+  reserve0: { type: 'bigUInt' },
+  reserve1: { type: 'bigUInt' },
+  nearestTick: { type: 'int24' },
+  liquidity: { type: 'bigUInt' },
+  sqrtPriceX96: { type: 'bigUInt' },
+  swapGasCostBuy: { type: 'uint24' },
+  swapGasCostSell: { type: 'uint24' },
+  ticks: {
+    type: 'array',
+    elementType: {
+      type: 'object',
+      schema: {
+        index: { type: 'int24' },
+        DLiquidity: { type: 'bigInt' },
+      },
+    },
+  },
+} as const)
+
+export type UniV3DirectionalFeesPoolConfig = InferConfigFromSchema<
+  typeof univ3DirectionalFeesSchema
+> & {
+  tick?: number
+}
+
 export class UniV3DirectionalFeesPool extends UniV3Pool {
+  static readonly schema = {
+    poolTypeIndex: PoolTypeIndex.ConcentratedDirectionalFees,
+    fields: univ3DirectionalFeesSchema,
+  }
+
   buyFee: number
   sellFee: number
 
-  constructor(
-    address: Address,
-    token0: RToken,
-    token1: RToken,
-    buyFee: number,
-    sellFee: number,
-    reserve0: bigint,
-    reserve1: bigint,
-    tick: number,
-    liquidity: bigint,
-    sqrtPriceX96: bigint,
-    ticks: CLTick[],
-    buyGasCost: number,
-    sellGasCost: number,
-    nearestTick?: number,
-  ) {
-    super(
-      address,
-      token0,
-      token1,
-      // Setting to 0 purposefully so that we can assign fees on this class
-      0,
-      reserve0,
-      reserve1,
-      tick,
-      liquidity,
-      sqrtPriceX96,
-      ticks,
-      buyGasCost,
-      sellGasCost,
-      undefined,
-      nearestTick,
-    )
+  constructor(public directionalCfg: UniV3DirectionalFeesPoolConfig) {
+    super({
+      address: directionalCfg.address,
+      token0: directionalCfg.token0,
+      token1: directionalCfg.token1,
+      fee: 0, // Setting to 0 purposefully so that we can assign fees on this class
+      reserve0: directionalCfg.reserve0,
+      reserve1: directionalCfg.reserve1,
+      nearestTick: directionalCfg.nearestTick,
+      liquidity: directionalCfg.liquidity,
+      sqrtPriceX96: directionalCfg.sqrtPriceX96,
+      swapGasCostBuy: directionalCfg.swapGasCostBuy,
+      swapGasCostSell: directionalCfg.swapGasCostSell,
+      stepGasCost: STEP_GAS_CONSUMPTION,
+      ticks: directionalCfg.ticks,
+      tick: directionalCfg.tick,
+    })
 
-    this.buyFee = buyFee
-    this.sellFee = sellFee
+    this.buyFee = directionalCfg.buyFee
+    this.sellFee = directionalCfg.sellFee
+  }
+
+  // @ts-expect-error - Different schema type than base class, but serialize/deserialize handle it correctly
+  override serializationSchema = UniV3DirectionalFeesPool.schema
+
+  // @ts-expect-error - Different return type than base class, but serialize/deserialize handle it correctly
+  override getSerializableValues() {
+    return {
+      address: this.address,
+      token0: this.token0,
+      token1: this.token1,
+      buyFee: this.buyFee,
+      sellFee: this.sellFee,
+      reserve0: this.reserve0,
+      reserve1: this.reserve1,
+      nearestTick: this.nearestTick,
+      liquidity: this.liquidity,
+      sqrtPriceX96: this.sqrtPriceX96,
+      swapGasCostBuy: this.swapGasCostBuy,
+      swapGasCostSell: this.swapGasCostSell,
+      ticks: this.ticks,
+    } as InferConfigFromSchema<typeof univ3DirectionalFeesSchema>
+  }
+
+  serialize(ctx: SerializationContext) {
+    const schema = this.serializationSchema
+    const values = this.getSerializableValues()
+
+    ctx.stream.str16(ctx.liquidityProvider)
+    ctx.stream.uint8(schema.poolTypeIndex)
+
+    serializeFromPoolSchema(ctx, schema.fields, values)
+  }
+
+  static deserialize(ctx: DeserializationContext) {
+    const cfg = deserializeToPoolSchema(ctx, univ3DirectionalFeesSchema)
+    return new UniV3DirectionalFeesPool(cfg)
   }
 
   calcOutByIn(

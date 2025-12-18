@@ -9,7 +9,14 @@ import { PoolType, type RToken } from '../types'
  */
 export class PBERARPool extends BridgeUnlimited {
   constructor(stacker: Address, token0: RToken, token1: RToken) {
-    super(stacker, token0, token1, 0, routeGasEstimates.PBERA_DEPOSIT)
+    super({
+      address: stacker,
+      token0,
+      token1,
+      fee: 0,
+      swapGasCostBuy: routeGasEstimates.PBERA_DEPOSIT,
+      swapGasCostSell: routeGasEstimates.PBERA_DEPOSIT, // Default to same as buy
+    })
 
     this.reserve0 = -1n
     this.reserve1 = -1n
