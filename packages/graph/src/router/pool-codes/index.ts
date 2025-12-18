@@ -1,4 +1,3 @@
-export { BendPoolCode } from './BendPool'
 export { BentoBridgePoolCode } from './BentoBridge.js'
 export { BentoPoolCode } from './BentoPool.js'
 export { BeradromePoolCode } from './BeradromePool.js'
@@ -33,7 +32,6 @@ export {
   RelativeCapError,
 } from './honeyswap'
 export { IBeraPoolCode } from './IBeraPool'
-export { IzumiPoolCode } from './IzumiPool.js'
 export { KHypePoolCode } from './KHypePool'
 export { LHypePoolCode } from './LHypePool'
 export { MarginalPoolCode } from './MarginalPool.js'

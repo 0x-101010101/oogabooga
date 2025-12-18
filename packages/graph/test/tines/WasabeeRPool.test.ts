@@ -55,6 +55,7 @@ describe('Wasabee Rpool', () => {
       swapGasCostBuy: 0,
       swapGasCostSell: 0,
       stepGasCost: 0,
+      tick: 0,
     })
   })
 

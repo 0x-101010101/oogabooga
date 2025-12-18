@@ -52,7 +52,6 @@ import {
 } from './HyperbeatStableVault'
 import type { FactoryIBera } from './IBera'
 import { IBeraExtractor } from './IBera'
-import { type FactoryIzumi, IzumiExtractor, IzumiWatcher } from './Izumi'
 import { type FactoryKHype, KhypeExtractor } from './Khype'
 import { LHypeExtractor } from './Lhype/LHypeExtractor'
 import type { FactoryLHype } from './Lhype/types.ts'
@@ -94,8 +93,6 @@ export type ExtractorConfig = {
   factoriesBerp?: FactoryBerp[]
   factoriesAlgebra?: FactoryAlgebra[]
   factoryAlgebraDynamicfee?: FactoryAlgebraDymamicFee[]
-  factoriesIzumi?: FactoryIzumi[]
-  // tickHelperContractIzumi: Address
   poolsBeradrome?: FactoryBeradrome[]
   factoriesBex?: FactoryBex[]
   factoryHoneySwap?: FactoryHoneySwap
@@ -164,7 +161,6 @@ export class Extractor {
   extractorBrownFiV2?: BrownFiV2Extractor
   extractorAlg?: AlgebraExtractor
   extractorAlgebraDynamicfee?: AlgebraDymamicFeeExtractor
-  extractorIz?: IzumiExtractor
   extractorBeradrome?: BeradromeExtractor
   extractorBerp?: BerpExtractor
   extractorBex?: BexExtractor
@@ -333,16 +329,6 @@ export class Extractor {
         this.tokenManager,
       )
     }
-    if (args.factoriesIzumi && args.factoriesIzumi.length > 0)
-      this.extractorIz = new IzumiExtractor(
-        this.client,
-        // args.tickHelperContractIzumi,
-        args.factoriesIzumi,
-        args.cacheDir,
-        this.logFilter,
-        this.multiCallAggregator,
-        this.tokenManager,
-      )
 
     if (args.poolsBeradrome && args.poolsBeradrome.length > 0)
       this.extractorBeradrome = new BeradromeExtractor(
@@ -654,7 +640,6 @@ export class Extractor {
         this.extractorBrownFiV2?.start(),
         this.extractorAlg?.start(),
         this.extractorAlgebraDynamicfee?.start(),
-        this.extractorIz?.start(),
         this.extractorBeradrome?.start(),
         this.extractorBex?.start(),
         this.extractorBerp?.start(),
@@ -849,15 +834,6 @@ export class Extractor {
             baseUnique,
             addUnique,
           ).fetching,
-        )
-      }
-      if (this.extractorIz) {
-        fetching = fetching.concat(
-          this.extractorIz.getWatchersForTokens(baseUnique).fetching,
-        )
-        fetching = fetching.concat(
-          this.extractorIz.getWatchersBetweenTokenSets(baseUnique, addUnique)
-            .fetching,
         )
       }
       if (this.extractorBeradrome) {
@@ -1059,17 +1035,6 @@ export class Extractor {
       if (this.extractorAlgebraDynamicfee) {
         const { prefetched, fetching } =
           this.extractorAlgebraDynamicfee.getWatchersBetweenTokenSets(
-            tokens1Unique,
-            tokens2Unique,
-          )
-        prefetchedAll = prefetchedAll.concat(
-          prefetched.map((w) => w.getPoolCode()),
-        )
-        fetchingAll = fetchingAll.concat(fetching)
-      }
-      if (this.extractorIz) {
-        const { prefetched, fetching } =
-          this.extractorIz.getWatchersBetweenTokenSets(
             tokens1Unique,
             tokens2Unique,
           )
@@ -1287,7 +1252,6 @@ export class Extractor {
               // Extract watchers
               if (value === undefined) return undefined
               if (value instanceof PoolCode) return value
-              if (value instanceof IzumiWatcher) return value.getPoolCode()
               if (value instanceof UniV3PoolWatcher) return value.getPoolCode()
               if (value instanceof AlgebraPoolWatcher)
                 return value.getPoolCode()
@@ -1339,9 +1303,6 @@ export class Extractor {
       : []
     const poolsAlgebraDynamicfee = this.extractorAlgebraDynamicfee
       ? this.extractorAlgebraDynamicfee.getCurrentPoolCodes()
-      : []
-    const poolsIz = this.extractorIz
-      ? this.extractorIz.getCurrentPoolCodes()
       : []
     const poolsBeradrome = this.extractorBeradrome
       ? this.extractorBeradrome.getCurrentPoolCodes()
@@ -1406,7 +1367,6 @@ export class Extractor {
       .concat(pools3)
       .concat(poolsAlg)
       .concat(poolsAlgebraDynamicfee)
-      .concat(poolsIz)
       .concat(poolsBeradrome)
       .concat(poolsBex)
       .concat(poolsBerp)
@@ -1452,7 +1412,6 @@ export class Extractor {
     const poolsAlg = this.extractorAlg?.getUpdatedPoolCodes() ?? []
     const poolsAlgebraDynamicfee =
       this.extractorAlgebraDynamicfee?.getUpdatedPoolCodes() ?? []
-    // TODO: add updated pool codes for Izumi
     // TODO: add updated pool codes for Beradrome
     // TODO: addd updated pool codes for Bex
     // TODO: add updated pool codes for Berp
@@ -1493,7 +1452,6 @@ export class Extractor {
       !this.extractorAlgebraDynamicfee.isStarted()
     )
       return false
-    if (this.extractorIz && !this.extractorIz.isStarted()) return false
     if (this.extractorBeradrome && !this.extractorBeradrome.isStarted())
       return false
     if (this.extractorBex && !this.extractorBex.isStarted) return false

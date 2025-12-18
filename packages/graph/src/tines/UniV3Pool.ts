@@ -23,7 +23,7 @@ const univ3Schema = createPoolSchema({
   address: { type: 'address' },
   token0: { type: 'token' },
   token1: { type: 'token' },
-  fee: { type: 'uint24_univ2' },
+  fee: { type: 'uint24_fee_bps' },
   reserve0: { type: 'bigUInt' },
   reserve1: { type: 'bigUInt' },
   nearestTick: { type: 'int24' },
@@ -42,11 +42,10 @@ const univ3Schema = createPoolSchema({
       },
     },
   },
+  tick: { type: 'int24' }, // Required in schema, defaults to 0 when not needed
 } as const)
 
-export type UniV3PoolConfig = InferConfigFromSchema<typeof univ3Schema> & {
-  tick?: number
-}
+export type UniV3PoolConfig = InferConfigFromSchema<typeof univ3Schema>
 
 const c01 = BigInt('0xfffcb933bd6fad37aa2d162d1a594001')
 const c02 = BigInt('0x100000000000000000000000000000000')
@@ -153,12 +152,10 @@ export class UniV3Pool extends RPool {
 
       this.liquidity = cfg.liquidity
       this.sqrtPriceX96 = cfg.sqrtPriceX96
-      // Match old behavior: if tick is provided, calculate nearestTick from it
-      // Otherwise use the provided nearestTick (for deserialization)
+      // Match old behavior: if tick is non-zero, calculate nearestTick from it
+      // Otherwise use the provided nearestTick (for deserialization where tick=0)
       this.nearestTick =
-        cfg.tick !== undefined
-          ? this._findTickForPrice(cfg.tick)
-          : cfg.nearestTick
+        cfg.tick !== 0 ? this._findTickForPrice(cfg.tick) : cfg.nearestTick
     } else {
       // for deserialization
       this.liquidity = undefined as unknown as bigint
@@ -169,7 +166,7 @@ export class UniV3Pool extends RPool {
 
   serializationSchema = UniV3Pool.schema as typeof UniV3Pool.schema
 
-  getSerializableValues() {
+  getSerializableValues(): InferConfigFromSchema<typeof univ3Schema> {
     return {
       address: this.address,
       token0: this.token0,
@@ -184,7 +181,8 @@ export class UniV3Pool extends RPool {
       swapGasCostSell: this.swapGasCostSell,
       stepGasCost: this.stepGasCost,
       ticks: this.ticks,
-    } as InferConfigFromSchema<typeof univ3Schema>
+      tick: this.cfg.tick, // Include tick in serialization
+    }
   }
 
   serialize(ctx: SerializationContext) {
@@ -220,6 +218,7 @@ export class UniV3Pool extends RPool {
     this.cfg.liquidity = liquidity
     this.cfg.sqrtPriceX96 = sqrtPriceX96
     this.cfg.nearestTick = this.nearestTick
+    this.cfg.tick = tick
   }
 
   override poolType(): PoolType {
@@ -499,8 +498,8 @@ const univ3DirectionalFeesSchema = createPoolSchema({
   address: { type: 'address' },
   token0: { type: 'token' },
   token1: { type: 'token' },
-  buyFee: { type: 'uint24_univ2' },
-  sellFee: { type: 'uint24_univ2' },
+  buyFee: { type: 'uint24_fee_bps' },
+  sellFee: { type: 'uint24_fee_bps' },
   reserve0: { type: 'bigUInt' },
   reserve1: { type: 'bigUInt' },
   nearestTick: { type: 'int24' },
@@ -518,13 +517,12 @@ const univ3DirectionalFeesSchema = createPoolSchema({
       },
     },
   },
+  tick: { type: 'int24' }, // Required in schema, defaults to 0 when not needed
 } as const)
 
 export type UniV3DirectionalFeesPoolConfig = InferConfigFromSchema<
   typeof univ3DirectionalFeesSchema
-> & {
-  tick?: number
-}
+>
 
 export class UniV3DirectionalFeesPool extends UniV3Pool {
   static readonly schema = {
@@ -550,7 +548,7 @@ export class UniV3DirectionalFeesPool extends UniV3Pool {
       swapGasCostSell: directionalCfg.swapGasCostSell,
       stepGasCost: STEP_GAS_CONSUMPTION,
       ticks: directionalCfg.ticks,
-      tick: directionalCfg.tick,
+      tick: directionalCfg.tick ?? 0,
     })
 
     this.buyFee = directionalCfg.buyFee
@@ -561,7 +559,9 @@ export class UniV3DirectionalFeesPool extends UniV3Pool {
   override serializationSchema = UniV3DirectionalFeesPool.schema
 
   // @ts-expect-error - Different return type than base class, but serialize/deserialize handle it correctly
-  override getSerializableValues() {
+  override getSerializableValues(): InferConfigFromSchema<
+    typeof univ3DirectionalFeesSchema
+  > {
     return {
       address: this.address,
       token0: this.token0,
@@ -576,7 +576,8 @@ export class UniV3DirectionalFeesPool extends UniV3Pool {
       swapGasCostBuy: this.swapGasCostBuy,
       swapGasCostSell: this.swapGasCostSell,
       ticks: this.ticks,
-    } as InferConfigFromSchema<typeof univ3DirectionalFeesSchema>
+      tick: this.directionalCfg.tick, // Include tick in serialization
+    }
   }
 
   serialize(ctx: SerializationContext) {

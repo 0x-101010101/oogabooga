@@ -42,6 +42,7 @@ describe('UniV3Pool Serialization', () => {
       swapGasCostBuy: 100000,
       swapGasCostSell: 100000,
       stepGasCost: 31000,
+      tick: 0,
     })
 
     const result = testPoolSerializationRoundTrip(pool, UniV3Pool)
@@ -77,6 +78,7 @@ describe('UniV3Pool Serialization', () => {
       swapGasCostBuy: 50000,
       swapGasCostSell: 50000,
       stepGasCost: 20000,
+      tick: 0,
     })
 
     const result = testPoolSerializationRoundTrip(pool, UniV3Pool)
@@ -121,6 +123,7 @@ describe('UniV3Pool Serialization', () => {
       swapGasCostBuy: 200000,
       swapGasCostSell: 200000,
       stepGasCost: 50000,
+      tick: 0,
     })
 
     const result = testPoolSerializationRoundTrip(pool, UniV3Pool)
@@ -162,6 +165,7 @@ describe('UniV3Pool Serialization', () => {
       swapGasCostBuy: 100000,
       swapGasCostSell: 100000,
       stepGasCost: 31000,
+      tick: 0,
     })
 
     const result = testPoolSerializationRoundTrip(pool, UniV3Pool)

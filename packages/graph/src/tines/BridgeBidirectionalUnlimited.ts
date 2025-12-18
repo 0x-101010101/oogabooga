@@ -19,7 +19,7 @@ const bridgeUnlimitedSchema = createPoolSchema({
   address: { type: 'address' },
   token0: { type: 'token' },
   token1: { type: 'token' },
-  fee: { type: 'uint24_univ2' },
+  fee: { type: 'uint24_fee_bps' },
   swapGasCostBuy: { type: 'uint24' },
   swapGasCostSell: { type: 'uint24' },
 } as const)

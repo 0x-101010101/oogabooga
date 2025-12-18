@@ -13,7 +13,6 @@ export const LIQUIDITY_PROVIDERS_BY_CHAIN = {
     Grizzly: 'Grizzly',
     Wasabee: 'Wasabee',
     Bulla: 'Bulla',
-    Izumi: 'Izumi',
     Beradrome: 'Beradrome',
     Bex: 'Bex',
     Berps: 'Berps',
