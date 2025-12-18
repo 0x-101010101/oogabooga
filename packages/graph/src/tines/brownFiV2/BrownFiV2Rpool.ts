@@ -1,8 +1,6 @@
 import type { Address, Hex } from 'viem'
-import { hexToBytes } from 'viem'
 import type { BrownFiV2ChainId } from '../../config/brownFiV2.js'
 import LowLiquidityError from '../../error/LowLiquidityError.js'
-import { SplitByteStream } from '../../router/ByteStreamSplitter.js'
 import { routeGasEstimates } from '../../router/index.js'
 import { PoolTypeIndex } from '../../router/PoolTypeIndex.js'
 import {
@@ -35,11 +33,7 @@ const brownFiV2Schema = createPoolSchema({
   kappa: { type: 'bigUInt' },
   lambda: { type: 'bigUInt' },
   rawFee: { type: 'uint24' },
-  updateFeeDataChunks: {
-    type: 'array',
-    elementType: { type: 'bytes32' },
-  },
-  updateFeeDataOriginalLength: { type: 'uint24' },
+  updateFeeData: { type: 'hexChunked' },
 } as const)
 
 export class BrownFiV2RPool extends RPool {
@@ -61,14 +55,7 @@ export class BrownFiV2RPool extends RPool {
   lambda: bigint
   rawFee: bigint
 
-  constructor(
-    public cfg: Omit<
-      InferConfigFromSchema<typeof brownFiV2Schema>,
-      'updateFeeDataChunks' | 'updateFeeDataOriginalLength'
-    > & {
-      updateFeeData: Hex
-    },
-  ) {
+  constructor(public cfg: InferConfigFromSchema<typeof brownFiV2Schema>) {
     super(
       cfg.address,
       cfg.token0,
@@ -93,17 +80,6 @@ export class BrownFiV2RPool extends RPool {
   readonly serializationSchema = BrownFiV2RPool.schema
 
   getSerializableValues(): InferConfigFromSchema<typeof brownFiV2Schema> {
-    const [chunks, originalLength] = SplitByteStream.splitBytes(
-      this.updateFeeData,
-    )
-    // Convert Uint8Array chunks to Hex for bytes32 serialization
-    const hexChunks = chunks.map(
-      (chunk) =>
-        `0x${Array.from(chunk)
-          .map((b) => b.toString(16).padStart(2, '0'))
-          .join('')}` as Hex,
-    )
-
     return {
       address: this.address,
       token0: this.token0,
@@ -117,8 +93,7 @@ export class BrownFiV2RPool extends RPool {
       kappa: this.kappa,
       lambda: this.lambda,
       rawFee: Number(this.rawFee),
-      updateFeeDataChunks: hexChunks,
-      updateFeeDataOriginalLength: originalLength,
+      updateFeeData: this.updateFeeData,
     }
   }
 
@@ -134,27 +109,7 @@ export class BrownFiV2RPool extends RPool {
 
   static deserialize(ctx: DeserializationContext): BrownFiV2RPool {
     const cfg = deserializeToPoolSchema(ctx, brownFiV2Schema)
-
-    // Reconstruct updateFeeData from chunks array
-    const chunks = cfg.updateFeeDataChunks.map((hexChunk) =>
-      hexToBytes(hexChunk),
-    )
-    const updateFeeData = SplitByteStream.joinBytesHex(
-      chunks,
-      cfg.updateFeeDataOriginalLength,
-    )
-
-    // Remove the serialization-only fields from cfg
-    const {
-      updateFeeDataChunks: _chunks,
-      updateFeeDataOriginalLength: _length,
-      ...poolCfg
-    } = cfg
-
-    return new BrownFiV2RPool({
-      ...poolCfg,
-      updateFeeData,
-    })
+    return new BrownFiV2RPool(cfg)
   }
 
   override updateReserves(res0: bigint, res1: bigint) {

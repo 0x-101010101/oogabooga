@@ -55,6 +55,40 @@ export type BinaryTypeName =
   | 'object'
 
 /**
+ * Recursively validates that a FieldDef uses only valid BinaryTypeName values
+ * This ensures type safety in nested schemas (arrays and objects)
+ */
+export type ValidatedFieldDef<T extends FieldDef> = T extends {
+  type: 'array'
+  elementType: infer ElementType
+}
+  ? ElementType extends FieldDef
+    ? {
+        readonly type: 'array'
+        readonly elementType: ValidatedFieldDef<ElementType>
+      }
+    : never
+  : T extends { type: 'object'; schema: infer ObjectSchema }
+    ? ObjectSchema extends SchemaDef
+      ? {
+          readonly type: 'object'
+          readonly schema: ValidatedSchemaDef<ObjectSchema>
+        }
+      : never
+    : T extends { type: infer Type }
+      ? Type extends PrimitiveRegistryTypeName | CustomRegistryTypeName
+        ? T
+        : never
+      : never
+
+/**
+ * Recursively validates that a SchemaDef uses only valid FieldDef values
+ */
+export type ValidatedSchemaDef<T extends SchemaDef> = {
+  readonly [K in keyof T]: ValidatedFieldDef<T[K]>
+}
+
+/**
  * Field definition for object-based schema
  * Each field is: { type: BinaryTypeName } or nested types for arrays/objects
  */

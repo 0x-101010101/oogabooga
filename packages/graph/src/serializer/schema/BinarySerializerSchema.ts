@@ -1,4 +1,6 @@
 import type { Address, Hex } from 'viem'
+import { bytesToHex, hexToBytes } from 'viem'
+import { SplitByteStream } from '../../router/ByteStreamSplitter'
 import type { RToken } from '../../tines/types'
 import type { BinReadStream, BinWriteStream } from '../BinarySerialization'
 import type { ContextSerializerMethods } from '../types'
@@ -77,6 +79,27 @@ export const CUSTOM_BINARY_DATA_TYPE_REGISTRY = {
       return ctx.stream.token(ctx.tokensArray)
     },
   } as ContextSerializerMethods<RToken>,
+  hexChunked: {
+    write: (ctx, value, _field, _writeField) => {
+      const hexValue = value as Hex
+      const [chunks, originalLength] = SplitByteStream.splitBytes(hexValue)
+      ctx.stream.uint24(chunks.length)
+      ctx.stream.uint24(originalLength)
+      for (const chunk of chunks) {
+        ctx.stream.bytes32(bytesToHex(chunk))
+      }
+    },
+    read: (ctx, _field, _readField) => {
+      const chunksLength = ctx.stream.uint24()
+      const originalLength = ctx.stream.uint24()
+      const chunks: Uint8Array[] = []
+      for (let i = 0; i < chunksLength; i++) {
+        const hexChunk = ctx.stream.bytes32()
+        chunks.push(hexToBytes(hexChunk))
+      }
+      return SplitByteStream.joinBytesHex(chunks, originalLength)
+    },
+  } as ContextSerializerMethods<Hex>,
   array: {
     write: (ctx, value, field, writeField) => {
       if (!Array.isArray(value)) {
@@ -154,12 +177,9 @@ export type PrimitiveTypeMap = {
 }
 
 export type CustomTypeMap = {
-  [K in Exclude<CustomRegistryTypeName, 'array' | 'object'>]: ReturnType<
+  [K in CustomRegistryTypeName]: ReturnType<
     (typeof CUSTOM_BINARY_DATA_TYPE_REGISTRY)[K]['read']
   >
-} & {
-  array: unknown[]
-  object: Record<string, unknown>
 }
 
 export type BinaryTypeToTSType = PrimitiveTypeMap & CustomTypeMap

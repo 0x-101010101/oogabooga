@@ -1,17 +1,13 @@
 import type {
-  BinaryTypeName,
   InferConfigFromSchema,
   SchemaDef,
+  ValidatedSchemaDef,
 } from './schema.types'
 
 export type { InferConfigFromSchema } from './schema.types'
 
 export function createPoolSchema<
-  const T extends SchemaDef & {
-    readonly [K in keyof T]: T[K] extends { type: BinaryTypeName }
-      ? T[K]
-      : never
-  },
+  const T extends SchemaDef & ValidatedSchemaDef<T>,
 >(schema: T): T {
   return schema
 }

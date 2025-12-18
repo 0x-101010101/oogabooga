@@ -211,13 +211,11 @@ export class UniV3Pool extends RPool {
     this.sqrtPriceX96 = sqrtPriceX96
     this.nearestTick = this._findTickForPrice(tick)
     // Update config for serialization (if cfg exists)
-    if ('cfg' in this && this.cfg) {
-      this.cfg.reserve0 = reserve0
-      this.cfg.reserve1 = reserve1
-      this.cfg.liquidity = liquidity
-      this.cfg.sqrtPriceX96 = sqrtPriceX96
-      this.cfg.nearestTick = this.nearestTick
-    }
+    this.cfg.reserve0 = reserve0
+    this.cfg.reserve1 = reserve1
+    this.cfg.liquidity = liquidity
+    this.cfg.sqrtPriceX96 = sqrtPriceX96
+    this.cfg.nearestTick = this.nearestTick
   }
 
   override poolType(): PoolType {
@@ -588,11 +586,7 @@ export class UniV3DirectionalFeesPool extends UniV3Pool {
   }
 
   static deserialize(ctx: DeserializationContext) {
-    const cfg = deserializeToPoolSchema(
-      ctx,
-      univ3DirectionalFeesSchema,
-    ) as UniV3DirectionalFeesPoolConfig
-
+    const cfg = deserializeToPoolSchema(ctx, univ3DirectionalFeesSchema)
     return new UniV3DirectionalFeesPool(cfg)
   }
 
