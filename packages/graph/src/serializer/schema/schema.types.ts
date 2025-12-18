@@ -45,19 +45,12 @@ export type SerializerTypeName =
   | 'array'
   | 'object'
 
-/**
- * Binary type name - union of all registry type names
- */
 export type BinaryTypeName =
   | PrimitiveRegistryTypeName
   | CustomRegistryTypeName
   | 'array'
   | 'object'
 
-/**
- * Recursively validates that a FieldDef uses only valid BinaryTypeName values
- * This ensures type safety in nested schemas (arrays and objects)
- */
 export type ValidatedFieldDef<T extends FieldDef> = T extends {
   type: 'array'
   elementType: infer ElementType
@@ -81,37 +74,21 @@ export type ValidatedFieldDef<T extends FieldDef> = T extends {
         : never
       : never
 
-/**
- * Recursively validates that a SchemaDef uses only valid FieldDef values
- * This type is structurally compatible with SchemaDef but ensures type safety
- * The intersection with SchemaDef ensures assignability
- */
 export type ValidatedSchemaDef<T extends SchemaDef> = {
   readonly [K in keyof T]: ValidatedFieldDef<T[K]>
 } & {
   readonly [K in string]: FieldDef
 }
 
-/**
- * Field definition for object-based schema
- * Each field is: { type: BinaryTypeName } or nested types for arrays/objects
- */
 export type FieldDef =
   | { readonly type: PrimitiveRegistryTypeName | CustomRegistryTypeName }
   | { readonly type: 'array'; readonly elementType: FieldDef }
   | { readonly type: 'object'; readonly schema: SchemaDef }
 
-/**
- * Schema definition: object where keys are field names and values are FieldDef
- * Example: { address: { type: 'address' }, fee: { type: 'uint24' } }
- */
 export type SchemaDef = {
   readonly [K in string]: FieldDef
 }
 
-/**
- * Legacy array-based field definition (kept for backward compatibility during migration)
- */
 export type LegacyFieldDef = {
   readonly name: string
   readonly type: BinaryTypeName
@@ -150,10 +127,6 @@ export type FieldWithValue =
   | { type: 'bytes32'; name: string; value: Hex }
   | { type: 'token'; name: string; value: RToken }
 
-/**
- * Infers the TypeScript type from a field definition
- * Uses BinaryTypeToTSType for direct mapping, with recursive support for arrays and objects
- */
 export type InferFieldType<T extends FieldDef> = T extends {
   type: 'array'
   elementType: infer ElementType
@@ -171,18 +144,10 @@ export type InferFieldType<T extends FieldDef> = T extends {
         : never
       : never
 
-/**
- * Infers the config object type from an object-based schema
- * Maps each schema key to its inferred TypeScript type
- * Properties are mutable (not readonly) to allow updates
- */
 export type InferConfigFromSchema<T extends SchemaDef> = {
   -readonly [K in keyof T]: InferFieldType<T[K]>
 }
 
-/**
- * Legacy: Infers config from array-based schema (for backward compatibility)
- */
 export type InferObjectFromFields<T extends readonly LegacyFieldDef[]> = {
   [K in T[number] as K['name']]: InferFieldType<{ type: K['type'] }>
 }

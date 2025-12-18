@@ -117,23 +117,10 @@ export class IzumiPool extends RPool {
     this.limitOrdersX = cfg.limitOrdersX
     this.limitOrdersY = cfg.limitOrdersY
 
-    if (cfg.address !== undefined) {
-      // if ((this.points[0] as CLTick).index > CL_MIN_POINT)
-      //   this.points.unshift({ index: CL_MIN_POINT, DLiquidity: ZERO })
-      // if ((this.points[this.points.length - 1] as CLTick).index < CL_MAX_POINT)
-      //   this.points.push({ index: CL_MAX_POINT, DLiquidity: ZERO })
-
-      this.liquidity = cfg.liquidity
-      this.liquidityX = cfg.liquidityX
-      this.sqrtPriceX96 = cfg.sqrtPriceX96
-      this.nearestPoint = cfg.nearestPoint ?? cfg.point ?? 0
-    } else {
-      // for deserialization
-      this.liquidity = undefined as unknown as bigint
-      this.liquidityX = undefined as unknown as bigint
-      this.sqrtPriceX96 = undefined as unknown as bigint
-      this.nearestPoint = 0
-    }
+    this.liquidity = cfg.liquidity
+    this.liquidityX = cfg.liquidityX
+    this.sqrtPriceX96 = cfg.sqrtPriceX96
+    this.nearestPoint = cfg.nearestPoint ?? cfg.point ?? 0
   }
 
   serializationSchema = IzumiPool.schema as typeof IzumiPool.schema
@@ -162,64 +149,10 @@ export class IzumiPool extends RPool {
     ctx.stream.uint8(schema.poolTypeIndex)
 
     serializeFromPoolSchema(ctx, schema.fields, values)
-
-    // Handle arrays manually
-    // points array
-    ctx.stream.uint24(this.points.length)
-    this.points.forEach((point) => {
-      ctx.stream.int24(point.index)
-      ctx.stream.bigInt(point.DLiquidity)
-    })
-
-    // limitOrdersX array
-    ctx.stream.uint24(this.limitOrdersX.length)
-    this.limitOrdersX.forEach((order) => {
-      ctx.stream.int24(order.index)
-      ctx.stream.bigInt(order.sellingToken)
-    })
-
-    // limitOrdersY array
-    ctx.stream.uint24(this.limitOrdersY.length)
-    this.limitOrdersY.forEach((order) => {
-      ctx.stream.int24(order.index)
-      ctx.stream.bigInt(order.sellingToken)
-    })
   }
 
   static deserialize(ctx: DeserializationContext) {
     const cfg = deserializeToPoolSchema(ctx, izumiSchema) as IzumiPoolConfig
-
-    // Handle arrays manually
-    // points array
-    const pointsLen = ctx.stream.uint24()
-    const points: CLTick[] = new Array(pointsLen)
-    for (let i = 0; i < pointsLen; ++i) {
-      const index = ctx.stream.int24()
-      const DLiquidity = ctx.stream.bigInt()
-      points[i] = { index, DLiquidity }
-    }
-    cfg.points = points
-
-    // limitOrdersX array
-    const limitOrdersXLen = ctx.stream.uint24()
-    const limitOrdersX: LimitOrder[] = new Array(limitOrdersXLen)
-    for (let i = 0; i < limitOrdersXLen; ++i) {
-      const index = ctx.stream.int24()
-      const sellingToken = ctx.stream.bigInt()
-      limitOrdersX[i] = { index, sellingToken }
-    }
-    cfg.limitOrdersX = limitOrdersX
-
-    // limitOrdersY array
-    const limitOrdersYLen = ctx.stream.uint24()
-    const limitOrdersY: LimitOrder[] = new Array(limitOrdersYLen)
-    for (let i = 0; i < limitOrdersYLen; ++i) {
-      const index = ctx.stream.int24()
-      const sellingToken = ctx.stream.bigInt()
-      limitOrdersY[i] = { index, sellingToken }
-    }
-    cfg.limitOrdersY = limitOrdersY
-
     return new IzumiPool(cfg)
   }
 
