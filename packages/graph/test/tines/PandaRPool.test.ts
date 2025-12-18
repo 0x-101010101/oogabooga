@@ -8,37 +8,30 @@ describe('PandaRPool', () => {
 
   beforeEach(() => {
     // Block number: 7920603
-    pool = new PandaRPool(
-      '0x6C3A6d84699124AcC5166240E0d69F51C31c4Ec7',
-      {
+    pool = new PandaRPool({
+      address: '0x6C3A6d84699124AcC5166240E0d69F51C31c4Ec7',
+      token0: {
         address: '0x0E4aaF1351de4c0264C5c7056Ef3777b41BD8e03',
         decimals: 18,
-        name: 'honey',
+        name: 'HONEY',
         symbol: 'HONEY',
       },
-      {
+      token1: {
         address: '0x6C3A6d84699124AcC5166240E0d69F51C31c4Ec7',
         decimals: 18,
         name: 'BEK',
         symbol: 'BEK',
       },
-      2752110912675373607312n,
-      371732271198966820730225995n,
-      // buyFee
-      0,
-      // sellFee
-      0.02,
-      // liquidity
-      1989078349454595459578094802252350194247962n,
-      // sqrtPa
-      1870828693386970n,
-      // sqrtPb
-      8306623862918074n,
-      // minTradeSize
-      100000000000000000n,
-      // totalRaise
-      12801300833238786711311n,
-    )
+      reserve0: 2752110912675373607312n,
+      reserve1: 371732271198966820730225995n,
+      buyFee: 0,
+      sellFee: 0.02,
+      liquidity: 1989078349454595459578094802252350194247962n,
+      sqrtPa: 1870828693386970n,
+      sqrtPb: 8306623862918074n,
+      minTradeSize: 100000000000000000n,
+      totalRaise: 12801300833238786711311n,
+    })
   })
 
   it('should calcOutByIn HONEY -> BEK', () => {
