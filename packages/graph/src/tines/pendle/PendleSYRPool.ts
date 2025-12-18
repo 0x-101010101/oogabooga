@@ -9,14 +9,14 @@ import { PoolType, type RToken } from '../types'
 export class PendleSYRPool extends BridgeUnlimited {
   // Address is the factory, and is the same for all pools
   constructor(token0: RToken, token1: RToken) {
-    super(
-      token1.address as Address,
+    super({
+      address: token1.address as Address,
       token0,
       token1,
-      0,
-      routeGasEstimates.PENDLE_SY_DEPOSIT,
-      routeGasEstimates.PENDLE_SY_REDEEM,
-    )
+      fee: 0,
+      swapGasCostBuy: routeGasEstimates.PENDLE_SY_DEPOSIT,
+      swapGasCostSell: routeGasEstimates.PENDLE_SY_REDEEM,
+    })
     // PY can mint infinite amount, supply between 0 and 1 are the same
     this.reserve0 = -1n
     this.reserve1 = -1n

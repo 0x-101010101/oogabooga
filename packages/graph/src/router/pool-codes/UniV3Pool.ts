@@ -56,14 +56,49 @@ export class UniV3PoolCode extends PoolCode<
   }
 }
 
-export class UniV3DirectionalFeesPoolCode extends UniV3PoolCode {
+export class UniV3DirectionalFeesPoolCode extends PoolCode<
+  UniV3DirectionalFeesPool,
+  Exclude<ChainId, typeof ChainId.BERACHAIN_BEPOLIA>
+> {
   constructor(
     pool: UniV3DirectionalFeesPool,
     liquidityProvider: ChainLiquidityProviders<
       Exclude<ChainId, typeof ChainId.BERACHAIN_BEPOLIA>
     >,
   ) {
-    super(pool, liquidityProvider)
-    this.poolName = `${liquidityProvider} ${(pool?.buyFee || 0) * 100} | ${(pool?.sellFee || 0) * 100}%`
+    super(
+      pool,
+      liquidityProvider,
+      `${liquidityProvider} ${(pool?.buyFee || 0) * 100} | ${(pool?.sellFee || 0) * 100}%`,
+    )
+  }
+
+  override getStartPoint(): string {
+    return PoolCode.RouteProcessorAddress
+  }
+
+  // eslint-disable-next-line unused-imports/no-unused-vars, no-unused-vars, @typescript-eslint/no-unused-vars
+  getSwapCodeForRouteProcessor(): string {
+    return 'unsupported'
+  }
+
+  override getSwapCodeForRouteProcessor2(
+    leg: RouteLeg,
+    _route: MultiRoute,
+    to: string,
+  ): string {
+    const code = new HEXer()
+      .uint8(1) // uniV3 pool
+      .address(this.pool.address)
+      .bool(leg.tokenFrom.address === this.pool.token0.address)
+      .address(to)
+      .uint8(
+        this.liquidityProvider === 'UpHeavalV3' ||
+          this.liquidityProvider === 'PancakeSwapV3'
+          ? 1
+          : 0,
+      )
+      .toString()
+    return code
   }
 }
