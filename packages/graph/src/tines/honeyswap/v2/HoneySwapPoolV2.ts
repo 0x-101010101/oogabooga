@@ -1,23 +1,86 @@
 import { type Address, getAddress, isAddressEqual } from 'viem'
-import LowLiquidityError from '../../../error/LowLiquidityError'
+import LowLiquidityError from '../../../error/LowLiquidityError.js'
+import { routeGasEstimates } from '../../../router/gas-helpers/gas-helper-config.js'
 import {
   BasketModeError,
   GlobalCapError,
   RelativeCapError,
-} from '../../../router'
-import { routeGasEstimates } from '../../../router/gas-helpers/gas-helper-config'
-import { InsufficientAssetsErrorError } from '../../../router/pool-codes/honeyswap'
-import { RPool } from '../../RPool'
-import { PoolType, type RToken } from '../../types'
+} from '../../../router/index.js'
+import { PoolTypeIndex } from '../../../router/PoolTypeIndex.js'
+import { InsufficientAssetsErrorError } from '../../../router/pool-codes/honeyswap/index.js'
+import {
+  deserializeToPoolSchema,
+  serializeFromPoolSchema,
+} from '../../../serializer/SerialisationHelpers.js'
+import {
+  createPoolSchema,
+  type InferConfigFromSchema,
+} from '../../../serializer/schema/PoolSchemaBuilder.js'
+import type {
+  DeserializationContext,
+  SerializationContext,
+} from '../../../serializer/types.js'
+import { RPool } from '../../RPool.js'
+import { PoolType } from '../../types.js'
 
 export enum RateType {
   MINT = 'MINT',
   REDEEM = 'REDEEM',
 }
+
+export type AssetRelativeCap = {
+  relativeCap: bigint
+  refCollateral: Address
+  balance: bigint
+  refBalance: bigint
+}
+
+const honeySwapV2Schema = createPoolSchema({
+  address: { type: 'address' },
+  token0: { type: 'token' },
+  token1: { type: 'token' },
+  mintFee: { type: 'uint24_fee_bps' },
+  redeemFee: { type: 'uint24_fee_bps' },
+  reserve0: { type: 'bigUInt' },
+  isBasketModeMint: { type: 'uint8' },
+  isBasketModeRedeem: { type: 'uint8' },
+  cappedGlobalMint: { type: 'uint8' },
+  cappedGlobalRedeem: { type: 'uint8' },
+  cappedRelative: { type: 'uint8' },
+  totalShares: { type: 'bigUInt' },
+  totalAssets: { type: 'bigUInt' },
+  vaultShares: { type: 'bigUInt' },
+  vaultTotalAssets: { type: 'bigUInt' },
+  polFeeCollectorFeeRate: { type: 'bigUInt' },
+  collectedAssetFeesShares: { type: 'bigUInt' },
+  assetRelativeCaps: {
+    type: 'array',
+    elementType: {
+      type: 'object',
+      schema: {
+        key: { type: 'str16' },
+        relativeCap: { type: 'bigInt' },
+        refCollateral: { type: 'address' },
+        balance: { type: 'bigInt' },
+        refBalance: { type: 'bigInt' },
+      },
+    },
+  },
+} as const)
+
+export type HoneySwapRPoolV2Config = InferConfigFromSchema<
+  typeof honeySwapV2Schema
+>
+
 /**
  * Token0 is the asset, token1 is the honey
  */
 export class HoneySwapRPoolV2 extends RPool {
+  static readonly schema = {
+    poolTypeIndex: PoolTypeIndex.HoneySwapV2,
+    fields: honeySwapV2Schema,
+  }
+
   public ONE = 1000000000000000000n
   public isBasketModeMint: boolean
   public isBasketModeRedeem: boolean
@@ -30,72 +93,94 @@ export class HoneySwapRPoolV2 extends RPool {
   public vaultTotalAssets: bigint
   public collectedAssetFeesShares: bigint
   public polFeeCollectorFeeRate: bigint
-  public assetRelativeCaps: Record<
-    string,
-    {
-      relativeCap: bigint
-      refCollateral: Address
-      balance: bigint
-      refBalance: bigint
-    }
-  > = {}
+  public assetRelativeCaps: Record<string, AssetRelativeCap> = {}
 
   public mintFee: number
   public redeemFee: number
 
-  constructor(
-    address: Address,
-    token0: RToken,
-    token1: RToken,
-    mintFee: number,
-    redeemFee: number,
-    reserve0: bigint,
-    isBasketModeMint: boolean,
-    isBasketModeRedeem: boolean,
-    cappedGlobalMint: boolean,
-    cappedGlobalRedeem: boolean,
-    cappedRelative: boolean,
-    totalShares: bigint,
-    totalAssets: bigint,
-    vaultShares: bigint,
-    vaultTotalAssets: bigint,
-    polFeeCollectorFeeRate: bigint,
-    collectedAssetFeesShares: bigint,
-    assetRelativeCaps: Record<
-      string,
-      {
-        relativeCap: bigint
-        refCollateral: Address
-        balance: bigint
-        refBalance: bigint
-      }
-    >,
-  ) {
+  constructor(public cfg: HoneySwapRPoolV2Config) {
     super(
-      address,
-      token0,
-      token1,
+      cfg.address,
+      cfg.token0,
+      cfg.token1,
       0,
-      reserve0,
-      reserve0,
+      cfg.reserve0,
+      cfg.reserve0,
       0,
       routeGasEstimates.HONEY_V2_MINT,
       routeGasEstimates.HONEY_V2_REDEEM,
     )
-    this.isBasketModeMint = isBasketModeMint
-    this.isBasketModeRedeem = isBasketModeRedeem
-    this.cappedGlobalMint = cappedGlobalMint
-    this.cappedGlobalRedeem = cappedGlobalRedeem
-    this.cappedRelative = cappedRelative
-    this.polFeeCollectorFeeRate = polFeeCollectorFeeRate
-    this.mintFee = mintFee
-    this.redeemFee = redeemFee
-    this.assetRelativeCaps = assetRelativeCaps
-    this.totalShares = totalShares
-    this.vaultTotalAssets = vaultTotalAssets
-    this.totalAssets = totalAssets
-    this.vaultShares = vaultShares
-    this.collectedAssetFeesShares = collectedAssetFeesShares
+    this.isBasketModeMint = cfg.isBasketModeMint === 1
+    this.isBasketModeRedeem = cfg.isBasketModeRedeem === 1
+    this.cappedGlobalMint = cfg.cappedGlobalMint === 1
+    this.cappedGlobalRedeem = cfg.cappedGlobalRedeem === 1
+    this.cappedRelative = cfg.cappedRelative === 1
+    this.polFeeCollectorFeeRate = cfg.polFeeCollectorFeeRate
+    this.mintFee = cfg.mintFee
+    this.redeemFee = cfg.redeemFee
+    // Convert array to Record for internal use
+    this.assetRelativeCaps = {}
+    for (const cap of cfg.assetRelativeCaps) {
+      this.assetRelativeCaps[cap.key] = {
+        relativeCap: cap.relativeCap,
+        refCollateral: cap.refCollateral,
+        balance: cap.balance,
+        refBalance: cap.refBalance,
+      }
+    }
+    this.totalShares = cfg.totalShares
+    this.vaultTotalAssets = cfg.vaultTotalAssets
+    this.totalAssets = cfg.totalAssets
+    this.vaultShares = cfg.vaultShares
+    this.collectedAssetFeesShares = cfg.collectedAssetFeesShares
+  }
+
+  readonly serializationSchema = HoneySwapRPoolV2.schema
+
+  getSerializableValues(): InferConfigFromSchema<typeof honeySwapV2Schema> {
+    return {
+      address: this.address,
+      token0: this.token0,
+      token1: this.token1,
+      mintFee: this.mintFee,
+      redeemFee: this.redeemFee,
+      reserve0: this.reserve0,
+      isBasketModeMint: this.isBasketModeMint ? 1 : 0,
+      isBasketModeRedeem: this.isBasketModeRedeem ? 1 : 0,
+      cappedGlobalMint: this.cappedGlobalMint ? 1 : 0,
+      cappedGlobalRedeem: this.cappedGlobalRedeem ? 1 : 0,
+      cappedRelative: this.cappedRelative ? 1 : 0,
+      totalShares: this.totalShares,
+      totalAssets: this.totalAssets,
+      vaultShares: this.vaultShares,
+      vaultTotalAssets: this.vaultTotalAssets,
+      polFeeCollectorFeeRate: this.polFeeCollectorFeeRate,
+      collectedAssetFeesShares: this.collectedAssetFeesShares,
+      assetRelativeCaps: Object.entries(this.assetRelativeCaps).map(
+        ([key, cap]) => ({
+          key,
+          relativeCap: cap.relativeCap,
+          refCollateral: cap.refCollateral,
+          balance: cap.balance,
+          refBalance: cap.refBalance,
+        }),
+      ),
+    }
+  }
+
+  serialize(ctx: SerializationContext) {
+    const schema = this.serializationSchema
+    const values = this.getSerializableValues()
+
+    ctx.stream.str16(ctx.liquidityProvider)
+    ctx.stream.uint8(schema.poolTypeIndex)
+
+    serializeFromPoolSchema(ctx, schema.fields, values)
+  }
+
+  static deserialize(ctx: DeserializationContext) {
+    const cfg = deserializeToPoolSchema(ctx, honeySwapV2Schema)
+    return new HoneySwapRPoolV2(cfg)
   }
 
   public toRateFromParsed(parsed: number): bigint {
@@ -109,6 +194,7 @@ export class HoneySwapRPoolV2 extends RPool {
   updateAssetReserves(assetReserve: bigint): void {
     this.reserve0 = assetReserve
     this.reserve1 = assetReserve
+    this.cfg.reserve0 = assetReserve
   }
 
   addAssetReserves(assetReserveDelta: bigint): boolean {

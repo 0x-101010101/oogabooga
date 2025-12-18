@@ -10,7 +10,6 @@ export enum PoolTypeIndex {
   BalancerV2ComposableStable = 94,
   BalancerV2Weighted = 92,
   BalancerV2Fx = 93,
-  HoneySwap = 11,
   Berp = 12,
   Marginal = 14,
   WeBera = 15,

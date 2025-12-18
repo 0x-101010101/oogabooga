@@ -1020,26 +1020,35 @@ export class HoneySwapExtractorV2 {
 
   getPoolCode(state: HoneySwapV2State): HoneySwapPoolCodeV2 {
     const pool = state.poolCode
-    const pc = new HoneySwapRPoolV2(
-      this.factory.honeyFactory,
-      pool.token0,
-      pool.token1,
-      pool.mintFee,
-      pool.redeemFee,
-      pool.reserve0,
-      pool.isBasketModeMint,
-      pool.isBasketModeRedeem,
-      pool.cappedGlobalMint,
-      pool.cappedGlobalRedeem,
-      pool.cappedRelative,
-      pool.totalShares,
-      pool.totalAssets,
-      pool.vaultShares,
-      pool.vaultTotalAssets,
-      pool.polFeeCollectorFeeRate,
-      pool.collectedAssetFeesShares,
-      this.assetRelativeCaps,
-    )
+    const pc = new HoneySwapRPoolV2({
+      address: this.factory.honeyFactory,
+      token0: pool.token0,
+      token1: pool.token1,
+      mintFee: pool.mintFee,
+      redeemFee: pool.redeemFee,
+      reserve0: pool.reserve0,
+      isBasketModeMint: pool.isBasketModeMint ? 1 : 0,
+      isBasketModeRedeem: pool.isBasketModeRedeem ? 1 : 0,
+      cappedGlobalMint: pool.cappedGlobalMint ? 1 : 0,
+      cappedGlobalRedeem: pool.cappedGlobalRedeem ? 1 : 0,
+      cappedRelative: pool.cappedRelative ? 1 : 0,
+      totalShares: pool.totalShares,
+      totalAssets: pool.totalAssets,
+      vaultShares: pool.vaultShares,
+      vaultTotalAssets: pool.vaultTotalAssets,
+      polFeeCollectorFeeRate: pool.polFeeCollectorFeeRate,
+      collectedAssetFeesShares: pool.collectedAssetFeesShares,
+      // Convert Record to array format expected by schema
+      assetRelativeCaps: Object.entries(this.assetRelativeCaps).map(
+        ([key, cap]) => ({
+          key,
+          relativeCap: cap.relativeCap,
+          refCollateral: cap.refCollateral,
+          balance: cap.balance,
+          refBalance: cap.refBalance,
+        }),
+      ),
+    })
     return new HoneySwapPoolCodeV2(pc)
   }
 

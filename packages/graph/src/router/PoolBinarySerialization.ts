@@ -45,7 +45,6 @@ import {
   DecimalAdjustor,
   ERC4626RPool,
   type ERC4626SupportedDirection,
-  HoneySwapRPool,
   HoneySwapRPoolV2,
   HyperBeatUSDTVaultRPool,
   HyperBrickRPool,
@@ -106,7 +105,6 @@ import {
   CurveStablePoolCode,
   CurveV2PoolCode,
   ERC4626PoolCode,
-  HoneySwapPoolCode,
   HoneySwapPoolCodeV2,
   HyperBeatStablePoolCode,
   HyperBrickPoolCode,
@@ -384,52 +382,10 @@ export function serializePoolsBinary(
         stream.uint24(getValidTokenIndex(p.token1.address))
         stream.bigUInt(p.reserve1, p.address, 'res1')
         stream.bigUInt(p.shareToAssetsPrice, p.address, 'shareToAssetsPrice')
-      } else if (pc instanceof HoneySwapPoolCode) {
-        const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.HoneySwap)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.uint24(Math.floor(p.fee * FEE_FRACTIONS)) // can be optimized - usually 0.003
-        stream.bigUInt(p.reserve0)
       } else if (pc instanceof HoneySwapPoolCodeV2) {
         const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.HoneySwapV2)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.uint24(Math.floor(p.mintFee * FEE_FRACTIONS)) // can be optimized - usually 0.003
-        stream.uint24(Math.floor(p.redeemFee * FEE_FRACTIONS)) // can be optimized - usually 0.003
-        stream.bigUInt(p.reserve0)
-        stream.uint8(p.isBasketModeMint ? 1 : 0)
-        stream.uint8(p.isBasketModeRedeem ? 1 : 0)
-        stream.uint8(p.cappedGlobalMint ? 1 : 0)
-        stream.uint8(p.cappedGlobalRedeem ? 1 : 0)
-        stream.uint8(p.cappedRelative ? 1 : 0)
-        stream.bigUInt(p.totalShares)
-        stream.bigUInt(p.totalAssets)
-        stream.bigUInt(p.vaultShares)
-        stream.bigUInt(p.vaultTotalAssets)
-        stream.bigUInt(p.polFeeCollectorFeeRate)
-        stream.bigUInt(p.collectedAssetFeesShares)
-
-        const obj = p.assetRelativeCaps
-
-        stream.uint16(Object.keys(obj).length)
-
-        for (const [mapKey, mapping] of Object.entries(obj)) {
-          stream.str16(mapKey)
-          stream.uint16(Object.keys(mapping).length)
-
-          for (const [key, value] of Object.entries(mapping)) {
-            stream.str16(key)
-            if (typeof value === 'string') {
-              stream.address(value)
-            } else stream.bigInt(value)
-          }
-        }
+        const liquidityProvider = pc.liquidityProvider
+        p.serialize({ stream, tokenIndex, liquidityProvider })
       } else if (pc instanceof MarginalPoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -1179,14 +1135,13 @@ export function deserializePoolsBinary(
       case PoolTypeIndex.Berp:
         pools[i++] = new BerpPoolCode(readBerpRPool(stream, tokensArray))
         break
-      case PoolTypeIndex.HoneySwap:
-        pools[i++] = new HoneySwapPoolCode(
-          readHoneySwapRPool(stream, tokensArray),
-        )
-        break
       case PoolTypeIndex.HoneySwapV2:
         pools[i++] = new HoneySwapPoolCodeV2(
-          readHoneySwapV2RPool(stream, tokensArray),
+          HoneySwapRPoolV2.deserialize({
+            stream,
+            tokensArray,
+            liquidityProvider,
+          }),
         )
         break
       case PoolTypeIndex.Marginal:
@@ -1704,82 +1659,6 @@ function readBerpRPool(
   const shareToAssetsPrice = stream.bigUInt()
 
   return new BerpRPool(address, token0, token1, reserve1, shareToAssetsPrice)
-}
-
-function readHoneySwapRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): HoneySwapRPool {
-  const address = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-  const fee = stream.uint24() / FEE_FRACTIONS
-  const reserve0 = stream.bigUInt()
-
-  return new HoneySwapRPool(address, token0, token1, fee, reserve0)
-}
-
-function readHoneySwapV2RPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): HoneySwapRPoolV2 {
-  const address = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-  const mintFee = stream.uint24() / FEE_FRACTIONS
-  const redeemFee = stream.uint24() / FEE_FRACTIONS
-  const reserve0 = stream.bigUInt()
-  const isBasketModeMint = stream.uint8() > 0
-  const isBasketModeRedeem = stream.uint8() > 0
-  const cappedGlobalMint = stream.uint8() > 0
-  const cappedGlobalRedeem = stream.uint8() > 0
-  const cappedRelative = stream.uint8() > 0
-  const totalShares = stream.bigUInt()
-  const totalAssets = stream.bigUInt()
-  const vaultShares = stream.bigUInt()
-  const vaultTotalAssets = stream.bigUInt()
-  const polFeeCollectorFeeRate = stream.bigUInt()
-  const collectedAssetFeesShares = stream.bigUInt()
-
-  const numMappings = stream.uint16()
-
-  const deserializedObj: Record<string, Record<string, bigint | string>> = {}
-
-  for (let i = 0; i < numMappings; ++i) {
-    const mapKey = stream.str16()
-    const numKeyValuePairs = stream.uint16()
-    const deserializedMapping: Record<string, bigint | Address> = {}
-
-    for (let j = 0; j < numKeyValuePairs; ++j) {
-      const key = stream.str16()
-      const value = j === 0 ? stream.address() : stream.bigInt()
-      deserializedMapping[key] = value
-    }
-
-    deserializedObj[mapKey] = deserializedMapping
-  }
-
-  return new HoneySwapRPoolV2(
-    address,
-    token0,
-    token1,
-    mintFee,
-    redeemFee,
-    reserve0,
-    isBasketModeMint,
-    isBasketModeRedeem,
-    cappedGlobalMint,
-    cappedGlobalRedeem,
-    cappedRelative,
-    totalShares,
-    totalAssets,
-    vaultShares,
-    vaultTotalAssets,
-    polFeeCollectorFeeRate,
-    collectedAssetFeesShares,
-    // biome-ignore lint/suspicious/noExplicitAny: object already validated
-    deserializedObj as any,
-  )
 }
 
 function readMarginalRPool(
