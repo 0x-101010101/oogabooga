@@ -1,4 +1,4 @@
-import { safeTry } from '@oogabooga/core'
+import { AddressMap, safeTry } from '@oogabooga/core'
 import { treaty } from '@oogabooga/core/edenTreaty'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
@@ -25,14 +25,14 @@ import {
   sum as sumP,
 } from '@oogabooga/ponder'
 import { obRouterSwap } from '@oogabooga/ponder/ponder-schema'
-import type { RouterAPI } from '@oogabooga/router-api/types'
+import type { PublicAPI } from '@oogabooga/public-api/types'
 import type { TokenListAPI } from '@oogabooga/token-list-api/types'
 import { BigNumber } from 'bignumber.js'
 import { type Address, type Hex, zeroAddress } from 'viem'
 import {
   CHAIN_ID,
   OB_VOLUME_ADDRESS_BLACKLIST,
-  ROUTER_URL,
+  PUBLIC_API_URL,
   TOKENS_URL,
   VOLUME_ANALYTICS_START_TIME,
 } from '../config'
@@ -49,7 +49,7 @@ const inMemoryCache: {
 const OLD_NATIVE_ADDRESS = '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
 const token = sqlP<Address>`CASE WHEN ${obRouterSwap.outputToken} = ${OLD_NATIVE_ADDRESS} THEN ${zeroAddress} ELSE ${obRouterSwap.outputToken} END`
 
-const routerAPIClient = treaty<RouterAPI>(ROUTER_URL)
+const publicAPIClient = treaty<PublicAPI>(PUBLIC_API_URL)
 const tokenListAPIClient = treaty<TokenListAPI>(TOKENS_URL)
 
 export class SwapAnalytics {
@@ -507,10 +507,9 @@ export class SwapAnalytics {
   static async getTokenPrices(currency: 'USD' | 'NATIVE' = 'USD') {
     const [{ data: prices, error: pricesError }, tokenList] = await Promise.all(
       [
-        routerAPIClient.route.price.v1.get({
+        publicAPIClient.v1.prices.get({
           query: {
             currency: currency,
-            oldPrices: false,
           },
         }),
         this.getTokenList(),
@@ -527,11 +526,14 @@ export class SwapAnalytics {
       return null
     }
 
-    const tokenPrices = new Map<Address, { price: number; decimals: number }>()
-    // Add native token artificially
+    const priceMap = new AddressMap<number>(
+      prices.map((p) => [p.address, p.price]),
+    )
+
+    const tokenPrices = new AddressMap<{ price: number; decimals: number }>()
     for (const token of tokenList) {
-      const addr = token.address.toLowerCase() as Address
-      const price = prices[addr]
+      const addr = token.address
+      const price = priceMap.get(token.address)
       if (price) {
         tokenPrices.set(addr, { price, decimals: token.decimals })
       }
@@ -540,7 +542,7 @@ export class SwapAnalytics {
   }
 
   static getTokenWithPrice(
-    tokenPrices: Map<Address, { price: number; decimals: number }>,
+    tokenPrices: AddressMap<{ price: number; decimals: number }>,
     token: Address,
     amount: bigint,
   ) {

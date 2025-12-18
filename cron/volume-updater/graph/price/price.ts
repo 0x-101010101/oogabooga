@@ -49,9 +49,9 @@ export const getTokenPrice = async (
   token: Address,
   chainId: VolumeCronChainId,
 ) => {
-  const routerAPIClient = configMap[chainId].routerAPIClient
+  const publicAPIClient = configMap[chainId].routerAPIClient
   const { data: tokenPrices, error: pricesError } =
-    await routerAPIClient.v1.prices.get({
+    await publicAPIClient.v1.prices.get({
       query: {
         currency: 'USD',
       },
