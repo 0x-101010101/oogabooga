@@ -56,6 +56,7 @@ import { type FactoryIzumi, IzumiExtractor, IzumiWatcher } from './Izumi'
 import { type FactoryKHype, KhypeExtractor } from './Khype'
 import { LHypeExtractor } from './Lhype/LHypeExtractor'
 import type { FactoryLHype } from './Lhype/types.ts'
+import { LiquidCoreExtractor, type LiquidCoreFactory } from './LiquidCore'
 import { LogFilter2, LogFilterType } from './LogFilter2'
 import { type FactoryMarginal, MarginalExtractor } from './Marginal'
 import { MultiCallAggregator } from './MulticallAggregator'
@@ -128,6 +129,7 @@ export type ExtractorConfig = {
   factoriesHyperBrick?: FactoryHyperBrick[]
   factoryBlueberry?: FactoryBluebery
   factoryBalancerV3Weighted?: FactoryBalancerV3Weighted
+  factoryLiquidCore?: LiquidCoreFactory
   boringVaultFactories?: FactoryBoringVault[]
   tickHelperContractV3: Address
   tickHelperContractAlgebra: Address
@@ -198,6 +200,7 @@ export class Extractor {
   extractorBlueberry?: BlueberryExtractor
   extractorBoringVault?: BoringVaultExtractor
   extractorBalancerV3Weighted?: BalancerV3WeightedExtractor
+  extractorLiquidCore?: LiquidCoreExtractor
   multiCallAggregator: MultiCallAggregator
   tokenManager: TokenManager
   requestedPairs: Map<string, Set<string>> = new Map()
@@ -637,6 +640,14 @@ export class Extractor {
         this.tokenManager,
       )
     }
+    if (args.factoryLiquidCore) {
+      this.extractorLiquidCore = new LiquidCoreExtractor(
+        this.client,
+        this.multiCallAggregator,
+        args.factoryLiquidCore,
+        this.tokenManager,
+      )
+    }
   }
 
   /// @param tokensBaseSet Prefetch all pools between these tokens
@@ -688,6 +699,7 @@ export class Extractor {
         this.extractorBlueberry?.start(),
         this.extractorBoringVault?.start(),
         this.extractorBalancerV3Weighted?.start(),
+        this.extractorLiquidCore?.start(),
       ].filter((e) => e !== undefined),
     )
     await this.prefetch(tokensBaseSet, tokensAdditionalSet)
@@ -966,6 +978,7 @@ export class Extractor {
           ).fetching,
         )
       }
+      // LiquidCore no prefetch required (uses whitelist)
 
       await Promise.allSettled(fetching)
       ++this.requestFinishedNum
@@ -1277,6 +1290,14 @@ export class Extractor {
         prefetchedAll = prefetchedAll.concat(prefetched)
         fetchingAll.push(fetching)
       }
+      if (this.extractorLiquidCore) {
+        const { prefetched } =
+          this.extractorLiquidCore.getPoolsBetweenTokenSets(
+            tokens1Unique,
+            tokens2Unique,
+          )
+        prefetchedAll = prefetchedAll.concat(prefetched)
+      }
 
       const fetchedAll = await Promise.allSettled(fetchingAll)
       const res = prefetchedAll
@@ -1401,6 +1422,8 @@ export class Extractor {
       this.extractorBoringVault?.getCurrentPoolCodes() ?? []
     const poolsBalV3Weighted =
       this.extractorBalancerV3Weighted?.getCurrentPoolCodes() ?? []
+    const poolsLiquidCore =
+      this.extractorLiquidCore?.getCurrentPoolCodes() ?? []
 
     return pools2
       .concat(pools3)
@@ -1442,6 +1465,7 @@ export class Extractor {
       .concat(poolsBlueberry)
       .concat(poolsBoringVault)
       .concat(poolsBalV3Weighted)
+      .concat(poolsLiquidCore)
       .filter(this.addPoolLiquidityFilter)
   }
 
@@ -1573,6 +1597,8 @@ export class Extractor {
       this.extractorBalancerV3Weighted &&
       !this.extractorBalancerV3Weighted.isStarted()
     )
+      return false
+    if (this.extractorLiquidCore && !this.extractorLiquidCore.isStarted())
       return false
 
     return true

@@ -42,4 +42,5 @@ export enum PoolTypeIndex {
   BoringVault = 46,
   PBera = 47,
   BalancerV3Weighted = 48,
+  LiquidCore = 49,
 }

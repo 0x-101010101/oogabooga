@@ -359,7 +359,6 @@
         "@oogabooga/core": "workspace:*",
         "@oogabooga/indexer": "workspace:*",
         "@oogabooga/public-api": "workspace:*",
-        "@oogabooga/router-api": "workspace:*",
         "@radix-ui/react-slot": "^1.0.2",
         "@tanstack/react-query": "5.90.12",
         "@vercel/analytics": "^1.6.1",
@@ -578,7 +577,6 @@
         "@opentelemetry/sdk-trace-node": "catalog:",
         "@opentelemetry/semantic-conventions": "catalog:",
         "@sentry/bun": "10.30.0",
-        "@sentry/deno": "10.30.0",
         "@sinclair/typebox": "0.34.41",
         "elysia": "1.4.19",
         "msw": "2.12.4",
@@ -1811,8 +1809,6 @@
     "@sentry/cli-win32-x64": ["@sentry/cli-win32-x64@2.58.2", "", { "os": "win32", "cpu": "x64" }, "sha512-2NAFs9UxVbRztQbgJSP5i8TB9eJQ7xraciwj/93djrSMHSEbJ0vC47TME0iifgvhlHMs5vqETOKJtfbbpQAQFA=="],
 
     "@sentry/core": ["@sentry/core@10.30.0", "", {}, "sha512-IfNuqIoGVO9pwphwbOptAEJJI1SCAfewS5LBU1iL7hjPBHYAnE8tCVzyZN+pooEkQQ47Q4rGanaG1xY8mjTT1A=="],
-
-    "@sentry/deno": ["@sentry/deno@10.30.0", "", { "dependencies": { "@opentelemetry/api": "^1.9.0", "@sentry/core": "10.30.0" } }, "sha512-DsY0J02aTMO0MtVorp9toBHzdJWrUZHguqZrxme2qISlCQbXi0lmlT0QbjdAyIsy/V9R+a6FBw7MlAqwX/z1OA=="],
 
     "@sentry/nextjs": ["@sentry/nextjs@10.30.0", "", { "dependencies": { "@opentelemetry/api": "^1.9.0", "@opentelemetry/semantic-conventions": "^1.37.0", "@rollup/plugin-commonjs": "28.0.1", "@sentry-internal/browser-utils": "10.30.0", "@sentry/bundler-plugin-core": "^4.6.1", "@sentry/core": "10.30.0", "@sentry/node": "10.30.0", "@sentry/opentelemetry": "10.30.0", "@sentry/react": "10.30.0", "@sentry/vercel-edge": "10.30.0", "@sentry/webpack-plugin": "^4.6.1", "resolve": "1.22.8", "rollup": "^4.35.0", "stacktrace-parser": "^0.1.10" }, "peerDependencies": { "next": "^13.2.0 || ^14.0 || ^15.0.0-rc.0 || ^16.0.0-0" } }, "sha512-/WgH8m5Zi14pJMWbOGojm8BpzXpVQ0dXCuotSJ61MtKd6nW+yoaUBvbPdDcvzyAap1wVosXMe8T8HaMZbEQSdA=="],
 

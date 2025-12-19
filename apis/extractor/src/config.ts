@@ -93,6 +93,7 @@ import {
   holdStationFactory,
   kodiakV2Factory,
   kodiakV3Factory,
+  liquidCoreFactory,
   twinFactory,
   wasabeeFactory,
 } from './factories'
@@ -223,6 +224,9 @@ export const EXTRACTOR_CONFIG: Record<
       factoryUpHeavalV2(),
       factoryUltrasoundV2(),
     ],
+    factoryLiquidCore: IS_PROD
+      ? undefined
+      : liquidCoreFactory(ChainId.HYPER_EVM),
     factoriesV3: [
       factoryHyperSwapV3(),
       factoryLaminarV3(),
