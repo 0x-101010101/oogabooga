@@ -1,7 +1,7 @@
 import { chunkArray, safeError, safeResult, safeTry } from '@oogabooga/core'
 import { gql } from 'graphql-request'
 import { type Address, isAddressEqual } from 'viem'
-import { publicAPIClient } from '../../config'
+import { configMap, type VolumeCronChainId } from '../../config'
 import { client } from '../../constants/constants'
 import type { TGetTokenPrices, TokenPrice } from './types'
 
@@ -45,7 +45,11 @@ export async function getTokenPrices(inputs: TGetTokenPrices[]) {
   )
 }
 
-export const getTokenPrice = async (token: Address) => {
+export const getTokenPrice = async (
+  token: Address,
+  chainId: VolumeCronChainId,
+) => {
+  const publicAPIClient = configMap[chainId].routerAPIClient
   const { data: tokenPrices, error: pricesError } =
     await publicAPIClient.v1.prices.get({
       query: {
@@ -53,7 +57,9 @@ export const getTokenPrice = async (token: Address) => {
       },
     })
 
-  if (pricesError) return safeError(new Error(String(pricesError.value)))
-  const tokenPrice = tokenPrices?.find((p) => isAddressEqual(p.address, token))
-  return safeResult(tokenPrice?.price)
+  if (pricesError) return safeError(new Error(pricesError.value))
+  const entry = tokenPrices.find((e) => isAddressEqual(token, e.address))
+
+  if (!entry) return safeError(new Error('Token price not found'))
+  return safeResult(entry.price)
 }

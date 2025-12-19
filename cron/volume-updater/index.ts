@@ -119,7 +119,10 @@ export async function getPriceAndVolume(
         `[Volume Cron]: invalid or missing codex price for ${entry.token.address}`,
       )
 
-      const [error, fallbackPrice] = await getTokenPrice(tokenAddress)
+      const [error, fallbackPrice] = await getTokenPrice(
+        tokenAddress,
+        entry.token.networkId as VolumeCronChainId,
+      )
       if (error || !fallbackPrice) {
         logger.warning(
           `[Volume Cron]: no router price for ${tokenAddress}`,

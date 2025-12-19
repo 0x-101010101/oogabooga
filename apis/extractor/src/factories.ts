@@ -32,6 +32,7 @@ import type {
   FactoryVelodrome,
   FactoryWeBera,
   FactoryWoofi,
+  LiquidCoreFactory,
 } from '@oogabooga/extractor'
 import { LFJVersion } from '@oogabooga/extractor'
 import type {
@@ -112,6 +113,8 @@ import {
   LHYPE_ACCOUNTANT_ADDRESS,
   LHYPE_DEPOSITOR_ADDRESS,
   LHYPE_TELLER_ADDRESS,
+  LIQUID_CORE_POOL_WHITELIST,
+  type LiquidCoreChainId,
   MARGINAL_FACTORY_ADDRESS,
   MARGINAL_SUBGRAPH_URL,
   type MarginalSupportedChainId,
@@ -177,6 +180,17 @@ export function brownFiV2Factory(chainId: BrownFiV2ChainId): BrownFiV2Factory {
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
     pythRetryInterval: PYTH_RETRY_INTERVAL,
     brownFiV2BaseEndpoint: 'https://bf-v2-api.brownfi.io',
+  } as const
+}
+
+export function liquidCoreFactory(
+  chainId: LiquidCoreChainId,
+): LiquidCoreFactory {
+  return {
+    poolWhitelist: LIQUID_CORE_POOL_WHITELIST[chainId],
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].LiquidCore,
+    quoteUpdateInterval: 3_000, // Update quotes every 3 seconds
+    liquidCoreBaseEndpoint: 'https://api.liqd.ag/liquidcore',
   } as const
 }
 

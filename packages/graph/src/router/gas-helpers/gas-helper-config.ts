@@ -137,6 +137,7 @@ export const routeGasEstimates = {
   VKHYPE_DEPOSIT: 227_412,
   STBTC_DEPOSIT: 88974,
   STBTC_REDEEM: 54516,
+  LIQUID_CORE_SWAP: 173_255,
 } as const satisfies Record<string, number>
 
 export function getBaseGasCost(input: Address, output: Address): number {
