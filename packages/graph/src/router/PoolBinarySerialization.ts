@@ -10,6 +10,7 @@ import {
 import type {
   CurveStableSupportedChainIds,
   CurveV2SupportedChainIds,
+  LiquidCoreChainId,
   NablaSupportedChainIds,
   ValantisV2ChainId,
 } from '../config/index.js'
@@ -55,6 +56,8 @@ import {
   KhypeRPool,
   LHypeRPool,
   type LimitOrder,
+  type LiquidCoreQuote,
+  LiquidCoreRPool,
   MultiPool,
   NablaPoolCore,
   type NablaPoolState,
@@ -114,6 +117,7 @@ import {
   IzumiPoolCode,
   KHypePoolCode,
   LHypePoolCode,
+  LiquidCorePoolCode,
   MarginalPoolCode,
   NablaPoolCode,
   NativeWrapBridgePoolCode,
@@ -1057,6 +1061,21 @@ export function serializePoolsBinary(
         p.core.tokenRates.forEach((r) => {
           stream.bigUInt(r)
         })
+      } else if (pc instanceof LiquidCorePoolCode) {
+        const p = pc.pool
+        stream.str16(pc.liquidityProvider)
+        stream.uint8(PoolTypeIndex.LiquidCore)
+        stream.uint24(p.chainId)
+        stream.address(p.address)
+        stream.uint24(getValidTokenIndex(p.token0.address))
+        stream.uint24(getValidTokenIndex(p.token1.address))
+        stream.uint24(p.quotes.length)
+        p.quotes.forEach((quote) => {
+          stream.bigUInt(quote.amountIn)
+          stream.bigUInt(quote.amountOut)
+        })
+        stream.uint24(p.swapGasCostBuy)
+        stream.uint24(p.swapGasCostSell)
       } else {
         logger.error(`Serialization: unsupported pool type ${pc.pool.address}`)
       }
@@ -1382,6 +1401,11 @@ export function deserializePoolsBinary(
               liquidityProvider as ChainLiquidityProviders,
             )
           })
+        break
+      case PoolTypeIndex.LiquidCore:
+        pools[i++] = new LiquidCorePoolCode(
+          readLiquidCoreRPool(stream, tokensArray),
+        )
         break
       default:
         throw poolType satisfies never
@@ -2780,6 +2804,34 @@ function readBoringVaultRPool(
   const quoteRate = stream.float64()
   const depositGasEstimate = stream.uint24()
   return new BoringVaultRPool(token0, token1, quoteRate, depositGasEstimate)
+}
+
+function readLiquidCoreRPool(
+  stream: BinReadStream,
+  tokensArray: RToken[],
+): LiquidCoreRPool {
+  const chainId = stream.uint24()
+  const address = stream.address()
+  const token0 = tokensArray[stream.uint24()] as RToken
+  const token1 = tokensArray[stream.uint24()] as RToken
+  const quotesLength = stream.uint24()
+  const quotes: LiquidCoreQuote[] = []
+  for (let i = 0; i < quotesLength; ++i) {
+    quotes.push({
+      amountIn: stream.bigUInt(),
+      amountOut: stream.bigUInt(),
+    })
+  }
+  // Read but don't use - gas costs are set in constructor via routeGasEstimates
+  stream.uint24() // swapGasCostBuy
+  stream.uint24() // swapGasCostSell
+  return new LiquidCoreRPool(
+    chainId as LiquidCoreChainId,
+    address,
+    token0,
+    token1,
+    quotes,
+  )
 }
 
 function readBalV3WeightedPoolCore(
