@@ -1,4 +1,6 @@
 import type { Address, Hex } from 'viem'
+import { bytesToHex, hexToBytes } from 'viem'
+import { SplitByteStream } from '../../router/ByteStreamSplitter'
 import type { RToken } from '../../tines/types'
 import type { BinReadStream, BinWriteStream } from '../BinarySerialization'
 import type { ContextSerializerMethods } from '../types'
@@ -57,8 +59,8 @@ export const PRIMITIVE_BINARY_DATA_TYPE_REGISTRY = {
     read: (stream: BinReadStream) => stream.tokenIndex(),
   },
   // Variant types with built-in transforms
-  // uint24_univ2: stores decimal values as integers (multiplies by 10_000_000 on write, divides on read)
-  uint24_univ2: {
+  // uint24_fee_bps: stores decimal values as integers (multiplies by 10_000_000 on write, divides on read)
+  uint24_fee_bps: {
     write: (stream: BinWriteStream, value: number) => {
       stream.uint24(Math.floor(value * 10_000_000))
     },
@@ -70,13 +72,92 @@ export const PRIMITIVE_BINARY_DATA_TYPE_REGISTRY = {
 
 export const CUSTOM_BINARY_DATA_TYPE_REGISTRY = {
   token: {
-    write: (ctx, value) => {
+    write: (ctx, value, _field, _writeField) => {
       ctx.stream.token(ctx.tokenIndex, value as RToken)
     },
-    read: (ctx) => {
+    read: (ctx, _field, _readField) => {
       return ctx.stream.token(ctx.tokensArray)
     },
   } as ContextSerializerMethods<RToken>,
+  hexChunked: {
+    write: (ctx, value, _field, _writeField) => {
+      const hexValue = value as Hex
+      const [chunks, originalLength] = SplitByteStream.splitBytes(hexValue)
+      ctx.stream.uint24(chunks.length)
+      ctx.stream.uint24(originalLength)
+      for (const chunk of chunks) {
+        ctx.stream.bytes32(bytesToHex(chunk))
+      }
+    },
+    read: (ctx, _field, _readField) => {
+      const chunksLength = ctx.stream.uint24()
+      const originalLength = ctx.stream.uint24()
+      const chunks: Uint8Array[] = []
+      for (let i = 0; i < chunksLength; i++) {
+        const hexChunk = ctx.stream.bytes32()
+        chunks.push(hexToBytes(hexChunk))
+      }
+      return SplitByteStream.joinBytesHex(chunks, originalLength)
+    },
+  } as ContextSerializerMethods<Hex>,
+  array: {
+    write: (ctx, value, field, writeField) => {
+      if (!Array.isArray(value)) {
+        throw new Error(`Expected array, got ${typeof value}`)
+      }
+      if (field.type !== 'array' || !('elementType' in field)) {
+        throw new Error('Invalid array field definition')
+      }
+      ctx.stream.uint24(value.length)
+      for (const element of value) {
+        writeField(ctx, {
+          ...field.elementType,
+          value: element,
+        })
+      }
+    },
+    read: (ctx, field, readField) => {
+      if (field.type !== 'array' || !('elementType' in field)) {
+        throw new Error('Invalid array field definition')
+      }
+      const length = ctx.stream.uint24()
+      const result: unknown[] = []
+      for (let i = 0; i < length; i++) {
+        const element = readField(ctx, field.elementType)
+        result.push(element)
+      }
+      return result
+    },
+  } as ContextSerializerMethods<unknown[]>,
+  object: {
+    write: (ctx, value, field, writeField) => {
+      if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+        throw new Error(`Expected object, got ${typeof value}`)
+      }
+      if (field.type !== 'object' || !('schema' in field)) {
+        throw new Error('Invalid object field definition')
+      }
+      for (const key in field.schema) {
+        const fieldDef = field.schema[key]
+        const fieldValue = (value as Record<string, unknown>)[key]
+        writeField(ctx, {
+          ...fieldDef,
+          value: fieldValue,
+        })
+      }
+    },
+    read: (ctx, field, readField) => {
+      if (field.type !== 'object' || !('schema' in field)) {
+        throw new Error('Invalid object field definition')
+      }
+      const result: Record<string, unknown> = {}
+      for (const key in field.schema) {
+        const fieldDef = field.schema[key]
+        result[key] = readField(ctx, fieldDef)
+      }
+      return result
+    },
+  } as ContextSerializerMethods<Record<string, unknown>>,
 } as const
 
 export type PrimitiveRegistryTypeName =
