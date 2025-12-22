@@ -7,13 +7,7 @@ import {
   type BrownFiV2ChainId,
   isSupportedBrownFiV2Chainid,
 } from '../config/brownFiV2.js'
-import type {
-  CurveStableSupportedChainIds,
-  CurveV2SupportedChainIds,
-  LiquidCoreChainId,
-  NablaSupportedChainIds,
-  ValantisV2ChainId,
-} from '../config/index.js'
+import type { LiquidCoreChainId } from '../config/index.js'
 import { Token } from '../currency/index.js'
 import {
   BinReadStream,
@@ -89,7 +83,6 @@ import type { WOOFiTokenState } from '../tines/woofi/types.js'
 import { SplitByteStream } from './ByteStreamSplitter.js'
 import type { ChainLiquidityProviders } from './liquidity-providers/index.js'
 import { PoolTypeIndex } from './PoolTypeIndex.js'
-import type { BalancerV2SupportedChainIds } from './pool-codes/balancerV2/index.js'
 import { BalancerV3WeightedPoolCode } from './pool-codes/balancerV3/BalancerV3WeighredPoolCode.js'
 import {
   BalancerV2ComposableStablePoolCode,
@@ -1120,7 +1113,7 @@ export function deserializePoolsBinary(
   const poolsNum = stream.uint24()
   const pools: PoolCode[] = new Array(poolsNum)
   for (let i = 0, j = 0; j < poolsNum; j++) {
-    const liquidityProvider = stream.str16() as ChainLiquidityProviders<ChainId>
+    const liquidityProvider = stream.str16() as ChainLiquidityProviders
     const poolType = stream.uint8() as PoolTypeIndex
     switch (poolType) {
       case PoolTypeIndex.Classic: {
@@ -1137,13 +1130,13 @@ export function deserializePoolsBinary(
       case PoolTypeIndex.Concentrated:
         pools[i++] = new UniV3PoolCode(
           readUniV3Pool(stream, tokensArray),
-          liquidityProvider as ChainLiquidityProviders<ChainId>,
+          liquidityProvider,
         )
         break
       case PoolTypeIndex.ConcentratedDirectionalFees:
         pools[i++] = new UniV3DirectionalFeesPoolCode(
           readUniV3DirectionalFeesPool(stream, tokensArray),
-          liquidityProvider as ChainLiquidityProviders<ChainId>,
+          liquidityProvider,
         )
         break
       case PoolTypeIndex.Bridge:
@@ -1199,7 +1192,7 @@ export function deserializePoolsBinary(
           .forEach((p) => {
             pools[i++] = new BalancerV2ComposableStablePoolCode(
               p,
-              liquidityProvider as ChainLiquidityProviders<BalancerV2SupportedChainIds>,
+              liquidityProvider,
             )
           })
         break
@@ -1207,20 +1200,14 @@ export function deserializePoolsBinary(
         readBalV2FxPoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
-            pools[i++] = new BalV2FxPoolPoolCode(
-              p,
-              liquidityProvider as ChainLiquidityProviders<BalancerV2SupportedChainIds>,
-            )
+            pools[i++] = new BalV2FxPoolPoolCode(p, liquidityProvider)
           })
         break
       case PoolTypeIndex.BalancerV2Weighted:
         readBalV2WeightedPoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
-            pools[i++] = new BalancerV2WeightedPoolCode(
-              p,
-              liquidityProvider as ChainLiquidityProviders<BalancerV2SupportedChainIds>,
-            )
+            pools[i++] = new BalancerV2WeightedPoolCode(p, liquidityProvider)
           })
         break
       case PoolTypeIndex.WeBera:
@@ -1271,33 +1258,23 @@ export function deserializePoolsBinary(
         readNablaPoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
-            pools[i++] = new NablaPoolCode(
-              p,
-              liquidityProvider as ChainLiquidityProviders<NablaSupportedChainIds>,
-            )
+            pools[i++] = new NablaPoolCode(p, liquidityProvider)
           })
         break
       case PoolTypeIndex.Valantis:
         pools[i++] = new ValantisPoolCode(
           readValantisRPool(stream, tokensArray),
-          liquidityProvider as ChainLiquidityProviders<ValantisV2ChainId>,
+          liquidityProvider,
         )
         break
       case PoolTypeIndex.Velodrome:
-        pools[i++] = readVelodrome(
-          stream,
-          tokensArray,
-          liquidityProvider as ChainLiquidityProviders,
-        )
+        pools[i++] = readVelodrome(stream, tokensArray, liquidityProvider)
         break
       case PoolTypeIndex.CurveStable:
         readCurveStablePoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
-            pools[i++] = new CurveStablePoolCode(
-              p,
-              liquidityProvider as ChainLiquidityProviders<CurveStableSupportedChainIds>,
-            )
+            pools[i++] = new CurveStablePoolCode(p, liquidityProvider)
           })
         break
       case PoolTypeIndex.WooFi:
@@ -1310,13 +1287,13 @@ export function deserializePoolsBinary(
       case PoolTypeIndex.CurveV2:
         pools[i++] = new CurveV2PoolCode(
           readCurveV2RPool(stream, tokensArray),
-          liquidityProvider as ChainLiquidityProviders<CurveV2SupportedChainIds>,
+          liquidityProvider,
         )
         break
       case PoolTypeIndex.ERC4626:
         pools[i++] = new ERC4626PoolCode(
           readERC4626RPool(stream, tokensArray),
-          liquidityProvider as ChainLiquidityProviders,
+          liquidityProvider,
         )
         break
       case PoolTypeIndex.KHype:
@@ -1348,21 +1325,14 @@ export function deserializePoolsBinary(
         break
       case PoolTypeIndex.HyperBrick: {
         const { pool, lfjVersion } = readHyperBrickRPool(stream, tokensArray)
-        pools[i++] = new HyperBrickPoolCode(
-          pool,
-          liquidityProvider as ChainLiquidityProviders,
-          lfjVersion,
-        )
+        pools[i++] = new HyperBrickPoolCode(pool, liquidityProvider, lfjVersion)
         break
       }
       case PoolTypeIndex.BalancerV3Stable:
         readBalV3StablePoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
-            pools[i++] = new BalancerV3StablePoolCode(
-              p,
-              liquidityProvider as ChainLiquidityProviders,
-            )
+            pools[i++] = new BalancerV3StablePoolCode(p, liquidityProvider)
           })
         break
       case PoolTypeIndex.Burve:
@@ -1381,7 +1351,7 @@ export function deserializePoolsBinary(
       case PoolTypeIndex.BoringVault: {
         pools[i++] = new BoringVaultPoolCode(
           readBoringVaultRPool(stream, tokensArray),
-          liquidityProvider as ChainLiquidityProviders,
+          liquidityProvider,
           stream.address(), // interactionContract
           stream.uint8() === 1, // usesDepositorContract
         )
@@ -1391,10 +1361,7 @@ export function deserializePoolsBinary(
         readBalV3WeightedPoolCore(stream, tokensArray)
           .createRPool()
           .forEach((p) => {
-            pools[i++] = new BalancerV3WeightedPoolCode(
-              p,
-              liquidityProvider as ChainLiquidityProviders,
-            )
+            pools[i++] = new BalancerV3WeightedPoolCode(p, liquidityProvider)
           })
         break
       case PoolTypeIndex.LiquidCore:

@@ -8,15 +8,7 @@ import { HEXer } from '../../../HEXer.js'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../../../liquidity-providers/index.js'
 import { PoolCode } from '../../PoolCode.js'
 
-// HoneySwap is only available on BERACHAIN chains
-type HoneySwapChainId =
-  | typeof ChainId.BERACHAIN
-  | typeof ChainId.BERACHAIN_BEPOLIA
-
-export class HoneySwapPoolCode extends PoolCode<
-  HoneySwapRPool,
-  HoneySwapChainId
-> {
+export class HoneySwapPoolCode extends PoolCode<HoneySwapRPool> {
   constructor(pool: HoneySwapRPool) {
     super(
       pool,

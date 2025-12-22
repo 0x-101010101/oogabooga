@@ -9,7 +9,6 @@ import { logger } from '@oogabooga/core/logger'
 import {
   ChainId,
   LIQUIDITY_PROVIDERS_BY_CHAIN,
-  type LiquidityProviders,
   tLiquidityProvidersAllSchema,
 } from '@oogabooga/graph'
 import { checkBalances, checkBalancesMaximum } from './balance-check'
@@ -118,7 +117,7 @@ createElysiaCore({
         query.chainId,
         tokenSlotTracer,
         query.slippage,
-        query.liquidityProviders as LiquidityProviders,
+        query.liquidityProviders,
       )
 
       if (!success) {
@@ -209,7 +208,7 @@ createElysiaCore({
         query.env === 'production',
         tokenSlotTracer,
         query.slippage,
-        query.liquidityProviders as LiquidityProviders,
+        query.liquidityProviders,
       )
 
       if (!success) {
@@ -321,7 +320,7 @@ createElysiaCore({
         query.env === 'production',
         query.chainId,
         query.slippage,
-        query.liquidityProviders as LiquidityProviders,
+        query.liquidityProviders,
         query.deviationTolerance,
       )
 

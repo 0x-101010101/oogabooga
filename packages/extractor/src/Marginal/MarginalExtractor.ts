@@ -37,7 +37,7 @@ export type MarginalSupportedChainIds =
 export type FactoryMarginal = {
   factory: Address
   subgraphUrl: string
-  provider: ChainLiquidityProviders<MarginalSupportedChainIds>
+  provider: ChainLiquidityProviders
 }
 
 type PoolMetadata = {

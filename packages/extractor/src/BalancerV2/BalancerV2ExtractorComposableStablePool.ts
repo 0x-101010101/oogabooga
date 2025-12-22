@@ -9,7 +9,6 @@ import {
 import { logger } from '@oogabooga/core/logger'
 import {
   BalancerV2ComposableStablePoolCode,
-  type BalancerV2SupportedChainIds,
   type ChainLiquidityProviders,
   routeGasEstimates,
 } from '@oogabooga/graph'
@@ -293,7 +292,7 @@ export class BalancerV2ExtractorComposableStablePool extends BalancerV2Extractor
 
   protected getPoolCodes(
     core: BalV2PoolCore,
-    provider: ChainLiquidityProviders<BalancerV2SupportedChainIds>,
+    provider: ChainLiquidityProviders,
   ): BalancerV2ComposableStablePoolCode[] {
     const pools: BalancerV2ComposableStablePoolCode[] = []
     const composableCore = core as ComposableStablePoolCore

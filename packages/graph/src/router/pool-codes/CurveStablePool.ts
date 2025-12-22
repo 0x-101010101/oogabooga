@@ -1,18 +1,14 @@
 import { getAddress, isAddressEqual } from 'viem'
-import type { CurveStableSupportedChainIds } from '../../config/curveStable.js'
 import type { MultiRoute, RouteLeg } from '../../tines'
 import type { CurveStableRPool } from '../../tines/curve/CurveStableRPool'
 import { HEXer } from '../HEXer'
 import type { ChainLiquidityProviders } from '../liquidity-providers/LiquidityProvider.js'
 import { PoolCode } from './PoolCode'
 
-export class CurveStablePoolCode extends PoolCode<
-  CurveStableRPool,
-  CurveStableSupportedChainIds
-> {
+export class CurveStablePoolCode extends PoolCode<CurveStableRPool> {
   constructor(
     pool: CurveStableRPool,
-    liquidityProvider: ChainLiquidityProviders<CurveStableSupportedChainIds>,
+    liquidityProvider: ChainLiquidityProviders,
   ) {
     super(pool, liquidityProvider, liquidityProvider)
   }

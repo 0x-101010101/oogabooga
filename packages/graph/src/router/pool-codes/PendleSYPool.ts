@@ -4,17 +4,12 @@ import { HEXer } from '../HEXer'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
 import { PoolCode } from './PoolCode'
 
-// PendleSY is only available on BERACHAIN chains
-type PendleSYChainId =
-  | typeof ChainId.BERACHAIN
-  | typeof ChainId.BERACHAIN_BEPOLIA
-
-export class PendleSYPoolCode extends PoolCode<PendleSYRPool, PendleSYChainId> {
+export class PendleSYPoolCode extends PoolCode<PendleSYRPool> {
   constructor(pool: PendleSYRPool) {
     super(
       pool,
-      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].PendleSY,
-      `${LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].PendleSY}`,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].PendleSy,
+      `${LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].PendleSy}`,
     )
   }
 

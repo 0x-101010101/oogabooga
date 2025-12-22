@@ -4,10 +4,7 @@ import { HEXer } from '../HEXer.js'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-// Izumi is only available on BERACHAIN chains
-type IzumiChainId = typeof ChainId.BERACHAIN | typeof ChainId.BERACHAIN_BEPOLIA
-
-export class IzumiPoolCode extends PoolCode<IzumiPool, IzumiChainId> {
+export class IzumiPoolCode extends PoolCode<IzumiPool> {
   constructor(pool: IzumiPool) {
     super(
       pool,

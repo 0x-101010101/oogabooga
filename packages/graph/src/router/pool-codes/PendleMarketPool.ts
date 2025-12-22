@@ -5,15 +5,7 @@ import { HEXer } from '../HEXer'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
 import { PoolCode } from './PoolCode'
 
-// PendlePtMarket is only available on BERACHAIN chains
-type PendleMarketChainId =
-  | typeof ChainId.BERACHAIN
-  | typeof ChainId.BERACHAIN_BEPOLIA
-
-export class PendleMarketPoolCode extends PoolCode<
-  PendleMarketRPool,
-  PendleMarketChainId
-> {
+export class PendleMarketPoolCode extends PoolCode<PendleMarketRPool> {
   constructor(pool: PendleMarketRPool) {
     super(
       pool,

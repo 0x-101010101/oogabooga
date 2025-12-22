@@ -5,15 +5,7 @@ import { HEXer } from '../HEXer'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
 import { PoolCode } from './PoolCode.js'
 
-// OpenStateIBGTVault is only available on BERACHAIN chains
-type OpenStateChainId =
-  | typeof ChainId.BERACHAIN
-  | typeof ChainId.BERACHAIN_BEPOLIA
-
-export class OpenStatePoolCode extends PoolCode<
-  OpenStateRPool,
-  OpenStateChainId
-> {
+export class OpenStatePoolCode extends PoolCode<OpenStateRPool> {
   constructor(pool: OpenStateRPool) {
     super(
       pool,

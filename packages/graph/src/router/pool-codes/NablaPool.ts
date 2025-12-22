@@ -5,20 +5,13 @@ import {
   encodePacked,
   type Hex,
 } from 'viem'
-import type { NablaSupportedChainIds } from '../../config/nabla.js'
 import type { MultiRoute, RouteLeg } from '../../tines/index.js'
 import type { NablaRPool } from '../../tines/nabla/NablaRPool.js'
 import { SplitByteStream } from '../ByteStreamSplitter.js'
 import type { ChainLiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
-export class NablaPoolCode extends PoolCode<
-  NablaRPool,
-  NablaSupportedChainIds
-> {
-  constructor(
-    pool: NablaRPool,
-    liquidityProvider: ChainLiquidityProviders<NablaSupportedChainIds>,
-  ) {
+export class NablaPoolCode extends PoolCode<NablaRPool> {
+  constructor(pool: NablaRPool, liquidityProvider: ChainLiquidityProviders) {
     super(
       pool,
       liquidityProvider,

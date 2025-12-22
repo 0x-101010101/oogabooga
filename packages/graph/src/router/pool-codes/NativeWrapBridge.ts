@@ -8,15 +8,7 @@ import { HEXer } from '../HEXer.js'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-// NativeWrap is only available on BERACHAIN chains
-type NativeWrapChainId =
-  | typeof ChainId.BERACHAIN
-  | typeof ChainId.BERACHAIN_BEPOLIA
-
-export class NativeWrapBridgePoolCode extends PoolCode<
-  BridgeUnlimited,
-  NativeWrapChainId
-> {
+export class NativeWrapBridgePoolCode extends PoolCode<BridgeUnlimited> {
   constructor(pool: BridgeUnlimited) {
     super(
       pool,

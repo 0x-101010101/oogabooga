@@ -5,10 +5,7 @@ import { HEXer } from '../HEXer'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
 import { PoolCode } from './PoolCode'
 
-// Obric is only available on BERACHAIN chains
-type ObricChainId = typeof ChainId.BERACHAIN | typeof ChainId.BERACHAIN_BEPOLIA
-
-export class ObricPoolCode extends PoolCode<ObricRPool, ObricChainId> {
+export class ObricPoolCode extends PoolCode<ObricRPool> {
   constructor(pool: ObricRPool) {
     super(
       pool,

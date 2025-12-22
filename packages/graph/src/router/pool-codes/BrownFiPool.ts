@@ -13,12 +13,7 @@ import { SplitByteStream } from '../ByteStreamSplitter.js'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-// BrownFi is only available on BERACHAIN chains
-type BrownFiChainId =
-  | typeof ChainId.BERACHAIN
-  | typeof ChainId.BERACHAIN_BEPOLIA
-
-export class BrownFiPoolCode extends PoolCode<BrownFiRPool, BrownFiChainId> {
+export class BrownFiPoolCode extends PoolCode<BrownFiRPool> {
   constructor(pool: BrownFiRPool) {
     super(
       pool,

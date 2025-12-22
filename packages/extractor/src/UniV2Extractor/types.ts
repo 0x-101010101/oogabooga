@@ -31,7 +31,7 @@ export interface PoolStateAddingPool {
 }
 export interface PoolStateValidPool {
   status: PoolStatus.ValidPool | PoolStatus.UpdatingPool
-  poolCode: ConstantProductPoolCode<UniV2SupportedChainIds>
+  poolCode: ConstantProductPoolCode
 }
 
 export interface PoolCacheRecord {

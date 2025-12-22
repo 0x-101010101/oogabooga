@@ -35,7 +35,7 @@ export interface BrownFiPoolCacheRecord {
 export interface BrownFiFactory {
   address: Address
   router: Address
-  provider: ChainLiquidityProviders<BrownFiSupportedChainIds>
+  provider: ChainLiquidityProviders
   pythBaseEndpoint: string
   pythRetryInterval: number
 }

@@ -36,7 +36,7 @@ export type IzumiSupportedChainIds = (typeof IzumiSupportedChainIds)[number]
 
 export interface FactoryIzumi {
   address: Address
-  provider: ChainLiquidityProviders<IzumiSupportedChainIds>
+  provider: ChainLiquidityProviders
   initCodeHash: string
   deployer?: Address
   feeSpacingMap?: FeeSpacingMap

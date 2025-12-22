@@ -1,4 +1,3 @@
-import type { ChainId } from '../../chain/constants.js'
 import type {
   MultiRoute,
   RouteLeg,
@@ -9,16 +8,8 @@ import { HEXer } from '../HEXer.js'
 import type { ChainLiquidityProviders } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-export class UniV3PoolCode extends PoolCode<
-  UniV3Pool,
-  Exclude<ChainId, typeof ChainId.BERACHAIN_BEPOLIA>
-> {
-  constructor(
-    pool: UniV3Pool,
-    liquidityProvider: ChainLiquidityProviders<
-      Exclude<ChainId, typeof ChainId.BERACHAIN_BEPOLIA>
-    >,
-  ) {
+export class UniV3PoolCode extends PoolCode<UniV3Pool> {
+  constructor(pool: UniV3Pool, liquidityProvider: ChainLiquidityProviders) {
     super(
       pool,
       liquidityProvider,
@@ -59,9 +50,7 @@ export class UniV3PoolCode extends PoolCode<
 export class UniV3DirectionalFeesPoolCode extends UniV3PoolCode {
   constructor(
     pool: UniV3DirectionalFeesPool,
-    liquidityProvider: ChainLiquidityProviders<
-      Exclude<ChainId, typeof ChainId.BERACHAIN_BEPOLIA>
-    >,
+    liquidityProvider: ChainLiquidityProviders,
   ) {
     super(pool, liquidityProvider)
     this.poolName = `${liquidityProvider} ${(pool?.buyFee || 0) * 100} | ${(pool?.sellFee || 0) * 100}%`

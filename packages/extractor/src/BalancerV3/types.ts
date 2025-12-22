@@ -27,7 +27,7 @@ export enum BalancerV3SubgraphPoolType {
 export type FactoryBalancerV3Base = {
   aggregatorRouter: Address
   vault: Address
-  provider: ChainLiquidityProviders<BalancerV3SupportedChainIds>
+  provider: ChainLiquidityProviders
   subgraphUrl: string
 }
 

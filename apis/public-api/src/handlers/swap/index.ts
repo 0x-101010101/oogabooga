@@ -1,10 +1,7 @@
 import { Elysia, t } from '@oogabooga/core/elysia'
 import { logger } from '@oogabooga/core/logger'
 import { _ } from '@oogabooga/core/radash'
-import {
-  LIQUIDITY_PROVIDERS_BY_CHAIN,
-  type LiquidityProviders,
-} from '@oogabooga/graph'
+import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '@oogabooga/graph'
 import { SwapService } from '@oogabooga/router'
 import type { Hex } from 'viem'
 import {
@@ -46,14 +43,14 @@ const app = new Elysia({
 
       const availableProviders = Object.values(
         LIQUIDITY_PROVIDERS_BY_CHAIN[CHAIN_ID],
-      ) as LiquidityProviders
+      )
 
-      const liquidityProviders: LiquidityProviders = _.unique(
+      const liquidityProviders = _.unique(
         _.diff(
           query.liquiditySources ?? availableProviders,
           query.liquiditySourcesBlacklist ?? [],
         ),
-      ) as LiquidityProviders
+      )
 
       try {
         const tokenIn = await extractorClient.getToken(query.tokenIn)
