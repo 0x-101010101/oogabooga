@@ -35,27 +35,23 @@ describe('LHypeRPool', () => {
   let kHypePool: LHypeRPool
 
   beforeEach(() => {
-    wHypePool = new LHypeRPool(
-      LHYPE_DEPOSITOR_ADDRESS,
-      WHYPE,
-      LHYPE,
-      BigInt('1010513267592267947'),
-      {
-        exchangeRateInQuoteDecimals: BigInt('0'),
-        isPeggedToBase: false,
-      },
-    )
+    wHypePool = new LHypeRPool({
+      address: LHYPE_DEPOSITOR_ADDRESS,
+      token0: WHYPE,
+      token1: LHYPE,
+      accountantExchangeRate: BigInt('1010513267592267947'),
+      exchangeRateInQuoteDecimals: BigInt('0'),
+      isPeggedToBase: 0,
+    })
 
-    kHypePool = new LHypeRPool(
-      LHYPE_DEPOSITOR_ADDRESS,
-      KHYPE,
-      LHYPE,
-      BigInt('1010513267592267947'),
-      {
-        exchangeRateInQuoteDecimals: BigInt('1000826447457703610'),
-        isPeggedToBase: false,
-      },
-    )
+    kHypePool = new LHypeRPool({
+      address: LHYPE_DEPOSITOR_ADDRESS,
+      token0: KHYPE,
+      token1: LHYPE,
+      accountantExchangeRate: BigInt('1010513267592267947'),
+      exchangeRateInQuoteDecimals: BigInt('1000826447457703610'),
+      isPeggedToBase: 0,
+    })
   })
 
   it(`should calc out by in ${WHYPE.symbol} -> ${LHYPE.symbol}`, () => {

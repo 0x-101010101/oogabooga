@@ -1,9 +1,22 @@
 import type { Address } from 'viem'
-import SingleSideLiquidity from '../../error/SingleSideLiquidityError'
-import { routeGasEstimates } from '../../router'
-import { RPool } from '../RPool'
-import { PoolType, type RToken } from '../types'
-import type { RateProviderData } from './types'
+import SingleSideLiquidity from '../../error/SingleSideLiquidityError.js'
+import { routeGasEstimates } from '../../router/index.js'
+import { PoolTypeIndex } from '../../router/PoolTypeIndex.js'
+import {
+  deserializeToPoolSchema,
+  serializeFromPoolSchema,
+} from '../../serializer/SerialisationHelpers.js'
+import {
+  createPoolSchema,
+  type InferConfigFromSchema,
+} from '../../serializer/schema/PoolSchemaBuilder.js'
+import type {
+  DeserializationContext,
+  SerializationContext,
+} from '../../serializer/types.js'
+import { RPool } from '../RPool.js'
+import { PoolType } from '../types.js'
+import type { RateProviderData } from './types.js'
 
 const LHYPE_DEPOSITOR_BASE_TOKEN =
   '0x5555555555555555555555555555555555555555' as Address // teller -> accountant.base()
@@ -25,24 +38,32 @@ function changeDecimals(
   }
 }
 
+const lhypeSchema = createPoolSchema({
+  address: { type: 'address' },
+  token0: { type: 'token' },
+  token1: { type: 'token' },
+  accountantExchangeRate: { type: 'bigUInt' },
+  exchangeRateInQuoteDecimals: { type: 'bigUInt' },
+  isPeggedToBase: { type: 'uint8' },
+} as const)
+
 /**
  * Token0 is the ERC20 => token1 is the lHype one way swap
  */
 export class LHypeRPool extends RPool {
+  static readonly schema = {
+    poolTypeIndex: PoolTypeIndex.LHype,
+    fields: lhypeSchema,
+  }
+
   accountantExchangeRate: bigint
   token0RateData: RateProviderData
 
-  constructor(
-    address: Address,
-    token0: RToken,
-    token1: RToken,
-    accountantExchangeRate: bigint,
-    token0RateData: RateProviderData,
-  ) {
+  constructor(public cfg: InferConfigFromSchema<typeof lhypeSchema>) {
     super(
-      address,
-      token0,
-      token1,
+      cfg.address,
+      cfg.token0,
+      cfg.token1,
       FEE,
       -1n,
       -1n,
@@ -51,8 +72,40 @@ export class LHypeRPool extends RPool {
       undefined,
     )
 
-    this.accountantExchangeRate = accountantExchangeRate
-    this.token0RateData = token0RateData
+    this.accountantExchangeRate = cfg.accountantExchangeRate
+    this.token0RateData = {
+      exchangeRateInQuoteDecimals: cfg.exchangeRateInQuoteDecimals,
+      isPeggedToBase: cfg.isPeggedToBase === 1,
+    }
+  }
+
+  readonly serializationSchema = LHypeRPool.schema
+
+  getSerializableValues(): InferConfigFromSchema<typeof lhypeSchema> {
+    return {
+      address: this.address,
+      token0: this.token0,
+      token1: this.token1,
+      accountantExchangeRate: this.accountantExchangeRate,
+      exchangeRateInQuoteDecimals:
+        this.token0RateData.exchangeRateInQuoteDecimals,
+      isPeggedToBase: this.token0RateData.isPeggedToBase ? 1 : 0,
+    }
+  }
+
+  serialize(ctx: SerializationContext) {
+    const schema = this.serializationSchema
+    const values = this.getSerializableValues()
+
+    ctx.stream.str16(ctx.liquidityProvider)
+    ctx.stream.uint8(schema.poolTypeIndex)
+
+    serializeFromPoolSchema(ctx, schema.fields, values)
+  }
+
+  static deserialize(ctx: DeserializationContext) {
+    const cfg = deserializeToPoolSchema(ctx, lhypeSchema)
+    return new LHypeRPool(cfg)
   }
 
   override calcOutByIn(

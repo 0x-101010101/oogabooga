@@ -819,36 +819,18 @@ export function serializePoolsBinary(
         stream.uint8(p.supportedDirection)
       } else if (pc instanceof KHypePoolCode) {
         const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.KHype)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.bigUInt(p.totalStaked, p.address, 'totalStaked')
-        stream.bigUInt(p.tokenSupply, p.address, 'tokenSupply')
-        stream.bigUInt(p.totalClaimed, p.address, 'totalClaimed')
-        stream.bigUInt(p.minStakeAmount, p.address, 'minStakeAmount')
-        stream.bigUInt(p.maxStakeAmount, p.address, 'maxStakeAmount')
-        stream.bigUInt(p.totalSlashing, p.address, 'totalSlashing')
-        stream.bigUInt(p.totalRewards, p.address, 'totalRewards')
+        p.serialize({
+          stream,
+          tokenIndex,
+          liquidityProvider: pc.liquidityProvider,
+        })
       } else if (pc instanceof LHypePoolCode) {
         const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.LHype)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.bigUInt(
-          p.accountantExchangeRate,
-          p.address,
-          'accountantExchangeRate',
-        )
-        stream.bigUInt(
-          p.token0RateData.exchangeRateInQuoteDecimals,
-          p.address,
-          'exchangeRateInQuoteDecimals',
-        )
-        stream.uint8(p.token0RateData.isPeggedToBase ? 1 : 0)
+        p.serialize({
+          stream,
+          tokenIndex,
+          liquidityProvider: pc.liquidityProvider,
+        })
       } else if (pc instanceof STHypePoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -1338,10 +1320,23 @@ export function deserializePoolsBinary(
         )
         break
       case PoolTypeIndex.KHype:
-        pools[i++] = new KHypePoolCode(readKHypePool(stream, tokensArray))
+        pools[i++] = new KHypePoolCode(
+          KhypeRPool.deserialize({
+            stream,
+            tokensArray,
+            liquidityProvider:
+              liquidityProvider as ChainLiquidityProviders<ChainId>,
+          }),
+        )
         break
       case PoolTypeIndex.LHype:
-        pools[i++] = new LHypePoolCode(readLHypePool(stream, tokensArray))
+        pools[i++] = new LHypePoolCode(
+          LHypeRPool.deserialize({
+            stream,
+            tokensArray,
+            liquidityProvider,
+          }),
+        )
         break
       case PoolTypeIndex.STHype:
         pools[i++] = new STHypePoolCode(readSTHypePool(stream, tokensArray))
@@ -2447,54 +2442,6 @@ function readCurveV2RPool(
     swapGasCostBuy,
     swapGasCostSell,
   )
-}
-
-function readKHypePool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): KhypeRPool {
-  const address = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-
-  const totalStaked = stream.bigUInt()
-  const tokenSupply = stream.bigUInt()
-  const totalClaimed = stream.bigUInt()
-  const minStakeAmount = stream.bigUInt()
-  const maxStakeAmount = stream.bigUInt()
-  const totalSlashing = stream.bigUInt()
-  const totalRewards = stream.bigUInt()
-
-  return new KhypeRPool(
-    address,
-    token0,
-    token1,
-    totalStaked,
-    tokenSupply,
-    totalClaimed,
-    minStakeAmount,
-    maxStakeAmount,
-    totalSlashing,
-    totalRewards,
-  )
-}
-
-function readLHypePool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): LHypeRPool {
-  const address = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-
-  const accountantExchangeRate = stream.bigUInt()
-  const exchangeRateInQuoteDecimals = stream.bigUInt()
-  const isPeggedToBase = stream.uint8() > 0
-
-  return new LHypeRPool(address, token0, token1, accountantExchangeRate, {
-    exchangeRateInQuoteDecimals,
-    isPeggedToBase,
-  })
 }
 
 function readSTHypePool(
