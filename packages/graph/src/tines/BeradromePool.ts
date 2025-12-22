@@ -1,6 +1,6 @@
 import LowLiquidityError from '../error/LowLiquidityError.js'
 import { routeGasEstimates } from '../router/gas-helpers/gas-helper-config.js'
-import { PoolTypeIndex } from '../router/index.js'
+import { PoolTypeIndex } from '../router/PoolTypeIndex.js'
 import {
   deserializeToPoolSchema,
   serializeFromPoolSchema,
