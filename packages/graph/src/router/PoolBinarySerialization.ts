@@ -352,22 +352,12 @@ export function serializePoolsBinary(
         })
       } else if (pc instanceof BeradromePoolCode) {
         const p = pc.pool as BeradromeRPool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.Beradrome)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.bigUInt(p.reserve0, p.address, 'res0')
-        stream.bigUInt(p.reserve1, p.address, 'res1')
-        stream.bigUInt(p.virtualReserve0, p.address, 'vres0')
+        const liquidityProvider = pc.liquidityProvider
+        p.serialize({ stream, tokenIndex, liquidityProvider })
       } else if (pc instanceof BeradromeRedeemPoolCode) {
         const p = pc.pool as BeradromeRedeemRPool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.BeradromeRedeem)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.bigUInt(p.reserve0, p.address, 'frRes0')
+        const liquidityProvider = pc.liquidityProvider
+        p.serialize({ stream, tokenIndex, liquidityProvider })
       } else if (pc instanceof BexCrocSwapPoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -1184,12 +1174,20 @@ export function deserializePoolsBinary(
         break
       case PoolTypeIndex.Beradrome:
         pools[i++] = new BeradromePoolCode(
-          readBeradromeRPool(stream, tokensArray),
+          BeradromeRPool.deserialize({
+            stream,
+            tokensArray,
+            liquidityProvider,
+          }),
         )
         break
       case PoolTypeIndex.BeradromeRedeem:
         pools[i++] = new BeradromeRedeemPoolCode(
-          readBeradromeRedeemRPool(stream, tokensArray),
+          BeradromeRedeemRPool.deserialize({
+            stream,
+            tokensArray,
+            liquidityProvider,
+          }),
         )
         break
       case PoolTypeIndex.Bex:
@@ -1658,37 +1656,6 @@ function readIzumiRPool(stream: BinReadStream, tokensArray: RToken[]) {
     limitOrdersX,
     limitOrdersY,
   )
-}
-
-function readBeradromeRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): BeradromeRPool {
-  const address = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-  const reserve0 = stream.bigUInt()
-  const reserve1 = stream.bigUInt()
-  const virtualReserve0 = stream.bigUInt()
-  return new BeradromeRPool(
-    address,
-    token0,
-    token1,
-    virtualReserve0,
-    reserve0,
-    reserve1,
-  )
-}
-
-function readBeradromeRedeemRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): BeradromeRedeemRPool {
-  const address = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-  const frRes0 = stream.bigUInt()
-  return new BeradromeRedeemRPool(address, token0, token1, frRes0)
 }
 
 function readBexRPool(
