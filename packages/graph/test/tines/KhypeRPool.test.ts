@@ -16,19 +16,18 @@ describe('KHypeRPool', () => {
 
   beforeEach(() => {
     // Approx Block: Bera 3521282
-    pool = new KhypeRPool(
-      zeroAddress,
-      tokenBase('token0'),
-      tokenBase('token1'),
-      14473734895002350000000000n,
-      14457945694296004365460491n,
-      14686631519357790000000n,
-      5000000000000000000n,
-      maxUint256,
-
-      0n,
-      6962535934990100000000n,
-    )
+    pool = new KhypeRPool({
+      address: zeroAddress,
+      token0: tokenBase('token0'),
+      token1: tokenBase('token1'),
+      totalStaked: 14473734895002350000000000n,
+      tokenSupply: 14457945694296004365460491n,
+      totalClaimed: 14686631519357790000000n,
+      minStakeAmount: 5000000000000000000n,
+      maxStakeAmount: maxUint256,
+      totalSlashing: 0n,
+      totalRewards: 6962535934990100000000n,
+    })
   })
 
   it('should calcOutByIn token0->token1', () => {
