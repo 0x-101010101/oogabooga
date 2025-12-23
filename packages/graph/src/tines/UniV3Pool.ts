@@ -153,7 +153,9 @@ export class UniV3Pool extends RPool {
       this.liquidity = cfg.liquidity
       this.sqrtPriceX96 = cfg.sqrtPriceX96
       this.nearestTick =
-        cfg.tick !== 0 ? this._findTickForPrice(cfg.tick) : cfg.nearestTick
+        cfg.nearestTick !== 0
+          ? cfg.nearestTick
+          : this._findTickForPrice(cfg.tick)
     } else {
       this.liquidity = undefined as unknown as bigint
       this.sqrtPriceX96 = undefined as unknown as bigint
@@ -178,7 +180,7 @@ export class UniV3Pool extends RPool {
       swapGasCostSell: this.swapGasCostSell,
       stepGasCost: this.stepGasCost,
       ticks: this.ticks,
-      tick: this.cfg.tick, // Include tick in serialization
+      tick: 0, // set tick to zero because its not used on deserialization side
     }
   }
 
@@ -209,12 +211,6 @@ export class UniV3Pool extends RPool {
     this.liquidity = liquidity
     this.sqrtPriceX96 = sqrtPriceX96
     this.nearestTick = this._findTickForPrice(tick)
-    this.cfg.reserve0 = reserve0
-    this.cfg.reserve1 = reserve1
-    this.cfg.liquidity = liquidity
-    this.cfg.sqrtPriceX96 = sqrtPriceX96
-    this.cfg.nearestTick = this.nearestTick
-    this.cfg.tick = tick
   }
 
   override poolType(): PoolType {
@@ -544,7 +540,7 @@ export class UniV3DirectionalFeesPool extends UniV3Pool {
       swapGasCostSell: directionalCfg.swapGasCostSell,
       stepGasCost: STEP_GAS_CONSUMPTION,
       ticks: directionalCfg.ticks,
-      tick: directionalCfg.tick ?? 0,
+      tick: directionalCfg.tick,
     })
 
     this.buyFee = directionalCfg.buyFee
@@ -572,7 +568,7 @@ export class UniV3DirectionalFeesPool extends UniV3Pool {
       swapGasCostBuy: this.swapGasCostBuy,
       swapGasCostSell: this.swapGasCostSell,
       ticks: this.ticks,
-      tick: this.directionalCfg.tick, // Include tick in serialization
+      tick: 0, // set tick to zero because its not used on deserialization side
     }
   }
 
