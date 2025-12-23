@@ -16,18 +16,17 @@ describe('ERC4626RPool', () => {
 
   beforeEach(() => {
     // Block: bArtio 7443625
-    pool = new ERC4626RPool(
-      zeroAddress,
-      tokenBase('asset'),
-      tokenBase('vault'),
+    pool = new ERC4626RPool({
+      address: zeroAddress,
+      token0: tokenBase('asset'),
+      token1: tokenBase('vault'),
       // Total asset
-      51153533855475384211337707n,
-      // Total reserve
-      51149269652202087254527162n,
-      80_000,
-      80_000,
-      ERC4626SupportedDirection.BOTH,
-    )
+      reserve0: 51153533855475384211337707n,
+      reserve1: 51149269652202087254527162n,
+      swapGasCostBuy: 80_000,
+      swapGasCostSell: 80_000,
+      supportedDirection: ERC4626SupportedDirection.BOTH,
+    })
   })
 
   it('should calcOutByIn asset->vault', () => {

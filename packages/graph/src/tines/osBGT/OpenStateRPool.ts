@@ -1,7 +1,19 @@
-import { type Address, getAddress } from 'viem'
 import { routeGasEstimates } from '../../router'
-import { ERC4626RPool, ERC4626SupportedDirection } from '../ERC4626RPool'
-import type { RToken } from '../types'
+import { PoolTypeIndex } from '../../router/PoolTypeIndex'
+import {
+  deserializeToPoolSchema,
+  serializeFromPoolSchema,
+} from '../../serializer/SerialisationHelpers'
+import type { InferConfigFromSchema } from '../../serializer/schema/schema.types'
+import type {
+  DeserializationContext,
+  SerializationContext,
+} from '../../serializer/types'
+import {
+  createERC4626PoolSchema,
+  ERC4626RPool,
+  ERC4626SupportedDirection,
+} from '../ERC4626RPool'
 import { OpenStateError } from './error'
 
 export enum Rounding {
@@ -9,7 +21,21 @@ export enum Rounding {
   ROUND_UP = 1,
 }
 
+const openStateSchema = createERC4626PoolSchema({
+  entryFee: { type: 'uint16' },
+  exitFee: { type: 'uint16' },
+  isExtractorFeeExempt: { type: 'uint8' },
+  totalShares: { type: 'bigUInt' },
+} as const)
+
+export type OpenStateRPoolConfig = InferConfigFromSchema<typeof openStateSchema>
+
 export class OpenStateRPool extends ERC4626RPool {
+  static readonly schema = {
+    poolTypeIndex: PoolTypeIndex.OpenState,
+    fields: openStateSchema,
+  }
+
   public readonly MAX_FEE = 15_000
   public readonly FEE_PRECISION = 1_000_000
   public readonly BASIS_POINTS_DIVISOR = 10_000n
@@ -19,35 +45,51 @@ export class OpenStateRPool extends ERC4626RPool {
   public isExtractorFeeExempt: boolean
   public totalShares: bigint
 
-  constructor(
-    // asset
-    token0: RToken,
-    // vault
-    token1: RToken,
-    psm: Address,
-    reserve0: bigint,
-    reserve1: bigint,
-    entryFee: number,
-    exitFee: number,
-    isExtractorFeeExempt: boolean,
-    totalShares: bigint,
-  ) {
-    super(
-      // address of the vault
-      getAddress(psm),
-      token0,
-      token1,
-      reserve0,
-      reserve1,
-      // Taken from
-      routeGasEstimates.OPENSTATE_BUY,
-      routeGasEstimates.OPENSTATE_SELL,
-      ERC4626SupportedDirection.BOTH,
-    )
-    this.isExtractorFeeExempt = isExtractorFeeExempt
-    this.entryFee = entryFee
-    this.exitFee = exitFee
-    this.totalShares = totalShares
+  constructor(public cfg: OpenStateRPoolConfig) {
+    super({
+      ...cfg,
+      supportedDirection: ERC4626SupportedDirection.BOTH,
+      swapGasCostBuy: routeGasEstimates.OPENSTATE_BUY,
+      swapGasCostSell: routeGasEstimates.OPENSTATE_SELL,
+    })
+    this.entryFee = cfg.entryFee
+    this.exitFee = cfg.exitFee
+    this.isExtractorFeeExempt = cfg.isExtractorFeeExempt === 1
+    this.totalShares = cfg.totalShares
+  }
+
+  readonly serializationSchema = OpenStateRPool.schema
+
+  getSerializableValues(): InferConfigFromSchema<typeof openStateSchema> {
+    return {
+      address: this.address,
+      token0: this.token0,
+      token1: this.token1,
+      reserve0: this.reserve0,
+      reserve1: this.reserve1,
+      swapGasCostBuy: this.swapGasCostBuy,
+      swapGasCostSell: this.swapGasCostSell,
+      supportedDirection: this.supportedDirection,
+      entryFee: this.entryFee,
+      exitFee: this.exitFee,
+      isExtractorFeeExempt: this.isExtractorFeeExempt ? 1 : 0,
+      totalShares: this.totalShares,
+    }
+  }
+
+  serialize(ctx: SerializationContext) {
+    const schema = this.serializationSchema
+    const values = this.getSerializableValues()
+
+    ctx.stream.str16(ctx.liquidityProvider)
+    ctx.stream.uint8(schema.poolTypeIndex)
+
+    serializeFromPoolSchema(ctx, schema.fields, values)
+  }
+
+  static deserialize(ctx: DeserializationContext) {
+    const cfg = deserializeToPoolSchema(ctx, openStateSchema)
+    return new OpenStateRPool(cfg)
   }
 
   protected convertToAssetsWithOffset(shares: bigint, assets: bigint): bigint {

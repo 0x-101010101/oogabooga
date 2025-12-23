@@ -1,45 +1,88 @@
-import type { Address } from 'viem'
 import LowLiquidityError from '../error/LowLiquidityError'
 import SingleSideLiquidity from '../error/SingleSideLiquidityError'
+import { PoolTypeIndex } from '../router/PoolTypeIndex'
+import {
+  deserializeToPoolSchema,
+  serializeFromPoolSchema,
+} from '../serializer/SerialisationHelpers'
+import {
+  erc4626BaseSchema,
+  type InferConfigFromSchema,
+} from '../serializer/schema/PoolSchemaBuilder'
+import type {
+  DeserializationContext,
+  SerializationContext,
+} from '../serializer/types'
 import { RPool } from './RPool.js'
-import { PoolType, type RToken } from './types'
+import { PoolType } from './types'
 
-// Making enum for ease of serialization.
 export enum ERC4626SupportedDirection {
   BOTH = 0,
   DEPOSIT = 1,
   REDEEM = 2,
 }
 
+export {
+  createERC4626PoolSchema,
+  erc4626BaseSchema,
+} from '../serializer/schema/PoolSchemaBuilder'
+
+const erc4626Schema = erc4626BaseSchema
+
+export type ERC4626RPoolConfig = InferConfigFromSchema<typeof erc4626Schema>
+
 export class ERC4626RPool extends RPool {
+  static readonly schema = {
+    poolTypeIndex: PoolTypeIndex.ERC4626,
+    fields: erc4626Schema,
+  }
+
   supportedDirection: ERC4626SupportedDirection
 
-  constructor(
-    address: Address,
-    // asset
-    token0: RToken,
-    // vault
-    token1: RToken,
-    // totalAsset
-    reserve0: bigint,
-    // totalSupply
-    reserve1: bigint,
-    swapCostBuy: number,
-    swapCostSell: number,
-    supportedDirection: ERC4626SupportedDirection,
-  ) {
+  constructor(public cfg: ERC4626RPoolConfig) {
     super(
-      address,
-      token0,
-      token1,
+      cfg.address,
+      cfg.token0,
+      cfg.token1,
       0,
-      reserve0,
-      reserve1,
+      cfg.reserve0,
+      cfg.reserve1,
       undefined,
-      swapCostBuy,
-      swapCostSell,
+      cfg.swapGasCostBuy,
+      cfg.swapGasCostSell,
     )
-    this.supportedDirection = supportedDirection
+    this.supportedDirection =
+      cfg.supportedDirection as ERC4626SupportedDirection
+  }
+
+  readonly serializationSchema = ERC4626RPool.schema
+
+  getSerializableValues(): InferConfigFromSchema<typeof erc4626Schema> {
+    return {
+      address: this.address,
+      token0: this.token0,
+      token1: this.token1,
+      reserve0: this.reserve0,
+      reserve1: this.reserve1,
+      swapGasCostBuy: this.swapGasCostBuy,
+      swapGasCostSell: this.swapGasCostSell,
+      supportedDirection: this.supportedDirection,
+    }
+  }
+
+  serialize(ctx: SerializationContext) {
+    const schema = this.serializationSchema
+    const values = this.getSerializableValues()
+
+    ctx.stream.str16(ctx.liquidityProvider)
+    ctx.stream.uint8(schema.poolTypeIndex)
+
+    serializeFromPoolSchema(ctx, schema.fields, values)
+  }
+
+  static deserialize(ctx: DeserializationContext) {
+    const cfg = deserializeToPoolSchema(ctx, erc4626Schema)
+    return new ERC4626RPool(cfg)
   }
 
   override poolType(): PoolType {

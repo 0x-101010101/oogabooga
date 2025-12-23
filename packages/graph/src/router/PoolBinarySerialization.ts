@@ -39,7 +39,6 @@ import {
   CurveStablePoolCore,
   DecimalAdjustor,
   ERC4626RPool,
-  type ERC4626SupportedDirection,
   HoneySwapRPool,
   HoneySwapRPoolV2,
   HyperBeatUSDTVaultRPool,
@@ -484,12 +483,8 @@ export function serializePoolsBinary(
         })
       } else if (pc instanceof WeBeraPoolCode) {
         const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.WeBera)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.bigUInt(p.reserve0, p.address, 'res0')
-        stream.bigUInt(p.reserve1, p.address, 'res1')
+        const liquidityProvider = pc.liquidityProvider
+        p.serialize({ stream, tokenIndex, liquidityProvider })
       } else if (pc instanceof PandaPoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -508,13 +503,8 @@ export function serializePoolsBinary(
         stream.bigUInt(p.totalRaise)
       } else if (pc instanceof OrigamiV2PoolCode) {
         const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.OrigamiV2)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.bigUInt(p.reserve0, p.address, 'res0')
-        stream.bigUInt(p.reserve1, p.address, 'res1')
-        stream.uint16(Math.floor(p.withdrawFee * SMALL_FEE_FRACTION)) // can be optimized - usually 0.003
+        const liquidityProvider = pc.liquidityProvider
+        p.serialize({ stream, tokenIndex, liquidityProvider })
       } else if (pc instanceof PendleSYPoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -539,17 +529,8 @@ export function serializePoolsBinary(
         stream.uint32(Number(pc.pool.currTimestamp))
       } else if (pc instanceof OpenStatePoolCode) {
         const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.OpenState)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.address(p.address)
-        stream.bigUInt(p.reserve0, p.address, 'res0')
-        stream.bigUInt(p.reserve1, p.address, 'res1')
-        stream.uint16(Math.floor(p.entryFee)) // can be optimized - usually 0.003
-        stream.uint16(Math.floor(p.exitFee)) // can be optimized - usually 0.003
-        stream.uint8(p.isExtractorFeeExempt ? 1 : 0)
-        stream.bigUInt(p.totalShares)
+        const liquidityProvider = pc.liquidityProvider
+        p.serialize({ stream, tokenIndex, liquidityProvider })
       } else if (pc instanceof IBeraPoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -762,17 +743,8 @@ export function serializePoolsBinary(
         stream.uint24(p.swapGasCostSell)
       } else if (pc instanceof ERC4626PoolCode) {
         const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.ERC4626)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.bigUInt(p.reserve0)
-        stream.bigUInt(p.reserve1)
-        // Unlikely any gas uses beyond uint24
-        stream.uint24(p.swapGasCostBuy)
-        stream.uint24(p.swapGasCostSell)
-        stream.uint8(p.supportedDirection)
+        const liquidityProvider = pc.liquidityProvider
+        p.serialize({ stream, tokenIndex, liquidityProvider })
       } else if (pc instanceof KHypePoolCode) {
         const p = pc.pool
         p.serialize({
@@ -1182,14 +1154,20 @@ export function deserializePoolsBinary(
           })
         break
       case PoolTypeIndex.WeBera:
-        pools[i++] = new WeBeraPoolCode(readWeBeraRPool(stream, tokensArray))
+        pools[i++] = new WeBeraPoolCode(
+          WeBeraRPool.deserialize({ stream, tokensArray, liquidityProvider }),
+        )
         break
       case PoolTypeIndex.Panda:
         pools[i++] = new PandaPoolCode(readPandaRPool(stream, tokensArray))
         break
       case PoolTypeIndex.OrigamiV2:
         pools[i++] = new OrigamiV2PoolCode(
-          readOrigamiV2RPool(stream, tokensArray),
+          OrigamiV2RPool.deserialize({
+            stream,
+            tokensArray,
+            liquidityProvider,
+          }),
         )
         break
       case PoolTypeIndex.PendleSY:
@@ -1203,7 +1181,13 @@ export function deserializePoolsBinary(
         )
         break
       case PoolTypeIndex.OpenState:
-        pools[i++] = new OpenStatePoolCode(readOsBGTRPool(stream, tokensArray))
+        pools[i++] = new OpenStatePoolCode(
+          OpenStateRPool.deserialize({
+            stream,
+            tokensArray,
+            liquidityProvider,
+          }),
+        )
         break
       case PoolTypeIndex.IBera:
         pools[i++] = new IBeraPoolCode(readIBeraPool(stream, tokensArray))
@@ -1263,8 +1247,8 @@ export function deserializePoolsBinary(
         break
       case PoolTypeIndex.ERC4626:
         pools[i++] = new ERC4626PoolCode(
-          readERC4626RPool(stream, tokensArray),
-          liquidityProvider,
+          ERC4626RPool.deserialize({ stream, tokensArray, liquidityProvider }),
+          liquidityProvider as ChainLiquidityProviders,
         )
         break
       case PoolTypeIndex.KHype:
@@ -1783,18 +1767,6 @@ function readBalV2WeightedPoolCore(
   })
 }
 
-function readWeBeraRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): WeBeraRPool {
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-  const reserve0 = stream.bigUInt()
-  const reserve1 = stream.bigUInt()
-
-  return new WeBeraRPool(token0, token1, reserve0, reserve1)
-}
-
 function readPandaRPool(
   stream: BinReadStream,
   tokensArray: RToken[],
@@ -1826,19 +1798,6 @@ function readPandaRPool(
     minTradeSize,
     totalRaise,
   )
-}
-
-function readOrigamiV2RPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): OrigamiV2RPool {
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-  const reserve0 = stream.bigUInt()
-  const reserve1 = stream.bigUInt()
-  const withdrawFee = stream.uint16() * SMALL_FEE_FRACTION
-
-  return new OrigamiV2RPool(token0, token1, reserve0, reserve1, withdrawFee)
 }
 
 function readPendleSYRPool(
@@ -1877,33 +1836,6 @@ function readPendleMarketPool(
     marketState,
     pyIndex,
     currTimestamp,
-  )
-}
-
-function readOsBGTRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): OpenStateRPool {
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-  const psm = stream.address()
-  const reserve0 = stream.bigUInt()
-  const reserve1 = stream.bigUInt()
-  const entryFee = stream.uint16()
-  const exitFee = stream.uint16()
-  const isExtractorExempt = stream.uint8() > 0
-  const totalShares = stream.bigUInt()
-
-  return new OpenStateRPool(
-    token0,
-    token1,
-    psm,
-    reserve0,
-    reserve1,
-    entryFee,
-    exitFee,
-    isExtractorExempt,
-    totalShares,
   )
 }
 
@@ -1982,31 +1914,6 @@ function readPBeraRPool(
   const token1 = tokensArray[stream.uint24()] as RToken
 
   return new PBERARPool(stacker, token0, token1)
-}
-
-function readERC4626RPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): ERC4626RPool {
-  const address = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-  const res0 = stream.bigUInt()
-  const res1 = stream.bigUInt()
-  const swapGasCostBuy = stream.uint24()
-  const swapGasCostSell = stream.uint24()
-  const supportedDirection = stream.uint8() as ERC4626SupportedDirection
-
-  return new ERC4626RPool(
-    address,
-    token0,
-    token1,
-    res0,
-    res1,
-    swapGasCostBuy,
-    swapGasCostSell,
-    supportedDirection,
-  )
 }
 
 function readNablaPoolCore(
