@@ -1,5 +1,4 @@
 import invariant from 'tiny-invariant'
-import type { ChainId } from '../../chain/index.js'
 import type { BridgeBento, MultiRoute, RouteLeg } from '../../tines/index.js'
 import { HEXer } from '../HEXer.js'
 import type { ChainLiquidityProviders } from '../liquidity-providers/index.js'
@@ -7,15 +6,12 @@ import { Bridge } from './Bridge.js'
 import { PoolCode } from './PoolCode.js'
 
 // BentoBox can be used on any chain
-export class BentoBridgePoolCode<T extends ChainId = ChainId> extends PoolCode<
-  BridgeBento,
-  T
-> {
+export class BentoBridgePoolCode extends PoolCode<BridgeBento> {
   bentoBoxAddress: string
 
   constructor(
     pool: BridgeBento,
-    liquidityProvider: ChainLiquidityProviders<T>,
+    liquidityProvider: ChainLiquidityProviders,
     _providerName: string,
     bentoBoxAddress: `0x${string}`,
   ) {

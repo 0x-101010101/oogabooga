@@ -4,10 +4,7 @@ import { HEXer } from '../HEXer'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
 import { PoolCode } from './PoolCode.js'
 
-// YBera is only available on BERACHAIN chains
-type YBeraChainId = typeof ChainId.BERACHAIN | typeof ChainId.BERACHAIN_BEPOLIA
-
-export class YBeraPoolCode extends PoolCode<YBERAPool, YBeraChainId> {
+export class YBeraPoolCode extends PoolCode<YBERAPool> {
   constructor(pool: YBERAPool) {
     super(
       pool,

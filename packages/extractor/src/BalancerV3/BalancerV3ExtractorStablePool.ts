@@ -924,7 +924,7 @@ export class BalancerV3ExtractorStablePool {
 
   public getPoolCodes(
     core: BalV3StablePoolCore,
-    provider: ChainLiquidityProviders<BalancerV3SupportedChainIds>,
+    provider: ChainLiquidityProviders,
   ): BalancerV3StablePoolCode[] {
     const pools: BalancerV3StablePoolCode[] = []
     if (!core.invariantCache) return []

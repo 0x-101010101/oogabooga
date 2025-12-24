@@ -26,10 +26,11 @@ export type BrownFiV2PoolState = {
 export interface BrownFiV2Factory {
   address: Address
   router: Address
-  provider: ChainLiquidityProviders<BrownFiV2SupportedChainIds>
+  provider: ChainLiquidityProviders
   pythBaseEndpoint: string
   pythRetryInterval: number
   // specific to hyperevm which uses a custom formula to calculate the price
   priceUpdateInterval: number
   brownFiV2BaseEndpoint: string
+  blacklistPools: Address[]
 }

@@ -9,7 +9,6 @@ import { logger } from '@oogabooga/core/logger'
 import {
   type ChainLiquidityProviders,
   CurveV2PoolCode,
-  type CurveV2SupportedChainIds,
   containsToken,
   type Token,
 } from '@oogabooga/graph'
@@ -30,7 +29,7 @@ import type { EventTypes } from './types'
 
 export type FactoryCurveV2 = {
   twoCryptoPoolFactory: Address
-  liquidityProvider: ChainLiquidityProviders<CurveV2SupportedChainIds>
+  liquidityProvider: ChainLiquidityProviders
   buyGasCost: number
   sellGasCost: number
 }

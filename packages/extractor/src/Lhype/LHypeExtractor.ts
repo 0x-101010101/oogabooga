@@ -253,13 +253,15 @@ export class LHypeExtractor {
 
   private getPoolCode(state: LHypePoolState) {
     return new LHypePoolCode(
-      new LHypeRPool(
-        state.address,
-        state.token0,
-        state.token1,
-        state.accountantExchangeRate,
-        state.token0RateData,
-      ),
+      new LHypeRPool({
+        address: state.address,
+        token0: state.token0,
+        token1: state.token1,
+        accountantExchangeRate: state.accountantExchangeRate,
+        exchangeRateInQuoteDecimals:
+          state.token0RateData.exchangeRateInQuoteDecimals,
+        isPeggedToBase: state.token0RateData.isPeggedToBase ? 1 : 0,
+      }),
     )
   }
 

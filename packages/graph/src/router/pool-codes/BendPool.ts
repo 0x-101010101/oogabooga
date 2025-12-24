@@ -11,10 +11,7 @@ import { HEXer } from '../HEXer.js'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-// Bend is only available on BERACHAIN chains
-type BendChainId = typeof ChainId.BERACHAIN | typeof ChainId.BERACHAIN_BEPOLIA
-
-export class BendPoolCode extends PoolCode<BridgeUnlimited, BendChainId> {
+export class BendPoolCode extends PoolCode<BridgeUnlimited> {
   constructor(pool: BridgeUnlimited) {
     super(
       pool,

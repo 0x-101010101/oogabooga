@@ -4,13 +4,7 @@ import type { BrownFiV2RPool, MultiRoute, RouteLeg } from '../../tines/index.js'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-// BrownFi is only available on BERACHAIN and HYPER_EVM chains
-type BrownFiV2ChainId = typeof ChainId.BERACHAIN | typeof ChainId.HYPER_EVM
-
-export class BrownFiV2PoolCode extends PoolCode<
-  BrownFiV2RPool,
-  BrownFiV2ChainId
-> {
+export class BrownFiV2PoolCode extends PoolCode<BrownFiV2RPool> {
   constructor(pool: BrownFiV2RPool) {
     super(
       pool,

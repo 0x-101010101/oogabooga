@@ -1,7 +1,15 @@
 import { getBlockNumberCall } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { containsToken, OrigamiV2PoolCode, type Token } from '@oogabooga/graph'
-import { OrigamiV2RPool } from '@oogabooga/graph/tines'
+import {
+  containsToken,
+  OrigamiV2PoolCode,
+  routeGasEstimates,
+  type Token,
+} from '@oogabooga/graph'
+import {
+  ERC4626SupportedDirection,
+  OrigamiV2RPool,
+} from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
 import {
   decodeEventLog,
@@ -288,13 +296,17 @@ export class OrigamiV2Extractor {
 
   private getPoolCode(vault: OrigamiV2VaultState): OrigamiV2PoolCode {
     return new OrigamiV2PoolCode(
-      new OrigamiV2RPool(
-        vault.asset,
-        vault.vault,
-        this.getTotalAssets(vault),
-        vault.totalSupply,
-        vault.withdrawalFee,
-      ),
+      new OrigamiV2RPool({
+        address: vault.vault.address,
+        token0: vault.asset,
+        token1: vault.vault,
+        reserve0: this.getTotalAssets(vault),
+        reserve1: vault.totalSupply,
+        withdrawFee: vault.withdrawalFee,
+        swapGasCostBuy: routeGasEstimates.ORIGAMI_V2_DEPOSIT,
+        swapGasCostSell: routeGasEstimates.ORIGAMI_V2_REDEEM,
+        supportedDirection: ERC4626SupportedDirection.BOTH,
+      }),
     )
   }
 

@@ -3,7 +3,11 @@ import { EventEmitter } from 'node:events'
 import { logger } from '@oogabooga/core/logger'
 import type { Token } from '@oogabooga/graph/currency'
 import { type PoolCode, UniV3PoolCode } from '@oogabooga/graph/router'
-import { type CLTick, UniV3Pool } from '@oogabooga/graph/tines'
+import {
+  type CLTick,
+  STEP_GAS_CONSUMPTION,
+  UniV3Pool,
+} from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
 import { decodeEventLog, erc20Abi, type Log } from 'viem'
 import type { Counter } from '../Counter.js'
@@ -279,20 +283,22 @@ export class AlgebraPoolWatcher extends EventEmitter {
     const ticks = this.wordLoadManager.getMaxTickDiapason(this.state.tick)
     if (ticks.length === 0) return
 
-    const v3Pool = new UniV3Pool(
-      this.address,
-      this.token0.toRToken,
-      this.token1.toRToken,
-      this.state.fee / 1_000_000,
-      this.state.reserve0,
-      this.state.reserve1,
-      this.state.tick,
-      this.state.liquidity,
-      this.state.sqrtPriceX96,
+    const v3Pool = new UniV3Pool({
+      address: this.address,
+      token0: this.token0.toRToken,
+      token1: this.token1.toRToken,
+      fee: this.state.fee / 1_000_000,
+      reserve0: this.state.reserve0,
+      reserve1: this.state.reserve1,
+      tick: this.state.tick,
+      liquidity: this.state.liquidity,
+      sqrtPriceX96: this.state.sqrtPriceX96,
       ticks,
-      this.factory.buyGasCost,
-      this.factory.sellGasCost,
-    )
+      swapGasCostBuy: this.factory.buyGasCost,
+      swapGasCostSell: this.factory.sellGasCost,
+      stepGasCost: STEP_GAS_CONSUMPTION,
+      nearestTick: 0,
+    })
     const pc = new UniV3PoolCode(v3Pool, this.factory.provider)
     this.lastPoolCode = pc
     return pc

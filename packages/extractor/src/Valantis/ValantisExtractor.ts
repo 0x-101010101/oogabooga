@@ -3,7 +3,6 @@ import type {
   ChainLiquidityProviders,
   ValantisPoolCode,
 } from '@oogabooga/graph'
-import type { ValantisV2ChainId } from '@oogabooga/graph/config'
 import type { PublicClient } from 'viem'
 import type { FactoryValantis, LogFilter2, TokenManager } from '../'
 import { MemoryProfiler } from '../MemoryProfiler.js'
@@ -20,7 +19,7 @@ export class ValantisExtractor {
   private readonly memoryProfiler = new MemoryProfiler('ValantisExtractor')
 
   private poolTrackers: Map<
-    ChainLiquidityProviders<ValantisV2ChainId>,
+    ChainLiquidityProviders,
     ValantisSTHypeTracker | ValantisKHypeTracker
   > = new Map()
 

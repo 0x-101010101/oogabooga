@@ -4,12 +4,7 @@ import { HEXer } from '../HEXer'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
 import { PoolCode } from './PoolCode.js'
 
-type HyperBeatStableChainId = typeof ChainId.HYPER_EVM
-
-export class HyperBeatStablePoolCode extends PoolCode<
-  HyperBeatUSDTVaultRPool,
-  HyperBeatStableChainId
-> {
+export class HyperBeatStablePoolCode extends PoolCode<HyperBeatUSDTVaultRPool> {
   constructor(pool: HyperBeatUSDTVaultRPool) {
     super(
       pool,

@@ -275,18 +275,18 @@ export class KhypeExtractor {
 
   private getPoolCode(vault: KhypePoolState): KHypePoolCode {
     return new KHypePoolCode(
-      new KhypeRPool(
-        vault.address,
-        vault.token0,
-        vault.token1,
-        vault.totalStaked,
-        vault.tokenSupply,
-        vault.totalClaimed,
-        vault.minStakeAmount,
-        vault.maxStakeAmount,
-        vault.totalSlashing,
-        vault.totalRewards,
-      ),
+      new KhypeRPool({
+        address: vault.address,
+        token0: vault.token0,
+        token1: vault.token1,
+        totalStaked: vault.totalStaked,
+        tokenSupply: vault.tokenSupply,
+        totalClaimed: vault.totalClaimed,
+        minStakeAmount: vault.minStakeAmount,
+        maxStakeAmount: vault.maxStakeAmount,
+        totalSlashing: vault.totalSlashing,
+        totalRewards: vault.totalRewards,
+      }),
     )
   }
 

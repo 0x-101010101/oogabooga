@@ -1,10 +1,9 @@
-import { Elysia } from '@oogabooga/core/elysia'
-import {
-  type LiquidityProviders,
-  tLiquidityProvidersSchema,
-} from '@oogabooga/graph'
+import { Elysia, type Static } from '@oogabooga/core/elysia'
+import { tLiquidityProvidersSchema } from '@oogabooga/graph'
 import { CHAIN_ID } from '../config'
 import { extractorClient } from '../providers'
+
+type LiquidityProviders = Static<ReturnType<typeof tLiquidityProvidersSchema>>
 
 const liquiditySourcesApi = new Elysia({
   prefix: '/liquidity-sources',
@@ -17,7 +16,7 @@ const liquiditySourcesApi = new Elysia({
       set.headers['Cache-Control'] =
         's-maxage=3600, stale-while-revalidate=86400'
 
-      return extractor.getLiquidityProviders() as LiquidityProviders // todo needs to be fixed in extractor
+      return extractor.getLiquidityProviders() as LiquidityProviders
     },
     {
       response: {

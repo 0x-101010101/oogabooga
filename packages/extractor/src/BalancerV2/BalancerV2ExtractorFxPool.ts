@@ -9,7 +9,6 @@ import {
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
 import {
-  type BalancerV2SupportedChainIds,
   BalV2FxPoolPoolCode,
   type ChainLiquidityProviders,
   routeGasEstimates,
@@ -355,7 +354,7 @@ export class BalancerV2ExtractorFxPool extends BalancerV2ExtractorPoolBase<
 
   protected getPoolCodes(
     core: BalV2PoolCore,
-    provider: ChainLiquidityProviders<BalancerV2SupportedChainIds>,
+    provider: ChainLiquidityProviders,
   ): BalV2FxPoolPoolCode[] {
     const pools: BalV2FxPoolPoolCode[] = []
 

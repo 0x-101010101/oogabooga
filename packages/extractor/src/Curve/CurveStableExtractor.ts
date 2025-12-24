@@ -8,7 +8,6 @@ import {
   safeResult,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import type { CurveStableSupportedChainIds } from '@oogabooga/graph'
 import { containsToken, type Token } from '@oogabooga/graph/currency'
 import {
   type ChainLiquidityProviders,
@@ -40,7 +39,7 @@ export type FactoryCurveStable = {
   stablePoolFactory: Address
   ratesPollingInterval: number
   balancePollingInterval: number
-  liquidityProvider: ChainLiquidityProviders<CurveStableSupportedChainIds>
+  liquidityProvider: ChainLiquidityProviders
   buyGasCost: number
   sellGasCost: number
 }

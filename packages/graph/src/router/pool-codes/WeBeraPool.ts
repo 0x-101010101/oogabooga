@@ -4,15 +4,12 @@ import { HEXer } from '../HEXer'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
 import { PoolCode } from './PoolCode.js'
 
-// WeBera is only available on BERACHAIN chains
-type WeBeraChainId = typeof ChainId.BERACHAIN | typeof ChainId.BERACHAIN_BEPOLIA
-
-export class WeBeraPoolCode extends PoolCode<WeBeraRPool, WeBeraChainId> {
+export class WeBeraPoolCode extends PoolCode<WeBeraRPool> {
   constructor(pool: WeBeraRPool) {
     super(
       pool,
-      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].WeBera,
-      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].WeBera,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Webera,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Webera,
     )
   }
 
