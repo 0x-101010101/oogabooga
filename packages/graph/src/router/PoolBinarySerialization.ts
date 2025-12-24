@@ -226,13 +226,8 @@ export function serializePoolsBinary(
         p.serialize({ stream, tokenIndex, liquidityProvider })
       } else if (pc instanceof NativeWrapBridgePoolCode) {
         const p = pc.pool as BridgeUnlimited
-        // Native wrappers for example
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.Bridge)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.uint24(Math.floor(p.fee * FEE_FRACTIONS)) // can be optimized - usually 0.003
+        const liquidityProvider = pc.liquidityProvider
+        p.serialize({ stream, tokenIndex, liquidityProvider })
       } else if (pc instanceof BeradromePoolCode) {
         const p = pc.pool as BeradromeRPool
         const liquidityProvider = pc.liquidityProvider
