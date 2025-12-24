@@ -226,13 +226,8 @@ export function serializePoolsBinary(
         p.serialize({ stream, tokenIndex, liquidityProvider })
       } else if (pc instanceof NativeWrapBridgePoolCode) {
         const p = pc.pool as BridgeUnlimited
-        // Native wrappers for example
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.Bridge)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.uint24(Math.floor(p.fee * FEE_FRACTIONS)) // can be optimized - usually 0.003
+        const liquidityProvider = pc.liquidityProvider
+        p.serialize({ stream, tokenIndex, liquidityProvider })
       } else if (pc instanceof BeradromePoolCode) {
         const p = pc.pool as BeradromeRPool
         const liquidityProvider = pc.liquidityProvider
@@ -389,10 +384,8 @@ export function serializePoolsBinary(
         p.serialize({ stream, tokenIndex, liquidityProvider })
       } else if (pc instanceof PendleSYPoolCode) {
         const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.PendleSY)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
+        const liquidityProvider = pc.liquidityProvider
+        p.serialize({ stream, tokenIndex, liquidityProvider })
       } else if (pc instanceof PendleMarketPoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -442,17 +435,12 @@ export function serializePoolsBinary(
         stream.uint8(p.isLocked ? 1 : 0)
       } else if (pc instanceof YBeraPoolCode) {
         const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.YBera)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
+        const liquidityProvider = pc.liquidityProvider
+        p.serialize({ stream, tokenIndex, liquidityProvider })
       } else if (pc instanceof PberaPoolCode) {
         const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.PBera)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
+        const liquidityProvider = pc.liquidityProvider
+        p.serialize({ stream, tokenIndex, liquidityProvider })
       } else if (pc instanceof NablaPoolCode) {
         const p = pc.pool
 
@@ -643,11 +631,8 @@ export function serializePoolsBinary(
         })
       } else if (pc instanceof STHypePoolCode) {
         const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.STHype)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
+        const liquidityProvider = pc.liquidityProvider
+        p.serialize({ stream, tokenIndex, liquidityProvider })
       } else if (pc instanceof HyperBeatStablePoolCode) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)

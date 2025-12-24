@@ -413,12 +413,14 @@ function createStargateBridge(rnd: () => number, net1: Network, net2: Network) {
       bridgeState,
       false,
     ),
-    new BridgeUnlimited(
-      `0x-BridgeUnlimited ${stg0.address}-${stg1.address}`,
-      stg0,
-      stg1,
-      0,
-    ),
+    new BridgeUnlimited({
+      address: `0x-BridgeUnlimited ${stg0.address}-${stg1.address}`,
+      token0: stg0,
+      token1: stg1,
+      fee: 0,
+      swapGasCostBuy: 200_000,
+      swapGasCostSell: 200_000,
+    }),
   ]
 }
 
