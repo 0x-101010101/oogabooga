@@ -162,7 +162,7 @@ export type CompetitorOutcomes = z.infer<typeof competitorOutcomesSchema>
 
 type CompetitorRoute = {
   source: Competitor
-  liquidityProviders: ChainLiquidityProviders<ChainId>[]
+  liquidityProviders: ChainLiquidityProviders[]
   route: MultiRoute
 }
 
@@ -204,7 +204,7 @@ export class Router {
     toToken: Type,
     gasPrice: number,
     routerConfig: RouterConfig,
-    providers?: ChainLiquidityProviders<ChainId>[], // all providers if undefined
+    providers?: ChainLiquidityProviders[], // all providers if undefined
     obFlow?: number,
     poolBlacklist?: Address[],
   ): {
@@ -255,18 +255,15 @@ export class Router {
       }
     }
 
-    let competitors: [
-      Competitor,
-      ChainLiquidityProviders<typeof ChainId.BERACHAIN>[],
-    ][]
+    let competitors: [Competitor, ChainLiquidityProviders[]][]
 
     if (chainId === ChainId.BERACHAIN) {
       competitors = [
         [
           Competitor.Bex,
           [
-            LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BerachainSwapComposableStable,
-            LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BerachainSwapWeighted,
+            LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BeraswapComposableStable,
+            LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BeraswapWeighted,
             LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].sWBera,
           ],
         ],
@@ -430,7 +427,7 @@ export class Router {
     toToken: Type,
     gasPrice: number,
     routerConfig: RouterConfig,
-    providers?: ChainLiquidityProviders<ChainId>[], // all providers if undefined
+    providers?: ChainLiquidityProviders[], // all providers if undefined
     poolFilter?: PoolFilter,
     flow?: number,
   ): MultiRoute {

@@ -1,9 +1,40 @@
-import { type Address, getAddress, maxUint256 } from 'viem'
+import { getAddress, maxUint256 } from 'viem'
+import { PoolTypeIndex } from '../../router/PoolTypeIndex.js'
+import {
+  deserializeToPoolSchema,
+  serializeFromPoolSchema,
+} from '../../serializer/SerialisationHelpers.js'
+import {
+  createPoolSchema,
+  type InferConfigFromSchema,
+} from '../../serializer/schema/PoolSchemaBuilder.js'
+import type {
+  DeserializationContext,
+  SerializationContext,
+} from '../../serializer/types.js'
 import { RPool } from '../RPool'
-import { PoolType, type RToken } from '../types'
+import { PoolType } from '../types'
 import { KhypeError } from './error'
 
+const khypeSchema = createPoolSchema({
+  address: { type: 'address' },
+  token0: { type: 'token' },
+  token1: { type: 'token' },
+  totalStaked: { type: 'bigUInt' },
+  tokenSupply: { type: 'bigUInt' },
+  totalClaimed: { type: 'bigUInt' },
+  minStakeAmount: { type: 'bigUInt' },
+  maxStakeAmount: { type: 'bigUInt' },
+  totalSlashing: { type: 'bigUInt' },
+  totalRewards: { type: 'bigUInt' },
+} as const)
+
 export class KhypeRPool extends RPool {
+  static readonly schema = {
+    poolTypeIndex: PoolTypeIndex.KHype,
+    fields: khypeSchema,
+  }
+
   public readonly ONE_ETHER = 1000000000000000000n
 
   public totalStaked: bigint
@@ -14,26 +45,57 @@ export class KhypeRPool extends RPool {
   public totalSlashing: bigint
   public totalRewards: bigint
 
-  constructor(
-    address: Address,
-    token0: RToken,
-    token1: RToken,
-    totalStaked: bigint,
-    tokenSupply: bigint,
-    totalClaimed: bigint,
-    minStakeAmount: bigint,
-    maxStakeAmount: bigint,
-    totalSlashing: bigint,
-    totalRewards: bigint,
-  ) {
-    super(getAddress(address), token0, token1, 0, -1n, -1n, 150_000, 150_000)
-    this.totalStaked = totalStaked
-    this.tokenSupply = tokenSupply
-    this.totalClaimed = totalClaimed
-    this.minStakeAmount = minStakeAmount
-    this.maxStakeAmount = maxStakeAmount === 0n ? maxUint256 : maxStakeAmount
-    this.totalSlashing = totalSlashing
-    this.totalRewards = totalRewards
+  constructor(public cfg: InferConfigFromSchema<typeof khypeSchema>) {
+    super(
+      getAddress(cfg.address),
+      cfg.token0,
+      cfg.token1,
+      0,
+      -1n,
+      -1n,
+      150_000,
+      150_000,
+    )
+    this.totalStaked = cfg.totalStaked
+    this.tokenSupply = cfg.tokenSupply
+    this.totalClaimed = cfg.totalClaimed
+    this.minStakeAmount = cfg.minStakeAmount
+    this.maxStakeAmount =
+      cfg.maxStakeAmount === 0n ? maxUint256 : cfg.maxStakeAmount
+    this.totalSlashing = cfg.totalSlashing
+    this.totalRewards = cfg.totalRewards
+  }
+
+  readonly serializationSchema = KhypeRPool.schema
+
+  getSerializableValues(): InferConfigFromSchema<typeof khypeSchema> {
+    return {
+      address: this.address,
+      token0: this.token0,
+      token1: this.token1,
+      totalStaked: this.totalStaked,
+      tokenSupply: this.tokenSupply,
+      totalClaimed: this.totalClaimed,
+      minStakeAmount: this.minStakeAmount,
+      maxStakeAmount: this.maxStakeAmount,
+      totalSlashing: this.totalSlashing,
+      totalRewards: this.totalRewards,
+    }
+  }
+
+  serialize(ctx: SerializationContext) {
+    const schema = this.serializationSchema
+    const values = this.getSerializableValues()
+
+    ctx.stream.str16(ctx.liquidityProvider)
+    ctx.stream.uint8(schema.poolTypeIndex)
+
+    serializeFromPoolSchema(ctx, schema.fields, values)
+  }
+
+  static deserialize(ctx: DeserializationContext) {
+    const cfg = deserializeToPoolSchema(ctx, khypeSchema)
+    return new KhypeRPool(cfg)
   }
 
   private exchangeRatio(): bigint {

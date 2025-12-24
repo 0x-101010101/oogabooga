@@ -1,19 +1,15 @@
-import type { ChainId } from '../../chain/index.js'
 import type { MultiRoute, RouteLeg, RPool } from '../../tines/index.js'
 import type { ChainLiquidityProviders } from '../liquidity-providers/index.js'
 
 // RPool extention for RP coding
-export abstract class PoolCode<
-  TPool extends RPool = RPool,
-  TChainId extends ChainId = ChainId,
-> {
+export abstract class PoolCode<TPool extends RPool = RPool> {
   pool: TPool
-  liquidityProvider: ChainLiquidityProviders<TChainId>
+  liquidityProvider: ChainLiquidityProviders
   poolName: string
 
   constructor(
     pool: TPool,
-    liquidityProvider: ChainLiquidityProviders<TChainId>,
+    liquidityProvider: ChainLiquidityProviders,
     poolName: string,
   ) {
     this.pool = pool

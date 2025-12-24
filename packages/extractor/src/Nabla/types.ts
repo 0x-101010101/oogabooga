@@ -1,13 +1,12 @@
 import { zBigInt, zHex } from '@oogabooga/core'
 import { z } from '@oogabooga/core/zod'
 import type { ChainLiquidityProviders } from '@oogabooga/graph'
-import type { NablaSupportedChainIds } from '@oogabooga/graph/config'
 import type { Address } from 'viem'
 
 export type FactoryNabla = {
   portal: Address
   pricesPollingInterval: number
-  liquidityProvider: ChainLiquidityProviders<NablaSupportedChainIds>
+  liquidityProvider: ChainLiquidityProviders
   swapGasCost: number
 }
 

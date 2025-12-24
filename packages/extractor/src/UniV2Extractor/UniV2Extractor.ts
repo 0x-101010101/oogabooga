@@ -24,7 +24,6 @@ import {
   type PoolState,
   type PoolStateValidPool,
   PoolStatus,
-  type UniV2SupportedChainIds,
 } from './types.js'
 import {
   PinotEventsAbi,
@@ -35,7 +34,7 @@ import {
 
 export interface FactoryV2 {
   address: Address
-  provider: ChainLiquidityProviders<UniV2SupportedChainIds>
+  provider: ChainLiquidityProviders
   fee: number
   initCodeHash: string
   buyGasCost: number
@@ -63,10 +62,7 @@ export class UniV2Extractor {
   readonly factoryMap: Map<string, FactoryV2> = new Map()
 
   readonly poolMap: Map<string, PoolState> = new Map()
-  readonly poolMapUpdated: Map<
-    string,
-    ConstantProductPoolCode<UniV2SupportedChainIds>
-  > = new Map()
+  readonly poolMapUpdated: Map<string, ConstantProductPoolCode> = new Map()
 
   readonly logFilter: LogFilter2
   readonly taskCounter: Counter
@@ -486,15 +482,11 @@ export class UniV2Extractor {
   }
 
   getPoolsForTokens(tokensUnique: Token[]): {
-    prefetched: ConstantProductPoolCode<UniV2SupportedChainIds>[]
-    fetching: Promise<
-      ConstantProductPoolCode<UniV2SupportedChainIds> | undefined
-    >[]
+    prefetched: ConstantProductPoolCode[]
+    fetching: Promise<ConstantProductPoolCode | undefined>[]
   } {
-    const prefetched: ConstantProductPoolCode<UniV2SupportedChainIds>[] = []
-    const fetching: Promise<
-      ConstantProductPoolCode<UniV2SupportedChainIds> | undefined
-    >[] = []
+    const prefetched: ConstantProductPoolCode[] = []
+    const fetching: Promise<ConstantProductPoolCode | undefined>[] = []
     const tokenPairs = tokensUnique.flatMap((tokenA, i) =>
       tokensUnique
         .slice(i + 1)
@@ -527,15 +519,11 @@ export class UniV2Extractor {
     tokensUnique1: Token[],
     tokensUnique2: Token[],
   ): {
-    prefetched: ConstantProductPoolCode<UniV2SupportedChainIds>[]
-    fetching: Promise<
-      ConstantProductPoolCode<UniV2SupportedChainIds> | undefined
-    >[]
+    prefetched: ConstantProductPoolCode[]
+    fetching: Promise<ConstantProductPoolCode | undefined>[]
   } {
-    const prefetched: ConstantProductPoolCode<UniV2SupportedChainIds>[] = []
-    const fetching: Promise<
-      ConstantProductPoolCode<UniV2SupportedChainIds> | undefined
-    >[] = []
+    const prefetched: ConstantProductPoolCode[] = []
+    const fetching: Promise<ConstantProductPoolCode | undefined>[] = []
 
     const cachedRecords = this.poolsMetadataMap.values().toArray()
     const cachedPoolsTokens = new Map(
@@ -574,9 +562,7 @@ export class UniV2Extractor {
     t0: Token,
     t1: Token,
     addr: Address,
-  ):
-    | ConstantProductPoolCode<UniV2SupportedChainIds>
-    | Promise<ConstantProductPoolCode<UniV2SupportedChainIds> | undefined> {
+  ): ConstantProductPoolCode | Promise<ConstantProductPoolCode | undefined> {
     const addrL = addr.toLowerCase()
     const poolState = this.poolMap.get(addrL)
     if (poolState) {
@@ -623,7 +609,7 @@ export class UniV2Extractor {
     reserve0: bigint,
     reserve1: bigint,
     trustedFactory?: FactoryV2,
-  ): Promise<ConstantProductPoolCode<UniV2SupportedChainIds> | undefined> {
+  ): Promise<ConstantProductPoolCode | undefined> {
     const addrL = addr.toLowerCase()
     const poolState = this.poolMap.get(addrL)
     if (poolState) {
@@ -775,10 +761,7 @@ export class UniV2Extractor {
     })
     const poolState: PoolState = {
       status: PoolStatus.ValidPool,
-      poolCode: new ConstantProductPoolCode<UniV2SupportedChainIds>(
-        pool,
-        args.factory.provider,
-      ),
+      poolCode: new ConstantProductPoolCode(pool, args.factory.provider),
     }
     this.setPoolState(args.address.toLowerCase(), poolState)
     if (args.addToCache)

@@ -1,8 +1,5 @@
 import { z, zAddress } from '@oogabooga/core/zod'
-import type {
-  BalancerV2SupportedChainIds,
-  ChainLiquidityProviders,
-} from '@oogabooga/graph'
+import type { ChainLiquidityProviders } from '@oogabooga/graph'
 import type { BalV2PoolCore } from '@oogabooga/graph/tines'
 import type { Abi, Address, DecodeEventLogReturnType } from 'viem'
 import type { BalancerV2EventAbiBase } from './abi/BalancerV2Event.abi'
@@ -104,7 +101,7 @@ export type PoolCoreMetadata = {
 }
 export type FactoryBalancerV2 = {
   subgraphUrl: string
-  provider: ChainLiquidityProviders<BalancerV2SupportedChainIds>
+  provider: ChainLiquidityProviders
   vault: Address
 }
 

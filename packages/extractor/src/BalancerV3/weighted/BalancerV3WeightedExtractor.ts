@@ -381,7 +381,7 @@ export class BalancerV3WeightedExtractor {
 
   public getPoolCodes(
     core: BalV3WeightedPoolCore,
-    provider: ChainLiquidityProviders<BalancerV3SupportedChainIds>,
+    provider: ChainLiquidityProviders,
   ): BalancerV3WeightedPoolCode[] {
     const pools: BalancerV3WeightedPoolCode[] = []
 

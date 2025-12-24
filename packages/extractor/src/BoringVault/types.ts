@@ -1,4 +1,3 @@
-import type { ChainId } from '@oogabooga/graph/chain'
 import type { ChainLiquidityProviders } from '@oogabooga/graph/router'
 import type { RToken } from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
@@ -19,7 +18,7 @@ export type FactoryBoringVault = {
   depositAsset: Address[]
   depositGasEstimate: number
   depositorContract?: Address
-  liquidityProvider: ChainLiquidityProviders<ChainId>
+  liquidityProvider: ChainLiquidityProviders
 }
 /**
  * @param sharesToken shares token address (vault token that vault sends to the user)
@@ -41,5 +40,5 @@ export type BoringVaultState = {
   accountant: Address
   decimals: number
   depositGasEstimate: number
-  liquidityProvider: ChainLiquidityProviders<ChainId>
+  liquidityProvider: ChainLiquidityProviders
 }

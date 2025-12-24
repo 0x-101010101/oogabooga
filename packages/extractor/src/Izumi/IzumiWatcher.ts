@@ -13,7 +13,6 @@ import JSBI from 'jsbi'
 import { decodeEventLog, erc20Abi, type Log } from 'viem'
 import type { Counter } from '../Counter.js'
 import type { MultiCallAggregator } from '../MulticallAggregator.js'
-import type { IzumiSupportedChainIds } from './IzumiExtractor.js'
 import { WordLoadManager } from './IzumiWordLoadManager.js'
 import { swapX2Y } from './IzumiX2YSwap.js'
 import { swapY2X } from './IzumiY2XSwap.js'
@@ -113,7 +112,7 @@ export class IzumiWatcher extends EventEmitter {
   spacing: number
   latestEventBlockNumber = 0
 
-  provider: ChainLiquidityProviders<IzumiSupportedChainIds>
+  provider: ChainLiquidityProviders
   client: MultiCallAggregator
   wordLoadManager: WordLoadManager
   state?: IzumiPoolSelfState
@@ -121,7 +120,7 @@ export class IzumiWatcher extends EventEmitter {
   busyCounter?: Counter
 
   constructor(
-    provider: ChainLiquidityProviders<IzumiSupportedChainIds>,
+    provider: ChainLiquidityProviders,
     address: Address,
     token0: Token,
     token1: Token,

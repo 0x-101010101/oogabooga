@@ -1,6 +1,6 @@
 import { zeroAddress } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { UniV3Pool } from '../../src/tines'
+import { STEP_GAS_CONSUMPTION, UniV3Pool } from '../../src/tines'
 
 const tokenBase = (name: string, address = zeroAddress) => ({
   address: address,
@@ -16,17 +16,17 @@ describe('Wasabee Rpool', () => {
 
   beforeEach(() => {
     // Approx Block: Wasabee Pool 0xB6B6E240291A4d433A94279C1A68F85e2BF24857 at block 4265191
-    pool = new UniV3Pool(
-      '0xB6B6E240291A4d433A94279C1A68F85e2BF24857',
-      tokenBase('token1'),
-      tokenBase('token2'),
-      0.01,
-      1149504480367400987570n,
-      3685475916588049046269n,
-      12838,
-      15177871689999933080637n,
-      150542833326933311631827878429n,
-      [
+    pool = new UniV3Pool({
+      address: '0xB6B6E240291A4d433A94279C1A68F85e2BF24857',
+      token0: tokenBase('token1'),
+      token1: tokenBase('token2'),
+      fee: 0.01,
+      reserve0: 1149504480367400987570n,
+      reserve1: 3685475916588049046269n,
+      tick: 12838,
+      liquidity: 15177871689999933080637n,
+      sqrtPriceX96: 150542833326933311631827878429n,
+      ticks: [
         {
           index: -887272,
           DLiquidity: 0n,
@@ -52,9 +52,11 @@ describe('Wasabee Rpool', () => {
           DLiquidity: 0n,
         },
       ],
-      0,
-      0,
-    )
+      nearestTick: 0,
+      stepGasCost: STEP_GAS_CONSUMPTION,
+      swapGasCostBuy: 0,
+      swapGasCostSell: 0,
+    })
   })
 
   it('should calcOutByIn TOKEN1->TOKEN0', () => {

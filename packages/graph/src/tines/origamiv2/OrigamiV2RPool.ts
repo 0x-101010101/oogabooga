@@ -1,33 +1,73 @@
-import { getAddress } from 'viem'
 import { routeGasEstimates } from '../../router'
-import { ERC4626RPool, ERC4626SupportedDirection } from '../ERC4626RPool'
-import type { RToken } from '../types'
+import { PoolTypeIndex } from '../../router/PoolTypeIndex'
+import {
+  deserializeToPoolSchema,
+  serializeFromPoolSchema,
+} from '../../serializer/SerialisationHelpers'
+import type { InferConfigFromSchema } from '../../serializer/schema/schema.types'
+import type {
+  DeserializationContext,
+  SerializationContext,
+} from '../../serializer/types'
+import {
+  createERC4626PoolSchema,
+  ERC4626RPool,
+  ERC4626SupportedDirection,
+} from '../ERC4626RPool'
+
+const origamiV2Schema = createERC4626PoolSchema({
+  withdrawFee: { type: 'uint24_fee_bps_small' },
+} as const)
+
+export type OrigamiV2RPoolConfig = InferConfigFromSchema<typeof origamiV2Schema>
 
 export class OrigamiV2RPool extends ERC4626RPool {
+  static readonly schema = {
+    poolTypeIndex: PoolTypeIndex.OrigamiV2,
+    fields: origamiV2Schema,
+  }
+
   withdrawFee: number
 
-  constructor(
-    // asset
-    token0: RToken,
-    // vault
-    token1: RToken,
-    reserve0: bigint,
-    reserve1: bigint,
-    withdrawFee: number,
-  ) {
-    super(
-      // address of the vault
-      getAddress(token1.address),
-      token0,
-      token1,
-      reserve0,
-      reserve1,
-      // Taken from
-      routeGasEstimates.ORIGAMI_V2_DEPOSIT,
-      routeGasEstimates.ORIGAMI_V2_REDEEM,
-      ERC4626SupportedDirection.BOTH,
-    )
-    this.withdrawFee = withdrawFee
+  constructor(public cfg: OrigamiV2RPoolConfig) {
+    super({
+      ...cfg,
+      supportedDirection: ERC4626SupportedDirection.BOTH,
+      swapGasCostBuy: routeGasEstimates.ORIGAMI_V2_DEPOSIT,
+      swapGasCostSell: routeGasEstimates.ORIGAMI_V2_REDEEM,
+    })
+    this.withdrawFee = cfg.withdrawFee
+  }
+
+  readonly serializationSchema = OrigamiV2RPool.schema
+
+  getSerializableValues(): InferConfigFromSchema<typeof origamiV2Schema> {
+    return {
+      address: this.address,
+      token0: this.token0,
+      token1: this.token1,
+      reserve0: this.reserve0,
+      reserve1: this.reserve1,
+      swapGasCostBuy: this.swapGasCostBuy,
+      swapGasCostSell: this.swapGasCostSell,
+      supportedDirection: this.supportedDirection,
+      withdrawFee: this.withdrawFee,
+    }
+  }
+
+  serialize(ctx: SerializationContext) {
+    const schema = this.serializationSchema
+    const values = this.getSerializableValues()
+
+    ctx.stream.str16(ctx.liquidityProvider)
+    ctx.stream.uint8(schema.poolTypeIndex)
+
+    serializeFromPoolSchema(ctx, schema.fields, values)
+  }
+
+  static deserialize(ctx: DeserializationContext) {
+    const cfg = deserializeToPoolSchema(ctx, origamiV2Schema)
+    return new OrigamiV2RPool(cfg)
   }
 
   // Deposit fees applied on output

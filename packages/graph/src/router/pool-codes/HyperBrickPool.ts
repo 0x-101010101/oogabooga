@@ -1,10 +1,9 @@
-import type { ChainId } from '../../chain/index.js'
 import type { HyperBrickRPool, MultiRoute, RouteLeg } from '../../tines'
 import { HEXer } from '../HEXer'
 import type { ChainLiquidityProviders } from '../liquidity-providers'
 import { PoolCode } from './PoolCode.js'
 
-export class HyperBrickPoolCode extends PoolCode<HyperBrickRPool, ChainId> {
+export class HyperBrickPoolCode extends PoolCode<HyperBrickRPool> {
   public readonly version: number
   constructor(
     pool: HyperBrickRPool,

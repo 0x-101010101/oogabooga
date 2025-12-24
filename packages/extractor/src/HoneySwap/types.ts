@@ -20,13 +20,13 @@ export type HoneySwapV2SupportedChainIds =
 export type FactoryHoneySwap = {
   honeyFactory: Address
   honey: Address
-  provider: ChainLiquidityProviders<HoneySwapSupportedChainIds>
+  provider: ChainLiquidityProviders
 }
 
 export type FactoryHoneySwapV2 = {
   honeyFactory: Address
   honey: Address
-  provider: ChainLiquidityProviders<HoneySwapV2SupportedChainIds>
+  provider: ChainLiquidityProviders
 } & { pythBaseEndpoint: string; pythRetryInterval: number }
 
 type HoneySwapPool<TVersion> = {

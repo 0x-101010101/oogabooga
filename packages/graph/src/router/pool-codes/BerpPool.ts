@@ -5,10 +5,7 @@ import { HEXer } from '../HEXer.js'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-// Berps is only available on BERACHAIN chains
-type BerpChainId = typeof ChainId.BERACHAIN | typeof ChainId.BERACHAIN_BEPOLIA
-
-export class BerpPoolCode extends PoolCode<BerpRPool, BerpChainId> {
+export class BerpPoolCode extends PoolCode<BerpRPool> {
   constructor(pool: BerpRPool) {
     super(
       pool,

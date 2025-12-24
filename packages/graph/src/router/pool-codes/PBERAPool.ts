@@ -5,14 +5,12 @@ import { HEXer } from '../HEXer'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
 import { PoolCode } from './PoolCode.js'
 
-type PberaChainId = typeof ChainId.BERACHAIN
-
-export class PberaPoolCode extends PoolCode<PBERARPool, PberaChainId> {
+export class PberaPoolCode extends PoolCode<PBERARPool> {
   constructor(pool: PBERARPool) {
     super(
       pool,
-      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].PBERA,
-      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].PBERA,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].pBERA,
+      LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].pBERA,
     )
   }
 

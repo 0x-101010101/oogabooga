@@ -5,7 +5,10 @@ import {
   safeTry,
 } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import type { LiquidityProviders } from '@oogabooga/graph'
+import type {
+  LiquidityProviderFlat,
+  LiquidityProviders,
+} from '@oogabooga/graph'
 import type { Address } from 'viem'
 import type {
   ExtractorAPIClient,
@@ -17,11 +20,12 @@ import { PUBLIC_API_KEY } from './config'
 export async function extractorInsightsQuery(
   extractor: ExtractorAPIClient,
   routedPools: Address[],
-  liquidityProviders: LiquidityProviders,
+  liquidityProviders: LiquidityProviderFlat[],
 ) {
   const [err, insightsQuery] = await safeTry(
     extractor['provider-insights'].get({
-      query: { providers: liquidityProviders },
+      // Cast: input is chain-agnostic (any provider), API validates chain-specific providers at runtime
+      query: { providers: liquidityProviders as LiquidityProviders },
     }),
   )
 
@@ -62,7 +66,7 @@ export async function publicRouterSwapQuery(
     amount: bigint
     to: Address
     maxSlippage: number
-    liquidityProviders: LiquidityProviders
+    liquidityProviders: LiquidityProviderFlat[]
     isProd: boolean
     chainId: SwapCheckerSupportedChainId
   },
@@ -75,7 +79,8 @@ export async function publicRouterSwapQuery(
         amount,
         to,
         slippage: maxSlippage,
-        liquiditySources: liquidityProviders,
+        // Cast: input is chain-agnostic (any provider), API validates chain-specific providers at runtime
+        liquiditySources: liquidityProviders as LiquidityProviders,
       },
       headers: {
         Authorization: `Bearer ${PUBLIC_API_KEY}`,
@@ -124,7 +129,7 @@ export async function publicRouterSwapQuery(
     routerArgs: { ...tradeData.routerParams, txdata: tradeData.tx.data },
     liquidityProviders: new Set(tradeData.route.map((x) => x.liquiditySource))
       .values()
-      .toArray() as LiquidityProviders,
+      .toArray() as LiquidityProviderFlat[],
   })
 }
 

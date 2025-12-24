@@ -191,8 +191,8 @@ export class BrownFiV2RPool extends RPool {
     )
   }
 
-  calcOutByIn(_amountIn: number, direction: boolean) {
-    if (_amountIn <= 0)
+  calcOutByIn(amountIn: number, direction: boolean) {
+    if (amountIn <= 0)
       return {
         out: 0,
         gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
@@ -206,15 +206,12 @@ export class BrownFiV2RPool extends RPool {
       ? [this.token0.decimals, this.token1.decimals]
       : [this.token1.decimals, this.token0.decimals]
 
-    if (reserveOut <= 0n)
-      throw new LowLiquidityError(this.uniqueID(), 'INSUFFICIENT_LIQUIDITY')
-
-    let amountIn = BigInt(Math.floor(_amountIn))
+    let amountInBigInt = BigInt(Math.floor(amountIn))
 
     // Parse raw amounts to default decimals (18)
     const parsedAmountIn = this.parseRawToDefaultDecimals(
       tokenInDecimals,
-      amountIn,
+      amountInBigInt,
     )
     const parsedReserveOut = this.parseRawToDefaultDecimals(
       tokenOutDecimals,
@@ -234,7 +231,7 @@ export class BrownFiV2RPool extends RPool {
       : [adjustedPrice1, adjustedPrice0]
 
     // Apply fee to amount in
-    amountIn = this.mulDiv(
+    amountInBigInt = this.mulDiv(
       parsedAmountIn,
       this.PRECISION,
       this.PRECISION + this.rawFee,
@@ -245,26 +242,26 @@ export class BrownFiV2RPool extends RPool {
     if (this.kappa === 2n * this.Q64) {
       // Constant product formula
       amountOut = this.mulDiv(
-        parsedReserveOut * amountIn,
+        parsedReserveOut * amountInBigInt,
         priceIn,
-        priceOut * parsedReserveOut + amountIn * priceIn,
+        priceOut * parsedReserveOut + amountInBigInt * priceIn,
       )
     } else {
       // Complex formula using square root
       const leftNumerator = this.computeLeftNumerator(
-        amountIn,
+        amountInBigInt,
         priceIn,
         priceOut,
         parsedReserveOut,
       )
       const leftSqrt = this.computeLeftSqrt(
-        amountIn,
+        amountInBigInt,
         priceIn,
         priceOut,
         parsedReserveOut,
       )
       const rightSqrt = this.computeRightSqrt(
-        amountIn,
+        amountInBigInt,
         priceIn,
         priceOut,
         parsedReserveOut,
@@ -280,9 +277,18 @@ export class BrownFiV2RPool extends RPool {
       amountOut = (leftNumerator - this.Q64 * sqrtTerm) / denominator
     }
 
+    // Convert amountOut from 18 decimals back to raw token decimals
+    amountOut = this.parseDefaultDecimalsToRaw(tokenOutDecimals, amountOut)
+
+    // Check max 80% of reserve constraint (same as calcInByOut)
+    // The AMM formula asymptotically approaches but never exceeds reserve,
+    // so we need to check if output would drain too much liquidity
+    if (amountOut * 10n >= reserveOut * 8n)
+      throw new LowLiquidityError(this.uniqueID(), 'INSUFFICIENT_LIQUIDITY')
+
     // Parse default decimals back to raw
     return {
-      out: Number(this.parseDefaultDecimalsToRaw(tokenOutDecimals, amountOut)),
+      out: Number(amountOut),
       gasSpent: direction ? this.swapGasCostBuy : this.swapGasCostSell,
     }
   }

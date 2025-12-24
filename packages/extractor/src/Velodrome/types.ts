@@ -8,13 +8,11 @@ export const VelodromeSupportedChainIds = [ChainId.HYPER_EVM] as const
 export type VelodromeSupportedChainIds =
   (typeof VelodromeSupportedChainIds)[number]
 
-export interface FactoryVelodrome<
-  T extends VelodromeSupportedChainIds = VelodromeSupportedChainIds,
-> {
+export interface FactoryVelodrome {
   address: Address
   initCodeHash: Hex
-  stableLiquidityProvider: ChainLiquidityProviders<T>
-  volatileLiquidityProvider: ChainLiquidityProviders<T>
+  stableLiquidityProvider: ChainLiquidityProviders
+  volatileLiquidityProvider: ChainLiquidityProviders
   feeType: 'global' | 'getFee' | 'pairFee' // default to 'getFee'
   buyGasCost: number
   sellGasCost: number

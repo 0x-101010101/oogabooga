@@ -4,10 +4,7 @@ import { HEXer } from '../HEXer'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
 import { PoolCode } from './PoolCode'
 
-export class BurvePoolCode extends PoolCode<
-  BurveRPool,
-  typeof ChainId.BERACHAIN
-> {
+export class BurvePoolCode extends PoolCode<BurveRPool> {
   constructor(pool: BurveRPool) {
     super(
       pool,

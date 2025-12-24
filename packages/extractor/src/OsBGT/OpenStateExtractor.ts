@@ -1,7 +1,15 @@
 import { getBlockNumberCall } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { containsToken, OpenStatePoolCode, type Token } from '@oogabooga/graph'
-import { OpenStateRPool } from '@oogabooga/graph/tines'
+import {
+  containsToken,
+  OpenStatePoolCode,
+  routeGasEstimates,
+  type Token,
+} from '@oogabooga/graph'
+import {
+  ERC4626SupportedDirection,
+  OpenStateRPool,
+} from '@oogabooga/graph/tines'
 import type { Address } from 'abitype'
 import {
   decodeEventLog,
@@ -341,17 +349,20 @@ export class OpenStateExtractor {
 
   private getPoolCode(vault: OpenStateVaultState): OpenStatePoolCode {
     return new OpenStatePoolCode(
-      new OpenStateRPool(
-        vault.asset,
-        vault.osbgt,
-        this.factory.psm,
-        this.getTotalAssets(vault),
-        vault.totalSupply,
-        Number(vault.entryFee),
-        Number(vault.exitFee),
-        vault.isExtractorFeeExempt,
-        vault.totalShares,
-      ),
+      new OpenStateRPool({
+        address: this.factory.psm,
+        token0: vault.asset,
+        token1: vault.osbgt,
+        reserve0: this.getTotalAssets(vault),
+        reserve1: vault.totalSupply,
+        entryFee: Number(vault.entryFee),
+        exitFee: Number(vault.exitFee),
+        isExtractorFeeExempt: vault.isExtractorFeeExempt ? 1 : 0,
+        totalShares: vault.totalShares,
+        swapGasCostBuy: routeGasEstimates.OPENSTATE_BUY,
+        swapGasCostSell: routeGasEstimates.OPENSTATE_SELL,
+        supportedDirection: ERC4626SupportedDirection.BOTH,
+      }),
     )
   }
 

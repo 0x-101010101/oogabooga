@@ -8,13 +8,7 @@ import { HEXer } from '../HEXer.js'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-// LiquidCore is only available on HYPER_EVM chain
-type LiquidCoreChainId = typeof ChainId.HYPER_EVM
-
-export class LiquidCorePoolCode extends PoolCode<
-  LiquidCoreRPool,
-  LiquidCoreChainId
-> {
+export class LiquidCorePoolCode extends PoolCode<LiquidCoreRPool> {
   constructor(pool: LiquidCoreRPool) {
     super(
       pool,
