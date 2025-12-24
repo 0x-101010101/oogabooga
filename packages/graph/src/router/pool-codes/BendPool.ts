@@ -26,14 +26,14 @@ export class BendPoolCode extends PoolCode<BridgeUnlimited> {
     aToken: RToken,
   ): BridgeUnlimited {
     // With 0 fees
-    return new BridgeUnlimited(
-      vault,
-      baseToken,
-      aToken,
-      0,
-      routeGasEstimates.BEND_SUPPLY_BUY,
-      routeGasEstimates.BEND_SUPPLY_SELL,
-    )
+    return new BridgeUnlimited({
+      address: vault,
+      token0: baseToken,
+      token1: aToken,
+      fee: 0,
+      swapGasCostBuy: routeGasEstimates.BEND_SUPPLY_BUY,
+      swapGasCostSell: routeGasEstimates.BEND_SUPPLY_SELL,
+    })
   }
 
   override getStartPoint(): string {

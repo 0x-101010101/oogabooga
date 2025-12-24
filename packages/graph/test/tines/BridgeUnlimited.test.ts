@@ -4,12 +4,24 @@ import { BridgeUnlimited } from '../../src/tines'
 
 describe('BridgeUnlimited', () => {
   describe('same decimals without fees', () => {
-    const pool = new BridgeUnlimited(
-      zeroAddress,
-      { address: zeroAddress, decimals: 18, name: 'token0', symbol: 'TKN0' },
-      { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
-      0,
-    )
+    const pool = new BridgeUnlimited({
+      address: zeroAddress,
+      token0: {
+        address: zeroAddress,
+        decimals: 18,
+        name: 'token0',
+        symbol: 'TKN0',
+      },
+      token1: {
+        address: zeroAddress,
+        decimals: 18,
+        name: 'token1',
+        symbol: 'TKN1',
+      },
+      fee: 0,
+      swapGasCostBuy: 50_000,
+      swapGasCostSell: 50_000,
+    })
     const inAmount = 1.235e18
     const outAmount = inAmount
 
@@ -39,12 +51,24 @@ describe('BridgeUnlimited', () => {
   })
 
   describe('same decimals with fees', () => {
-    const pool = new BridgeUnlimited(
-      zeroAddress,
-      { address: zeroAddress, decimals: 18, name: 'token0', symbol: 'TKN0' },
-      { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
-      0.005,
-    )
+    const pool = new BridgeUnlimited({
+      address: zeroAddress,
+      token0: {
+        address: zeroAddress,
+        decimals: 18,
+        name: 'token0',
+        symbol: 'TKN0',
+      },
+      token1: {
+        address: zeroAddress,
+        decimals: 18,
+        name: 'token1',
+        symbol: 'TKN1',
+      },
+      fee: 0,
+      swapGasCostBuy: 50_000,
+      swapGasCostSell: 50_000,
+    })
     const inAmount = 1.235e18
     const outAmount = inAmount * 0.995
 
@@ -74,12 +98,24 @@ describe('BridgeUnlimited', () => {
   })
 
   describe('different decimals with fees', () => {
-    const pool = new BridgeUnlimited(
-      zeroAddress,
-      { address: zeroAddress, decimals: 6, name: 'token0', symbol: 'TKN0' },
-      { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
-      0.005,
-    )
+    const pool = new BridgeUnlimited({
+      address: zeroAddress,
+      token0: {
+        address: zeroAddress,
+        decimals: 6,
+        name: 'token0',
+        symbol: 'TKN0',
+      },
+      token1: {
+        address: zeroAddress,
+        decimals: 18,
+        name: 'token1',
+        symbol: 'TKN1',
+      },
+      fee: 0.0,
+      swapGasCostBuy: 50_000,
+      swapGasCostSell: 50_000,
+    })
 
     it('calcOutByIn zeroToOne', () => {
       const inAmount = 1.235e6
@@ -116,12 +152,24 @@ describe('BridgeUnlimited', () => {
   })
 
   describe('different decimals without fees', () => {
-    const pool = new BridgeUnlimited(
-      zeroAddress,
-      { address: zeroAddress, decimals: 6, name: 'token0', symbol: 'TKN0' },
-      { address: zeroAddress, decimals: 18, name: 'token1', symbol: 'TKN1' },
-      0,
-    )
+    const pool = new BridgeUnlimited({
+      address: zeroAddress,
+      token0: {
+        address: zeroAddress,
+        decimals: 6,
+        name: 'token0',
+        symbol: 'TKN0',
+      },
+      token1: {
+        address: zeroAddress,
+        decimals: 18,
+        name: 'token1',
+        symbol: 'TKN1',
+      },
+      fee: 0.0,
+      swapGasCostBuy: 50_000,
+      swapGasCostSell: 50_000,
+    })
     const smallDecimalAmount = 1.235e6
     const largeDecimalAmount = 1.235e18
 
