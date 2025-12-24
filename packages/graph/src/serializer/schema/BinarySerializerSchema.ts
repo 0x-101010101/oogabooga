@@ -65,7 +65,9 @@ export const PRIMITIVE_BINARY_DATA_TYPE_REGISTRY = {
       stream.uint24(Math.floor(value * 10_000_000))
     },
     read: (stream: BinReadStream) => {
-      return stream.uint24() / 10_000_000
+      const fee = stream.uint24()
+      if (fee === 0) return 0
+      return fee / 10_000_000
     },
   },
   uint24_fee_bps_small: {
@@ -73,7 +75,9 @@ export const PRIMITIVE_BINARY_DATA_TYPE_REGISTRY = {
       stream.uint16(Math.floor(value * 10_000))
     },
     read: (stream: BinReadStream) => {
-      return stream.uint16() / 10_000
+      const fee = stream.uint16()
+      if (fee === 0) return 0
+      return fee / 10_000
     },
   },
 } as const

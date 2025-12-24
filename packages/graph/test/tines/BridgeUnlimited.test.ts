@@ -65,7 +65,7 @@ describe('BridgeUnlimited', () => {
         name: 'token1',
         symbol: 'TKN1',
       },
-      fee: 0,
+      fee: 0.005,
       swapGasCostBuy: 50_000,
       swapGasCostSell: 50_000,
     })
@@ -112,7 +112,7 @@ describe('BridgeUnlimited', () => {
         name: 'token1',
         symbol: 'TKN1',
       },
-      fee: 0.0,
+      fee: 0.005,
       swapGasCostBuy: 50_000,
       swapGasCostSell: 50_000,
     })
