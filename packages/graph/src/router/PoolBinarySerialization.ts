@@ -2,7 +2,6 @@ import { logger } from '@oogabooga/core/logger'
 import invariant from 'tiny-invariant'
 import { type Address, bytesToHex, hexToBytes } from 'viem'
 import type { ChainId } from '../chain/index.js'
-import { isSupportedBrownFiChainid } from '../config/brownFi.js'
 import {
   type BrownFiV2ChainId,
   isSupportedBrownFiV2Chainid,
@@ -22,16 +21,12 @@ import {
   BalV2FXPoolCore,
   BeradromeRedeemRPool,
   BeradromeRPool,
-  BerpRPool,
-  BexCrocSwapRPool,
   type BinMap,
   BlueberryRPool,
   BoringVaultRPool,
   BridgeUnlimited,
-  BrownFiRPool,
   BrownFiV2RPool,
   type BurveBalances,
-  type CLTick,
   type ClosureConstructorParams,
   ComposableStablePoolCore,
   ConstantProductRPool,
@@ -39,16 +34,12 @@ import {
   CurveStablePoolCore,
   DecimalAdjustor,
   ERC4626RPool,
-  HoneySwapRPool,
   HoneySwapRPoolV2,
   HyperBeatUSDTVaultRPool,
   HyperBrickRPool,
   IBeraRPool,
-  IzumiPool,
-  isValidPoolIdx,
   KhypeRPool,
   LHypeRPool,
-  type LimitOrder,
   type LiquidCoreQuote,
   LiquidCoreRPool,
   MultiPool,
@@ -74,7 +65,6 @@ import {
   WoofiPoolCore,
   YBERAPool,
 } from '../tines/index.js'
-import { MarginalRPool } from '../tines/MarginalPool.js'
 import { MultiTokenRPool } from '../tines/MultiTokenRPool.js'
 import { OpenStateRPool } from '../tines/osBGT/OpenStateRPool.js'
 import { PBERARPool } from '../tines/pBera'
@@ -90,27 +80,21 @@ import {
   BalV2FxPoolPoolCode,
   BeradromePoolCode,
   BeradromeRedeemPoolCode,
-  BerpPoolCode,
-  BexCrocSwapPoolCode,
   BlueberryPoolCode,
   BoringVaultPoolCode,
-  BrownFiPoolCode,
   BrownFiV2PoolCode,
   BurvePoolCode,
   ConstantProductPoolCode,
   CurveStablePoolCode,
   CurveV2PoolCode,
   ERC4626PoolCode,
-  HoneySwapPoolCode,
   HoneySwapPoolCodeV2,
   HyperBeatStablePoolCode,
   HyperBrickPoolCode,
   IBeraPoolCode,
-  IzumiPoolCode,
   KHypePoolCode,
   LHypePoolCode,
   LiquidCorePoolCode,
-  MarginalPoolCode,
   NablaPoolCode,
   NativeWrapBridgePoolCode,
   ObricPoolCode,
@@ -206,32 +190,6 @@ export function serializePoolsBinary(
         const p = pc.pool as ConstantProductRPool
         const liquidityProvider = pc.liquidityProvider
         p.serialize({ stream, tokenIndex, liquidityProvider })
-      } else if (pc instanceof BrownFiPoolCode) {
-        const p = pc.pool as BrownFiRPool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.BrownFi)
-        stream.uint24(p.chainId)
-        stream.address(p.router)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.bigUInt(p.reserve0, p.address, 'res0')
-        stream.bigUInt(p.reserve1, p.address, 'res1')
-        stream.bigUInt(p.kappa, p.address, 'kappa')
-        stream.uint24(Math.floor(p.fee * 1000))
-        stream.uint64(Number(p.baseOraclePrice))
-        stream.uint64(Number(p.quoteOraclePrice))
-        stream.uint8(Number(p.decimalShift))
-        stream.uint8(Number(p.qti))
-
-        const input = p.updateFeeData[0]!
-        const [chunks, originalLength] = SplitByteStream.splitBytes(input)
-        stream.uint24(chunks.length)
-        stream.uint24(originalLength)
-
-        for (const chunk of chunks) {
-          stream.bytes32(bytesToHex(chunk))
-        }
       } else if (pc instanceof BrownFiV2PoolCode) {
         const p = pc.pool as BrownFiV2RPool
         stream.str16(pc.liquidityProvider)
@@ -275,36 +233,6 @@ export function serializePoolsBinary(
         stream.uint24(getValidTokenIndex(p.token0.address))
         stream.uint24(getValidTokenIndex(p.token1.address))
         stream.uint24(Math.floor(p.fee * FEE_FRACTIONS)) // can be optimized - usually 0.003
-      } else if (pc instanceof IzumiPoolCode) {
-        const p = pc.pool as IzumiPool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.Izumi)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.uint24(p.fee) // can be optimized - usually [0.003, 0.001, 0.0005]
-        stream.bigUInt(p.reserve0, p.address, 'res0')
-        stream.bigUInt(p.reserve1, p.address, 'res1')
-        stream.int24(p.nearestPoint)
-        stream.bigUInt(p.liquidity, p.address, 'liquidity')
-        stream.bigUInt(p.liquidityX, p.address, 'liquidityX')
-        stream.bigUInt(p.sqrtPriceX96, p.address, 'price')
-        stream.uint24(p.points.length)
-        p.points.forEach((t) => {
-          stream.int24(t.index)
-          stream.bigInt(t.DLiquidity)
-        })
-        stream.uint24(p.pointDelta)
-        stream.uint24(p.limitOrdersX.length)
-        p.limitOrdersX.forEach((t) => {
-          stream.int24(t.index)
-          stream.bigInt(t.sellingToken)
-        })
-        stream.uint24(p.limitOrdersY.length)
-        p.limitOrdersY.forEach((t) => {
-          stream.int24(t.index)
-          stream.bigInt(t.sellingToken)
-        })
       } else if (pc instanceof BeradromePoolCode) {
         const p = pc.pool as BeradromeRPool
         const liquidityProvider = pc.liquidityProvider
@@ -313,35 +241,6 @@ export function serializePoolsBinary(
         const p = pc.pool as BeradromeRedeemRPool
         const liquidityProvider = pc.liquidityProvider
         p.serialize({ stream, tokenIndex, liquidityProvider })
-      } else if (pc instanceof BexCrocSwapPoolCode) {
-        const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.Bex)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.bigUInt(p.reserve0, p.address, 'res0')
-        stream.bigUInt(p.reserve1, p.address, 'res1')
-        stream.uint16(p.poolIdx)
-        stream.address(p.beraCrocMultiSwap)
-      } else if (pc instanceof BerpPoolCode) {
-        const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.Berp)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.bigUInt(p.reserve1, p.address, 'res1')
-        stream.bigUInt(p.shareToAssetsPrice, p.address, 'shareToAssetsPrice')
-      } else if (pc instanceof HoneySwapPoolCode) {
-        const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.HoneySwap)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.uint24(Math.floor(p.fee * FEE_FRACTIONS)) // can be optimized - usually 0.003
-        stream.bigUInt(p.reserve0)
       } else if (pc instanceof HoneySwapPoolCodeV2) {
         const p = pc.pool
         stream.str16(pc.liquidityProvider)
@@ -379,15 +278,6 @@ export function serializePoolsBinary(
             } else stream.bigInt(value)
           }
         }
-      } else if (pc instanceof MarginalPoolCode) {
-        const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.Marginal)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.bigUInt(p.liquidity)
-        stream.bigUInt(p.sqrtPriceX96)
       } else if (pc instanceof BalancerV2ComposableStablePoolCode) {
         const p = pc.pool
 
@@ -1079,9 +969,6 @@ export function deserializePoolsBinary(
           readNativeWrapRPool(stream, tokensArray),
         )
         break
-      case PoolTypeIndex.Izumi:
-        pools[i++] = new IzumiPoolCode(readIzumiRPool(stream, tokensArray))
-        break
       case PoolTypeIndex.Beradrome:
         pools[i++] = new BeradromePoolCode(
           BeradromeRPool.deserialize({
@@ -1100,25 +987,9 @@ export function deserializePoolsBinary(
           }),
         )
         break
-      case PoolTypeIndex.Bex:
-        pools[i++] = new BexCrocSwapPoolCode(readBexRPool(stream, tokensArray))
-        break
-      case PoolTypeIndex.Berp:
-        pools[i++] = new BerpPoolCode(readBerpRPool(stream, tokensArray))
-        break
-      case PoolTypeIndex.HoneySwap:
-        pools[i++] = new HoneySwapPoolCode(
-          readHoneySwapRPool(stream, tokensArray),
-        )
-        break
       case PoolTypeIndex.HoneySwapV2:
         pools[i++] = new HoneySwapPoolCodeV2(
           readHoneySwapV2RPool(stream, tokensArray),
-        )
-        break
-      case PoolTypeIndex.Marginal:
-        pools[i++] = new MarginalPoolCode(
-          readMarginalRPool(stream, tokensArray),
         )
         break
       case PoolTypeIndex.BalancerV2ComposableStable:
@@ -1198,9 +1069,6 @@ export function deserializePoolsBinary(
         break
       case PoolTypeIndex.PBera:
         pools[i++] = new PberaPoolCode(readPBeraRPool(stream, tokensArray))
-        break
-      case PoolTypeIndex.BrownFi:
-        pools[i++] = new BrownFiPoolCode(readBrownFiPool(stream, tokensArray))
         break
       case PoolTypeIndex.BrownFiV2:
         pools[i++] = new BrownFiV2PoolCode(
@@ -1329,58 +1197,6 @@ export function deserializePoolsBinary(
 
   return { pools, blockNumber, gasPrice, extraData, finish: stream.position }
 }
-
-function readBrownFiPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): BrownFiRPool {
-  const chainId = stream.uint24()
-  const router = stream.address()
-  const address = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-  const reserve0 = stream.bigUInt()
-  const reserve1 = stream.bigUInt()
-  const kappa = stream.bigUInt()
-  const fee = stream.uint24()
-  const baseOraclePrice = stream.uint64()
-  const quoteOraclePrice = stream.uint64()
-  const decimalShift = stream.uint8()
-  const qti = stream.uint8()
-
-  const chunksLength = stream.uint24()
-  const originalLength = stream.uint24()
-
-  const chunks: Uint8Array[] = []
-  for (let _i = 0; _i < chunksLength; _i++) {
-    const chunk = stream.bytes32()
-    chunks.push(hexToBytes(chunk))
-  }
-
-  if (!isSupportedBrownFiChainid(chainId)) {
-    logger.error(`BrownFi Pool Serialisation: Unsupported ChainId ${chainId}`)
-    throw new Error('unsupported BrownFi ChainId')
-  }
-
-  const updateFeeData = SplitByteStream.joinBytes(chunks, originalLength)
-  return new BrownFiRPool(
-    chainId,
-    router,
-    address,
-    token0,
-    token1,
-    reserve0,
-    reserve1,
-    kappa,
-    fee,
-    BigInt(baseOraclePrice),
-    BigInt(quoteOraclePrice),
-    BigInt(decimalShift),
-    BigInt(qti),
-    [updateFeeData],
-  )
-}
-
 function readBrownFiV2Pool(
   stream: BinReadStream,
   tokensArray: RToken[],
@@ -1439,109 +1255,6 @@ function readNativeWrapRPool(
   const token1 = tokensArray[stream.uint24()] as RToken
   const fee = stream.uint24() / FEE_FRACTIONS
   return new BridgeUnlimited(address, token0, token1, fee)
-}
-
-function readIzumiRPool(stream: BinReadStream, tokensArray: RToken[]) {
-  const address = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-  const fee = stream.uint24()
-  const reserve0 = stream.bigUInt()
-  const reserve1 = stream.bigUInt()
-  const nearestPoint = stream.int24()
-  const liquidity = stream.bigUInt()
-  const liquidityX = stream.bigUInt()
-  const sqrtPriceX96 = stream.bigUInt()
-  const pointsLen = stream.uint24()
-  const points: CLTick[] = new Array(pointsLen)
-  for (let i = 0; i < pointsLen; ++i) {
-    const index = stream.int24()
-    const DLiquidity = stream.bigInt()
-    points[i] = { index, DLiquidity }
-  }
-  const pointDelta = stream.uint24()
-  const limitOrdersXLen = stream.uint24()
-  const limitOrdersX: LimitOrder[] = new Array(limitOrdersXLen)
-  for (let i = 0; i < limitOrdersXLen; ++i) {
-    const index = stream.int24()
-    const sellingToken = stream.bigInt()
-    limitOrdersX[i] = { index, sellingToken }
-  }
-  const limitOrdersYLen = stream.uint24()
-  const limitOrdersY: LimitOrder[] = new Array(limitOrdersYLen)
-  for (let i = 0; i < limitOrdersYLen; ++i) {
-    const index = stream.int24()
-    const sellingToken = stream.bigInt()
-    limitOrdersY[i] = { index, sellingToken }
-  }
-  return new IzumiPool(
-    address,
-    token0,
-    token1,
-    fee,
-    reserve0,
-    reserve1,
-    nearestPoint,
-    liquidity,
-    liquidityX,
-    sqrtPriceX96,
-    points,
-    pointDelta,
-    limitOrdersX,
-    limitOrdersY,
-  )
-}
-
-function readBexRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): BexCrocSwapRPool {
-  const address = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-  const reserve0 = stream.bigUInt()
-  const reserve1 = stream.bigUInt()
-  const poolIdx = stream.uint16()
-  const beraCrocMultiSwap = stream.address()
-  invariant(
-    isValidPoolIdx(poolIdx),
-    `Invalid bex pools should never be received: ${poolIdx}`,
-  )
-  return new BexCrocSwapRPool(
-    address,
-    token0,
-    token1,
-    reserve0,
-    reserve1,
-    poolIdx,
-    beraCrocMultiSwap,
-  )
-}
-
-function readBerpRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): BerpRPool {
-  const address = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-  const reserve1 = stream.bigUInt()
-  const shareToAssetsPrice = stream.bigUInt()
-
-  return new BerpRPool(address, token0, token1, reserve1, shareToAssetsPrice)
-}
-
-function readHoneySwapRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): HoneySwapRPool {
-  const address = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-  const fee = stream.uint24() / FEE_FRACTIONS
-  const reserve0 = stream.bigUInt()
-
-  return new HoneySwapRPool(address, token0, token1, fee, reserve0)
 }
 
 function readHoneySwapV2RPool(
@@ -1605,19 +1318,6 @@ function readHoneySwapV2RPool(
     // biome-ignore lint/suspicious/noExplicitAny: object already validated
     deserializedObj as any,
   )
-}
-
-function readMarginalRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): MarginalRPool {
-  const address = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-  const liquidity = stream.bigUInt()
-  const sqrtPriceX96 = stream.bigUInt()
-
-  return new MarginalRPool(address, token0, token1, liquidity, sqrtPriceX96)
 }
 
 function readBalV2ComposableStablePoolCore(
