@@ -11,7 +11,6 @@ import { logger } from '@oogabooga/core/logger'
 import type { Token } from '@oogabooga/graph/currency'
 import type {
   BalancerV2PoolCode,
-  BalancerV2SupportedChainIds,
   ChainLiquidityProviders,
 } from '@oogabooga/graph/router'
 import {
@@ -90,7 +89,7 @@ export abstract class BalancerV2ExtractorPoolBase<
   >
   protected abstract getPoolCodes(
     core: BalV2PoolCore,
-    provider: ChainLiquidityProviders<BalancerV2SupportedChainIds>,
+    provider: ChainLiquidityProviders,
   ): BalancerV2PoolCode<Pool>[]
   protected abstract createPoolCore(params: ConstParams): BalV2PoolCore
   protected abstract processSpecificLog(log: Log): void

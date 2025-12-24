@@ -1,4 +1,3 @@
-import type { ChainId } from '../chain/constants'
 import type { ChainLiquidityProviders } from '../router/liquidity-providers'
 import type { RToken } from '../tines/types'
 import type { BinReadStream, BinWriteStream } from './BinarySerialization'
@@ -7,25 +6,25 @@ import type { FieldDef } from './schema/schema.types'
 export type SerializationContext = {
   stream: BinWriteStream
   tokenIndex: Map<string, number>
-  liquidityProvider: ChainLiquidityProviders<ChainId>
+  liquidityProvider: ChainLiquidityProviders
 }
 
 export type DeserializationContext = {
   stream: BinReadStream
   tokensArray: RToken[]
-  liquidityProvider: ChainLiquidityProviders<ChainId>
+  liquidityProvider: ChainLiquidityProviders
 }
 
 export interface SerializationCtx {
   stream: BinWriteStream
   tokenIndex: Map<string, number>
-  liquidityProvider: ChainLiquidityProviders<ChainId>
+  liquidityProvider: ChainLiquidityProviders
 }
 
 export interface DeserializationCtx {
   stream: BinReadStream
   tokensArray: RToken[]
-  liquidityProvider: ChainLiquidityProviders<ChainId>
+  liquidityProvider: ChainLiquidityProviders
 }
 
 export type ContextWriteMethod = (

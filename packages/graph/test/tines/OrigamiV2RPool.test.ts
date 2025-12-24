@@ -1,6 +1,7 @@
 import { zeroAddress } from 'viem'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { OrigamiV2RPool } from '../../src/tines'
+import { routeGasEstimates } from '../../src'
+import { ERC4626SupportedDirection, OrigamiV2RPool } from '../../src/tines'
 
 const tokenBase = (name: string, address = zeroAddress) => ({
   address: address,
@@ -16,15 +17,17 @@ describe('OrigamiV2RPool', () => {
 
   beforeEach(() => {
     // Block: Bera 258881
-    pool = new OrigamiV2RPool(
-      tokenBase('asset'),
-      tokenBase('vault'),
-      // Total asset
-      685155644588977594297806n,
-      // Total reserve
-      682769218854460430663599n,
-      0,
-    )
+    pool = new OrigamiV2RPool({
+      address: zeroAddress,
+      token0: tokenBase('asset'),
+      token1: tokenBase('vault'),
+      reserve0: 685155644588977594297806n,
+      reserve1: 682769218854460430663599n,
+      withdrawFee: 0,
+      swapGasCostBuy: routeGasEstimates.ORIGAMI_V2_DEPOSIT,
+      swapGasCostSell: routeGasEstimates.ORIGAMI_V2_REDEEM,
+      supportedDirection: ERC4626SupportedDirection.BOTH,
+    })
   })
 
   it('should calcOutByIn asset->vault', () => {

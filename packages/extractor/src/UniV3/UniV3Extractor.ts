@@ -23,15 +23,11 @@ import {
   type QualityCheckerCallBackArg,
 } from '../QualityChecker.js'
 import { TokenManager } from '../TokenManager.js'
-import {
-  UniV3EventsAbi,
-  UniV3PoolWatcher,
-  type UniV3SupportedChainIds,
-} from './UniV3PoolWatcher.js'
+import { UniV3EventsAbi, UniV3PoolWatcher } from './UniV3PoolWatcher.js'
 
 export interface FactoryV3 {
   address: Address
-  provider: ChainLiquidityProviders<UniV3SupportedChainIds>
+  provider: ChainLiquidityProviders
   useTickSpacingAsKey?: boolean
   /** Alternative slot0abi that omits protocolFee */
   useAlternativeSlot0Abi?: boolean

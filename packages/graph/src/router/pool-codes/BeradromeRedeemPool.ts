@@ -8,15 +8,7 @@ import { HEXer } from '../HEXer.js'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-// Beradrome is only available on BERACHAIN
-type BeradromeChainId =
-  | typeof ChainId.BERACHAIN
-  | typeof ChainId.BERACHAIN_BEPOLIA
-
-export class BeradromeRedeemPoolCode extends PoolCode<
-  BeradromeRedeemRPool,
-  BeradromeChainId
-> {
+export class BeradromeRedeemPoolCode extends PoolCode<BeradromeRedeemRPool> {
   constructor(pool: BeradromeRedeemRPool) {
     super(
       pool,

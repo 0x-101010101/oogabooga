@@ -4,9 +4,7 @@ import { HEXer } from '../HEXer'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
 import { PoolCode } from './PoolCode.js'
 
-type LhypeChainId = typeof ChainId.HYPER_EVM
-
-export class LHypePoolCode extends PoolCode<LHypeRPool, LhypeChainId> {
+export class LHypePoolCode extends PoolCode<LHypeRPool> {
   constructor(pool: LHypeRPool) {
     super(
       pool,

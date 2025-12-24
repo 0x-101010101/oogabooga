@@ -1,6 +1,6 @@
 import { safeTry, type TokenSlotTracer } from '@oogabooga/core'
 import { logger } from '@oogabooga/core/logger'
-import { type LiquidityProviders, WNATIVE_ADDRESS } from '@oogabooga/graph'
+import { type LiquidityProviderFlat, WNATIVE_ADDRESS } from '@oogabooga/graph'
 import { OBRouterAbi } from '@oogabooga/graph/abi'
 
 import {
@@ -36,7 +36,7 @@ export const testSwapSingle = async (
   chainId: SwapCheckerSupportedChainId,
   tokenSlotTracer: TokenSlotTracer,
   maxSlippage = 0.001,
-  liquidityProviders: LiquidityProviders = [],
+  liquidityProviders: LiquidityProviderFlat[] = [],
 ): Promise<[boolean, string]> => {
   const [swapQueryError, tradeData] = await publicRouterSwapQuery(
     publicRouter,

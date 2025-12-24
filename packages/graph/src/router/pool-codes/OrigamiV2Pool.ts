@@ -5,15 +5,7 @@ import { HEXer } from '../HEXer'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
 import { PoolCode } from './PoolCode.js'
 
-// OrigamiIBGTVault is only available on BERACHAIN chains
-type OrigamiV2ChainId =
-  | typeof ChainId.BERACHAIN
-  | typeof ChainId.BERACHAIN_BEPOLIA
-
-export class OrigamiV2PoolCode extends PoolCode<
-  OrigamiV2RPool,
-  OrigamiV2ChainId
-> {
+export class OrigamiV2PoolCode extends PoolCode<OrigamiV2RPool> {
   constructor(pool: OrigamiV2RPool) {
     super(
       pool,

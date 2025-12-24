@@ -4,10 +4,7 @@ import { HEXer } from '../HEXer'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers'
 import { PoolCode } from './PoolCode.js'
 
-// KodiakPanda is only available on BERACHAIN chains
-type PandaChainId = typeof ChainId.BERACHAIN | typeof ChainId.BERACHAIN_BEPOLIA
-
-export class PandaPoolCode extends PoolCode<PandaRPool, PandaChainId> {
+export class PandaPoolCode extends PoolCode<PandaRPool> {
   constructor(pool: PandaRPool) {
     super(
       pool,

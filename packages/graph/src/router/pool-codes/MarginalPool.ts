@@ -5,12 +5,7 @@ import { HEXer } from '../HEXer.js'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-// Marginal is only available on BERACHAIN chains
-type MarginalChainId =
-  | typeof ChainId.BERACHAIN
-  | typeof ChainId.BERACHAIN_BEPOLIA
-
-export class MarginalPoolCode extends PoolCode<MarginalRPool, MarginalChainId> {
+export class MarginalPoolCode extends PoolCode<MarginalRPool> {
   constructor(pool: MarginalRPool) {
     super(
       pool,

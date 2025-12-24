@@ -20,8 +20,7 @@ type DataFetcherSupportedChains = Exclude<
   ChainId,
   TestnetChainId | typeof ChainId.HYPER_EVM
 >
-type DataFetcherSupportedLiquidityProviders =
-  ChainLiquidityProviders<DataFetcherSupportedChains>
+type DataFetcherSupportedLiquidityProviders = ChainLiquidityProviders
 export class DataFetcher {
   chainId: DataFetcherSupportedChains
   providers: LiquidityProvider<DataFetcherSupportedChains>[] = []

@@ -77,7 +77,7 @@ export function getAlgebraPoolAddress(
 
 export interface FactoryAlgebra {
   address: Address
-  provider: ChainLiquidityProviders<AlgebraSupportedChainIds>
+  provider: ChainLiquidityProviders
   buyGasCost: number
   sellGasCost: number
 }
@@ -85,7 +85,7 @@ export interface FactoryAlgebra {
 interface FactoryAlgebraFull {
   address: Address
   deployer: Address
-  provider: ChainLiquidityProviders<AlgebraSupportedChainIds>
+  provider: ChainLiquidityProviders
   initCodeHash: Hex
   buyGasCost: number
   sellGasCost: number

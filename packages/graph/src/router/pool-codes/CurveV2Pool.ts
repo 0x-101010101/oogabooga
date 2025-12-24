@@ -1,19 +1,12 @@
 import { getAddress, isAddressEqual } from 'viem'
-import type { CurveV2SupportedChainIds } from '../../config/curvev2.js'
 import type { MultiRoute, RouteLeg } from '../../tines'
 import type { CurveV2RPool } from '../../tines/curve/CurveV2RPool.js'
 import { HEXer } from '../HEXer'
 import type { ChainLiquidityProviders } from '../liquidity-providers/LiquidityProvider.js'
 import { PoolCode } from './PoolCode'
 
-export class CurveV2PoolCode extends PoolCode<
-  CurveV2RPool,
-  CurveV2SupportedChainIds
-> {
-  constructor(
-    pool: CurveV2RPool,
-    liquidityProvider: ChainLiquidityProviders<CurveV2SupportedChainIds>,
-  ) {
+export class CurveV2PoolCode extends PoolCode<CurveV2RPool> {
+  constructor(pool: CurveV2RPool, liquidityProvider: ChainLiquidityProviders) {
     super(pool, liquidityProvider, liquidityProvider)
   }
 

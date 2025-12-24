@@ -180,6 +180,11 @@ export function brownFiV2Factory(chainId: BrownFiV2ChainId): BrownFiV2Factory {
     pythBaseEndpoint: PYTH_ORACLE_ENDPOINT,
     pythRetryInterval: PYTH_RETRY_INTERVAL,
     brownFiV2BaseEndpoint: 'https://bf-v2-api.brownfi.io',
+    blacklistPools: [
+      // '0xd932c344e21ef6c3a94971bf4d4cc71304e2a66c',
+      '0x46ebd96e4a09b97aeff54c123b9c34433682a238',
+      '0xf943af974cb195107c915a0594dc69bfddd5c712',
+    ],
   } as const
 }
 
@@ -303,7 +308,7 @@ export function factoryBexV2Weighted(
   return {
     subgraphUrl: BERACHAIN_SWAP_SUBGRAPH[chainId],
     vault: BERACHAIN_SWAP_VAULT[chainId],
-    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BerachainSwapWeighted,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BeraswapWeighted,
   }
 }
 
@@ -313,8 +318,7 @@ export function factoryBexV2ComposableStable(
   return {
     subgraphUrl: BERACHAIN_SWAP_SUBGRAPH[chainId],
     vault: BERACHAIN_SWAP_VAULT[chainId],
-    provider:
-      LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BerachainSwapComposableStable,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BeraswapComposableStable,
   }
 }
 
@@ -344,7 +348,7 @@ export function factoryBurrBearFx(
   return {
     subgraphUrl: BURR_BEAR_SUBGRAPH[chainId],
     vault: BURR_BEAR_VAULT[chainId],
-    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BurrBearFx,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].BurrBearFX,
   }
 }
 
@@ -607,7 +611,7 @@ export function factoryKittenSwapV3(): FactoryV3 {
 export function factoryHybraV4(): FactoryV3 {
   return {
     address: '0x32b9dA73215255d50D84FeB51540B75acC1324c2',
-    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].Hybra4,
+    provider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].HybraV4,
     useTickSpacingAsKey: true,
     useAlternativeSlot0Abi: true,
     // TODO: remove
@@ -691,7 +695,7 @@ export function factoryCurveStable(
     stablePoolFactory: CURVE_STABLE_POOL_FACTORY_ADDRESS[chainId],
     ratesPollingInterval: 5_000,
     balancePollingInterval: 5_000,
-    liquidityProvider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].Curve,
+    liquidityProvider: LIQUIDITY_PROVIDERS_BY_CHAIN[chainId].CurveStableNG,
     buyGasCost:
       chainId === ChainId.MONAD
         ? routeGasEstimates.CURVE_SWAP_MONAD
@@ -765,7 +769,7 @@ export function factoryERC4626(
           address: STPBERA_ADDRESS[ChainId.BERACHAIN],
           supportedDirection: ERC4626SupportedDirection.DEPOSIT,
           liquidityProvider:
-            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].STPBERA,
+            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].stpBERA,
           swapGasCostBuy: routeGasEstimates.STPBERA_DEPOSIT,
           // Not used
           swapGasCostSell: 0,
@@ -774,7 +778,7 @@ export function factoryERC4626(
           address: STLBGT_ADDRESS[ChainId.BERACHAIN],
           supportedDirection: ERC4626SupportedDirection.DEPOSIT,
           liquidityProvider:
-            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].STLBGT,
+            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].stLBGT,
           swapGasCostBuy: routeGasEstimates.STPBERA_DEPOSIT,
           // Not used
           swapGasCostSell: 0,
@@ -799,7 +803,7 @@ export function factoryERC4626(
           address: WIBGT_ADDRESS[ChainId.BERACHAIN],
           supportedDirection: ERC4626SupportedDirection.BOTH,
           liquidityProvider:
-            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].WIBGT,
+            LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].wiBGT,
           swapGasCostBuy: routeGasEstimates.WIBGT_DEPOSIT,
           swapGasCostSell: routeGasEstimates.WIBGT_WITHDRAW,
         },
@@ -1049,7 +1053,7 @@ export function factoryVKHype(): FactoryBoringVault {
       '0xfD739d4e423301CE9385c1fb8850539D657C296D', // khype
     ],
     depositGasEstimate: routeGasEstimates.VKHYPE_DEPOSIT,
-    liquidityProvider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].VKHYPE,
+    liquidityProvider: LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].vkHYPE,
   }
 }
 

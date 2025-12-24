@@ -3,7 +3,6 @@ import type {
   ChainLiquidityProviders,
   ValantisPoolCode,
 } from '@oogabooga/graph'
-import type { ValantisV2ChainId } from '@oogabooga/graph/config'
 import type {
   ValantisKHypeState,
   ValantisSTHypeState,
@@ -13,7 +12,7 @@ import type { EventType } from '../Bex'
 import type { TokenManager } from '../TokenManager'
 
 export interface FactoryValantisBase {
-  liquidityProvider: ChainLiquidityProviders<ValantisV2ChainId>
+  liquidityProvider: ChainLiquidityProviders
   sovereignPool: Address
   feeModule: Address
   withdrawalModule: Address

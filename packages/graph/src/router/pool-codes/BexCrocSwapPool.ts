@@ -8,13 +8,7 @@ import { HEXer } from '../HEXer.js'
 import { LIQUIDITY_PROVIDERS_BY_CHAIN } from '../liquidity-providers/index.js'
 import { PoolCode } from './PoolCode.js'
 
-// Bex is only available on BERACHAIN chains
-type BexChainId = typeof ChainId.BERACHAIN | typeof ChainId.BERACHAIN_BEPOLIA
-
-export class BexCrocSwapPoolCode extends PoolCode<
-  BexCrocSwapRPool,
-  BexChainId
-> {
+export class BexCrocSwapPoolCode extends PoolCode<BexCrocSwapRPool> {
   constructor(pool: BexCrocSwapRPool) {
     super(
       pool,

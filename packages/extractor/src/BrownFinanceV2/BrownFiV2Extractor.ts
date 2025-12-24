@@ -153,9 +153,21 @@ export class BrownFiV2Extractor {
         continue
       }
 
+      // Update prices
       poolTracker.price0 = pool.price0
       poolTracker.price1 = pool.price1
       poolTracker.updateFeeData = pool.updateData
+
+      // Update reserves from API (convert from number to bigint with decimals)
+      const newReserve0 = BigInt(
+        Math.floor(pool.reserve0 * 10 ** pool.token0.decimals),
+      )
+      const newReserve1 = BigInt(
+        Math.floor(pool.reserve1 * 10 ** pool.token1.decimals),
+      )
+      poolTracker.reserve0 = newReserve0
+      poolTracker.reserve1 = newReserve1
+
       this.poolState.set(poolTracker.address, poolTracker)
     }
   }
@@ -313,6 +325,14 @@ export class BrownFiV2Extractor {
   }
 
   async addOrUpdatePool(pool: Address): Promise<void> {
+    // Skip blacklisted pools
+    const isBlacklisted = this.factory.blacklistPools.some(
+      (addr) => getAddress(addr) === getAddress(pool),
+    )
+    if (isBlacklisted) {
+      return
+    }
+
     const factory = await this.client.readContract({
       address: pool,
       abi: PairV2Abi,
@@ -352,9 +372,17 @@ export class BrownFiV2Extractor {
       throw new Error(`Failed to fetch pools from API: ${apiError}`)
     }
 
+    // Filter out blacklisted pools
+    const blacklistSet = new Set(
+      this.factory.blacklistPools.map((addr) => getAddress(addr)),
+    )
+    const filteredPools = apiPools.filter(
+      (pool) => !blacklistSet.has(getAddress(pool.address)),
+    )
+
     // Process all pools from API
     const poolStates = await Promise.all(
-      apiPools.map((apiPool) => this.processApiPool(apiPool)),
+      filteredPools.map((apiPool) => this.processApiPool(apiPool)),
     )
 
     return poolStates

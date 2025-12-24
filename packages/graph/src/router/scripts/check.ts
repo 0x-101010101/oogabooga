@@ -43,7 +43,7 @@ export async function quote1InchV5(
   toTokenAddress: string,
   amount: string,
   gasPrice: number,
-  providers?: ChainLiquidityProviders<ChainId>[],
+  providers?: ChainLiquidityProviders[],
 ): Promise<string> {
   const protocolWhiteList = providers
     ? getProtocols(providers, chainId)
@@ -67,7 +67,7 @@ async function quote1InchV1_4(
   toTokenAddress: string,
   amount: string,
   gasPrice: number,
-  providers?: ChainLiquidityProviders<ChainId>[],
+  providers?: ChainLiquidityProviders[],
 ): Promise<string> {
   const protocolWhiteList = providers
     ? getProtocols(providers, chainId)
@@ -100,7 +100,7 @@ async function route(
   amount: string,
   routerConfig: RouterConfig,
   gasPrice: number,
-  providers?: ChainLiquidityProviders<ChainId>[],
+  providers?: ChainLiquidityProviders[],
 ): Promise<MultiRoute> {
   return Router.findBestRoute(
     env.dataFetcher.getCurrentPoolCodeMap(from, to),
@@ -114,7 +114,7 @@ async function route(
   )
 }
 
-function getProtocol(_lp: ChainLiquidityProviders<ChainId>, _chainId: ChainId) {
+function getProtocol(_lp: ChainLiquidityProviders, _chainId: ChainId) {
   // let prefix
   // switch (chainId) {
   //   case ChainId.ETHEREUM:
@@ -138,10 +138,7 @@ function getProtocol(_lp: ChainLiquidityProviders<ChainId>, _chainId: ChainId) {
   // }
 }
 
-function getProtocols(
-  lp: ChainLiquidityProviders<ChainId>[],
-  chainId: ChainId,
-): string {
+function getProtocols(lp: ChainLiquidityProviders[], chainId: ChainId): string {
   return lp.map((l) => getProtocol(l, chainId)).join(',')
 }
 
@@ -152,7 +149,7 @@ export async function test(
   amount: string,
   gasPrice: number,
   routerConfig: RouterConfig,
-  providers?: ChainLiquidityProviders<ChainId>[],
+  providers?: ChainLiquidityProviders[],
 ) {
   const fromAddress = from.isNative ? zeroAddress : (from as Token).address
   const toAddress = to.isNative ? zeroAddress : (to as Token).address
