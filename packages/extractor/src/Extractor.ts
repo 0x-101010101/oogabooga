@@ -23,12 +23,10 @@ import {
 } from './BalancerV3'
 import { BalancerV3WeightedExtractor } from './BalancerV3/weighted/BalancerV3WeightedExtractor'
 import { BeradromeExtractor, type FactoryBeradrome } from './BeradromeExtractor'
-import { BerpExtractor, type FactoryBerp } from './BerpExtractor'
-import { BexExtractor, type FactoryBex } from './Bex'
 import { BlueberryExtractor, type FactoryBluebery } from './Blueberry'
 import { BoringVaultExtractor } from './BoringVault/BoringVaultExtractor'
 import type { FactoryBoringVault } from './BoringVault/types'
-import { BrownFiExtractor, type BrownFiFactory } from './BrownFinance'
+import type { BrownFiExtractor } from './BrownFinance'
 import { BrownFiV2Extractor, type BrownFiV2Factory } from './BrownFinanceV2'
 import { BurveExtractor, type FactoryBurve } from './Burve'
 import type { FactoryCurveStable } from './Curve'
@@ -39,12 +37,7 @@ import {
 } from './Curve'
 import { ERC4626Extractor, type FactoryERC4626 } from './ERC4626'
 import { GasPriceProvider } from './GasPriceProvider'
-import {
-  type FactoryHoneySwap,
-  type FactoryHoneySwapV2,
-  HoneySwapExtractor,
-  HoneySwapExtractorV2,
-} from './HoneySwap'
+import { type FactoryHoneySwapV2, HoneySwapExtractorV2 } from './HoneySwap'
 import { type FactoryHyperBrick, HyperBrickExtractor } from './HyperBrick'
 import {
   type FactoryHyperBeat,
@@ -52,13 +45,12 @@ import {
 } from './HyperbeatStableVault'
 import type { FactoryIBera } from './IBera'
 import { IBeraExtractor } from './IBera'
-import { type FactoryIzumi, IzumiExtractor, IzumiWatcher } from './Izumi'
+import { type FactoryIzumi, IzumiWatcher } from './Izumi'
 import { type FactoryKHype, KhypeExtractor } from './Khype'
 import { LHypeExtractor } from './Lhype/LHypeExtractor'
 import type { FactoryLHype } from './Lhype/types.ts'
 import { LiquidCoreExtractor, type LiquidCoreFactory } from './LiquidCore'
 import { LogFilter2, LogFilterType } from './LogFilter2'
-import { type FactoryMarginal, MarginalExtractor } from './Marginal'
 import { MultiCallAggregator } from './MulticallAggregator'
 import { type FactoryNabla, NablaExtractor } from './Nabla'
 import { type FactoryObric, ObricExtractor } from './Obric'
@@ -90,18 +82,13 @@ export type ExtractorConfig = {
   client: PublicClient
   factoriesV2?: FactoryV2[]
   factoriesV3?: FactoryV3[]
-  factoryBrownFi?: BrownFiFactory
   factoryBrownFiV2?: BrownFiV2Factory
-  factoriesBerp?: FactoryBerp[]
   factoriesAlgebra?: FactoryAlgebra[]
   factoryAlgebraDynamicfee?: FactoryAlgebraDymamicFee[]
   factoriesIzumi?: FactoryIzumi[]
   // tickHelperContractIzumi: Address
   poolsBeradrome?: FactoryBeradrome[]
-  factoriesBex?: FactoryBex[]
-  factoryHoneySwap?: FactoryHoneySwap
   factoryHoneySwapV2?: FactoryHoneySwapV2
-  factoryMarginal?: FactoryMarginal
   factoriesComposableStableBalancerV2?: FactoryBalancerV2[]
   factoriesFxBalancerV2?: FactoryBalancerV2[]
   factoriesWeightedBalancerV2?: FactoryBalancerV2[]
@@ -166,13 +153,8 @@ export class Extractor {
   extractorBrownFiV2?: BrownFiV2Extractor
   extractorAlg?: AlgebraExtractor
   extractorAlgebraDynamicfee?: AlgebraDymamicFeeExtractor
-  extractorIz?: IzumiExtractor
   extractorBeradrome?: BeradromeExtractor
-  extractorBerp?: BerpExtractor
-  extractorBex?: BexExtractor
-  extractorHoneySwap?: HoneySwapExtractor
   extractorHoneySwapV2?: HoneySwapExtractorV2
-  extractorMarginal?: MarginalExtractor
   extractorComposableStableBalancerV2?: BalancerV2ExtractorComposableStablePool
   extractorFxPoolBalancerV2?: BalancerV2ExtractorFxPool
   extractorWeightedBalancerV2?: BalancerV2ExtractorWeightedPool
@@ -284,16 +266,6 @@ export class Extractor {
         this.multiCallAggregator,
         this.tokenManager,
       )
-    if (args.factoryBrownFi)
-      this.extractorBrownFi = new BrownFiExtractor(
-        this.client,
-        args.factoryBrownFi,
-        args.cacheDir,
-        this.logFilter,
-        this.priceWatcher,
-        this.multiCallAggregator,
-        this.tokenManager,
-      )
     if (args.factoryBrownFiV2)
       this.extractorBrownFiV2 = new BrownFiV2Extractor(
         this.client,
@@ -336,17 +308,6 @@ export class Extractor {
         this.tokenManager,
       )
     }
-    if (args.factoriesIzumi && args.factoriesIzumi.length > 0)
-      this.extractorIz = new IzumiExtractor(
-        this.client,
-        // args.tickHelperContractIzumi,
-        args.factoriesIzumi,
-        args.cacheDir,
-        this.logFilter,
-        this.multiCallAggregator,
-        this.tokenManager,
-      )
-
     if (args.poolsBeradrome && args.poolsBeradrome.length > 0)
       this.extractorBeradrome = new BeradromeExtractor(
         this.client,
@@ -356,35 +317,6 @@ export class Extractor {
         this.multiCallAggregator,
         this.tokenManager,
       )
-    if (args.factoriesBex && args.factoriesBex.length > 0)
-      this.extractorBex = new BexExtractor(
-        this.client,
-        args.factoriesBex,
-        args.cacheDir,
-        this.logFilter,
-        this.multiCallAggregator,
-        this.tokenManager,
-      )
-    if (args.factoriesBerp && args.factoriesBerp.length > 0) {
-      this.extractorBerp = new BerpExtractor(
-        this.client,
-        args.factoriesBerp,
-        args.cacheDir,
-        this.logFilter,
-        this.multiCallAggregator,
-        this.tokenManager,
-      )
-    }
-    if (args.factoryHoneySwap) {
-      this.extractorHoneySwap = new HoneySwapExtractor(
-        this.client,
-        args.factoryHoneySwap,
-        args.cacheDir,
-        this.logFilter,
-        this.multiCallAggregator,
-        this.tokenManager,
-      )
-    }
     if (args.factoryHoneySwapV2) {
       this.extractorHoneySwapV2 = new HoneySwapExtractorV2(
         this.client,
@@ -392,16 +324,6 @@ export class Extractor {
         args.cacheDir,
         this.logFilter,
         this.priceWatcher,
-        this.multiCallAggregator,
-        this.tokenManager,
-      )
-    }
-    if (args.factoryMarginal) {
-      this.extractorMarginal = new MarginalExtractor(
-        this.client,
-        args.factoryMarginal,
-        args.cacheDir,
-        this.logFilter,
         this.multiCallAggregator,
         this.tokenManager,
       )
@@ -661,17 +583,11 @@ export class Extractor {
       [
         this.extractorV2?.start(),
         this.extractorV3?.start(),
-        this.extractorBrownFi?.start(),
         this.extractorBrownFiV2?.start(),
         this.extractorAlg?.start(),
         this.extractorAlgebraDynamicfee?.start(),
-        this.extractorIz?.start(),
         this.extractorBeradrome?.start(),
-        this.extractorBex?.start(),
-        this.extractorBerp?.start(),
-        this.extractorHoneySwap?.start(),
         this.extractorHoneySwapV2?.start(),
-        this.extractorMarginal?.start(),
         this.extractorComposableStableBalancerV2?.start(),
         this.extractorFxPoolBalancerV2?.start(),
         this.extractorWeightedBalancerV2?.start(),
@@ -863,15 +779,6 @@ export class Extractor {
           ).fetching,
         )
       }
-      if (this.extractorIz) {
-        fetching = fetching.concat(
-          this.extractorIz.getWatchersForTokens(baseUnique).fetching,
-        )
-        fetching = fetching.concat(
-          this.extractorIz.getWatchersBetweenTokenSets(baseUnique, addUnique)
-            .fetching,
-        )
-      }
       if (this.extractorBeradrome) {
         fetching = fetching.concat(
           this.extractorBeradrome.getPoolsForTokens(baseUnique).fetching,
@@ -881,15 +788,6 @@ export class Extractor {
             baseUnique,
             addUnique,
           ).fetching,
-        )
-      }
-      if (this.extractorMarginal) {
-        fetching.push(
-          this.extractorMarginal.getPoolsForTokens(baseUnique).fetching,
-        )
-        fetching.push(
-          this.extractorMarginal.getPoolsBetweenTokenSets(baseUnique, addUnique)
-            .fetching,
         )
       }
       if (this.extractorPanda) {
@@ -1080,17 +978,6 @@ export class Extractor {
         )
         fetchingAll = fetchingAll.concat(fetching)
       }
-      if (this.extractorIz) {
-        const { prefetched, fetching } =
-          this.extractorIz.getWatchersBetweenTokenSets(
-            tokens1Unique,
-            tokens2Unique,
-          )
-        prefetchedAll = prefetchedAll.concat(
-          prefetched.map((w) => w.getPoolCode()),
-        )
-        fetchingAll = fetchingAll.concat(fetching)
-      }
       if (this.extractorBeradrome) {
         const { prefetched, fetching } =
           this.extractorBeradrome.getPoolsBetweenTokenSets(
@@ -1099,42 +986,6 @@ export class Extractor {
           )
         prefetchedAll = prefetchedAll.concat(prefetched)
         fetchingAll = fetchingAll.concat(fetching)
-      }
-      if (this.extractorBex) {
-        const { prefetched, fetching } =
-          this.extractorBex.getPoolsBetweenTokenSets(
-            tokens1Unique,
-            tokens2Unique,
-          )
-        prefetchedAll = prefetchedAll.concat(prefetched)
-        fetchingAll = fetchingAll.concat(fetching)
-      }
-      if (this.extractorBerp) {
-        const { prefetched, fetching } =
-          this.extractorBerp.getPoolsBetweenTokenSets(
-            tokens1Unique,
-            tokens2Unique,
-          )
-        prefetchedAll = prefetchedAll.concat(prefetched)
-        fetchingAll = fetchingAll.concat(fetching)
-      }
-      if (this.extractorHoneySwap) {
-        const { prefetched, fetching } =
-          this.extractorHoneySwap.getPoolsBetweenTokenSets(
-            tokens1Unique,
-            tokens2Unique,
-          )
-        prefetchedAll = prefetchedAll.concat(prefetched)
-        fetchingAll = fetchingAll.concat(fetching)
-      }
-      if (this.extractorMarginal) {
-        const { prefetched, fetching } =
-          this.extractorMarginal.getPoolsBetweenTokenSets(
-            tokens1Unique,
-            tokens2Unique,
-          )
-        prefetchedAll = prefetchedAll.concat(prefetched)
-        fetchingAll.push(fetching)
       }
       if (this.extractorComposableStableBalancerV2) {
         const { prefetched, fetching } =
@@ -1361,26 +1212,11 @@ export class Extractor {
     const poolsAlgebraDynamicfee = this.extractorAlgebraDynamicfee
       ? this.extractorAlgebraDynamicfee.getCurrentPoolCodes()
       : []
-    const poolsIz = this.extractorIz
-      ? this.extractorIz.getCurrentPoolCodes()
-      : []
     const poolsBeradrome = this.extractorBeradrome
       ? this.extractorBeradrome.getCurrentPoolCodes()
       : []
-    const poolsBex = this.extractorBex
-      ? this.extractorBex.getCurrentPoolCodes()
-      : []
-    const poolsBerp = this.extractorBerp
-      ? this.extractorBerp.getCurrentPoolCodes()
-      : []
-    const poolsHoneySwap = this.extractorHoneySwap
-      ? this.extractorHoneySwap.getCurrentPoolCodes()
-      : []
     const poolsHoneySwapV2 = this.extractorHoneySwapV2
       ? this.extractorHoneySwapV2.getCurrentPoolCodes()
-      : []
-    const poolsMarginal = this.extractorMarginal
-      ? this.extractorMarginal.getCurrentPoolCodes()
       : []
     const poolComposableStableBalancerV2 = this
       .extractorComposableStableBalancerV2
@@ -1429,13 +1265,8 @@ export class Extractor {
       .concat(pools3)
       .concat(poolsAlg)
       .concat(poolsAlgebraDynamicfee)
-      .concat(poolsIz)
       .concat(poolsBeradrome)
-      .concat(poolsBex)
-      .concat(poolsBerp)
-      .concat(poolsHoneySwap)
       .concat(poolsHoneySwapV2)
-      .concat(poolsMarginal)
       .concat(poolComposableStableBalancerV2)
       .concat(poolFxBalancerV2)
       .concat(poolsWeightedBalancerV2)
@@ -1516,17 +1347,6 @@ export class Extractor {
       this.extractorAlgebraDynamicfee &&
       !this.extractorAlgebraDynamicfee.isStarted()
     )
-      return false
-    if (this.extractorIz && !this.extractorIz.isStarted()) return false
-    if (this.extractorBeradrome && !this.extractorBeradrome.isStarted())
-      return false
-    if (this.extractorBex && !this.extractorBex.isStarted) return false
-    if (this.extractorBerp && !this.extractorBerp.isStarted) return false
-    if (this.extractorHoneySwap && !this.extractorHoneySwap.isStarted)
-      return false
-    if (this.extractorHoneySwapV2 && !this.extractorHoneySwapV2.isStarted)
-      return false
-    if (this.extractorMarginal && !this.extractorMarginal.isStarted)
       return false
     if (
       this.extractorComposableStableBalancerV2 &&
