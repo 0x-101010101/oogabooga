@@ -48,6 +48,7 @@ import {
   ObricRPool,
   OrigamiV2RPool,
   PandaRPool,
+  PBERARPool,
   PendleMarketRPool,
   PendleSYRPool,
   type RToken,
@@ -67,7 +68,6 @@ import {
 } from '../tines/index.js'
 import { MultiTokenRPool } from '../tines/MultiTokenRPool.js'
 import { OpenStateRPool } from '../tines/osBGT/OpenStateRPool.js'
-import { PBERARPool } from '../tines/pBera'
 import type { WOOFiTokenState } from '../tines/woofi/types.js'
 import { SplitByteStream } from './ByteStreamSplitter.js'
 import type { ChainLiquidityProviders } from './liquidity-providers/index.js'
@@ -966,7 +966,11 @@ export function deserializePoolsBinary(
         break
       case PoolTypeIndex.Bridge:
         pools[i++] = new NativeWrapBridgePoolCode(
-          readNativeWrapRPool(stream, tokensArray),
+          BridgeUnlimited.deserialize({
+            stream,
+            tokensArray,
+            liquidityProvider,
+          }),
         )
         break
       case PoolTypeIndex.Beradrome:
@@ -1041,7 +1045,7 @@ export function deserializePoolsBinary(
         break
       case PoolTypeIndex.PendleSY:
         pools[i++] = new PendleSYPoolCode(
-          readPendleSYRPool(stream, tokensArray),
+          PendleSYRPool.deserialize({ stream, tokensArray, liquidityProvider }),
         )
         break
       case PoolTypeIndex.PendleMarket:
@@ -1065,10 +1069,14 @@ export function deserializePoolsBinary(
         pools[i++] = new ObricPoolCode(readObricRPool(stream, tokensArray))
         break
       case PoolTypeIndex.YBera:
-        pools[i++] = new YBeraPoolCode(readYBeraRPool(stream, tokensArray))
+        pools[i++] = new YBeraPoolCode(
+          YBERAPool.deserialize({ stream, tokensArray, liquidityProvider }),
+        )
         break
       case PoolTypeIndex.PBera:
-        pools[i++] = new PberaPoolCode(readPBeraRPool(stream, tokensArray))
+        pools[i++] = new PberaPoolCode(
+          PBERARPool.deserialize({ stream, tokensArray, liquidityProvider }),
+        )
         break
       case PoolTypeIndex.BrownFiV2:
         pools[i++] = new BrownFiV2PoolCode(
@@ -1137,7 +1145,13 @@ export function deserializePoolsBinary(
         )
         break
       case PoolTypeIndex.STHype:
-        pools[i++] = new STHypePoolCode(readSTHypePool(stream, tokensArray))
+        pools[i++] = new STHypePoolCode(
+          StHypeRPool.deserialize({
+            stream,
+            tokensArray,
+            liquidityProvider,
+          }),
+        )
         break
       case PoolTypeIndex.HyperBeatStable:
         pools[i++] = new HyperBeatStablePoolCode(
@@ -1244,17 +1258,6 @@ function readBrownFiV2Pool(
     fee,
     updateFeeData,
   )
-}
-
-function readNativeWrapRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): BridgeUnlimited {
-  const address = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-  const fee = stream.uint24() / FEE_FRACTIONS
-  return new BridgeUnlimited(address, token0, token1, fee)
 }
 
 function readHoneySwapV2RPool(
@@ -1465,16 +1468,6 @@ function readBalV2WeightedPoolCore(
   })
 }
 
-function readPendleSYRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): PendleSYRPool {
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-
-  return new PendleSYRPool(token0, token1)
-}
-
 function readPendleMarketPool(
   stream: BinReadStream,
   tokensArray: RToken[],
@@ -1558,27 +1551,6 @@ function readObricRPool(
     multUpdateTime,
     isLocked,
   )
-}
-
-function readYBeraRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): YBERAPool {
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-
-  return new YBERAPool(token0, token1)
-}
-
-function readPBeraRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): PBERARPool {
-  const stacker = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-
-  return new PBERARPool(stacker, token0, token1)
 }
 
 function readNablaPoolCore(
@@ -1871,17 +1843,6 @@ function readCurveV2RPool(
     swapGasCostBuy,
     swapGasCostSell,
   )
-}
-
-function readSTHypePool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): StHypeRPool {
-  const stakingManager = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-
-  return new StHypeRPool(stakingManager, token0, token1)
 }
 
 function readHyperBeatStablePool(

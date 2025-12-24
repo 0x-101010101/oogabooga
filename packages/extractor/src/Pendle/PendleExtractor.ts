@@ -14,6 +14,7 @@ import {
   containsTokens,
   PendleMarketPoolCode,
   PendleSYPoolCode,
+  routeGasEstimates,
   type Token,
 } from '@oogabooga/graph'
 import {
@@ -525,7 +526,14 @@ export class PendleExtractor {
     }
     return [
       new PendleSYPoolCode(
-        new PendleSYRPool(market.metadata.underlying, market.metadata.sy),
+        new PendleSYRPool({
+          address: market.metadata.sy.address,
+          token0: market.metadata.underlying,
+          token1: market.metadata.sy,
+          fee: 0,
+          swapGasCostBuy: routeGasEstimates.PENDLE_SY_DEPOSIT,
+          swapGasCostSell: routeGasEstimates.PENDLE_SY_REDEEM,
+        }),
       ),
       new PendleMarketPoolCode(
         new PendleMarketRPool(

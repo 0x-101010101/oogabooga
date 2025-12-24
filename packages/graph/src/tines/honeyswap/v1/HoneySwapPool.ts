@@ -15,7 +15,14 @@ export class HoneySwapRPool extends BridgeUnlimited {
     fee: number,
     reserve0: bigint,
   ) {
-    super(address, token0, token1, fee, 150_000)
+    super({
+      address,
+      token0,
+      token1,
+      fee,
+      swapGasCostBuy: 150_000,
+      swapGasCostSell: 150_000,
+    })
     // Honey can mint infinite amount, so infinite supply
     this.reserve0 = reserve0
     this.reserve1 = -1n

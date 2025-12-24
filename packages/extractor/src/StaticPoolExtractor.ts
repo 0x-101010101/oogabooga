@@ -3,6 +3,7 @@ import {
   containsToken,
   PberaPoolCode,
   type PoolCode,
+  routeGasEstimates,
   STHypePoolCode,
   type Token,
   YBeraPoolCode,
@@ -70,7 +71,16 @@ export class StaticPoolExtractor {
           }
 
           this.pools.push(
-            new YBeraPoolCode(new YBERAPool(token0.toRToken, token1.toRToken)),
+            new YBeraPoolCode(
+              new YBERAPool({
+                address: token1.address,
+                token0: token0.toRToken,
+                token1: token1.toRToken,
+                fee: 0,
+                swapGasCostBuy: routeGasEstimates.YBERA_DEPOSIT,
+                swapGasCostSell: routeGasEstimates.YBERA_WITHDRAW,
+              }),
+            ),
           )
           break
         }
@@ -85,11 +95,15 @@ export class StaticPoolExtractor {
 
           this.pools.push(
             new PberaPoolCode(
-              new PBERARPool(
-                metadata.stacker,
-                token0.toRToken,
-                token1.toRToken,
-              ),
+              new PBERARPool({
+                stacker: metadata.stacker,
+                address: metadata.stacker,
+                token0: token0.toRToken,
+                token1: token1.toRToken,
+                fee: 0,
+                swapGasCostBuy: routeGasEstimates.PBERA_DEPOSIT,
+                swapGasCostSell: routeGasEstimates.PBERA_DEPOSIT,
+              }),
             ),
           )
           break
@@ -105,11 +119,14 @@ export class StaticPoolExtractor {
 
           this.pools.push(
             new STHypePoolCode(
-              new StHypeRPool(
-                metadata.stakingManager,
-                token0.toRToken,
-                token1.toRToken,
-              ),
+              new StHypeRPool({
+                address: metadata.stakingManager,
+                token0: token0.toRToken,
+                token1: token1.toRToken,
+                fee: 0,
+                swapGasCostBuy: routeGasEstimates.STHYPE_DEPOSIT,
+                swapGasCostSell: 0,
+              }),
             ),
           )
           break
