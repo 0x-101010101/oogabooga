@@ -181,9 +181,10 @@ export function brownFiV2Factory(chainId: BrownFiV2ChainId): BrownFiV2Factory {
     pythRetryInterval: PYTH_RETRY_INTERVAL,
     brownFiV2BaseEndpoint: 'https://bf-v2-api.brownfi.io',
     blacklistPools: [
-      // '0xd932c344e21ef6c3a94971bf4d4cc71304e2a66c',
+      '0xd932c344e21ef6c3a94971bf4d4cc71304e2a66c',
       '0x46ebd96e4a09b97aeff54c123b9c34433682a238',
       '0xf943af974cb195107c915a0594dc69bfddd5c712',
+      '0x85061aa68f32b9176784dbd57a2a3d17e6f88ac9',
     ],
   } as const
 }
