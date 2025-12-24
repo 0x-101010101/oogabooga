@@ -487,20 +487,12 @@ export function serializePoolsBinary(
         p.serialize({ stream, tokenIndex, liquidityProvider })
       } else if (pc instanceof PandaPoolCode) {
         const p = pc.pool
-        stream.str16(pc.liquidityProvider)
-        stream.uint8(PoolTypeIndex.Panda)
-        stream.address(p.address)
-        stream.uint24(getValidTokenIndex(p.token0.address))
-        stream.uint24(getValidTokenIndex(p.token1.address))
-        stream.bigUInt(p.reserve0, p.address, 'res0')
-        stream.bigUInt(p.reserve1, p.address, 'res1')
-        stream.uint24(Math.floor(p.buyFee * FEE_FRACTIONS)) // can be optimized - usually 0.003
-        stream.uint24(Math.floor(p.sellFee * FEE_FRACTIONS)) // can be optimized - usually 0.003
-        stream.bigUInt(p.liquidity)
-        stream.bigUInt(p.sqrtPa)
-        stream.bigUInt(p.sqrtPb)
-        stream.bigUInt(p.minTradeSize)
-        stream.bigUInt(p.totalRaise)
+        const liquidityProvider = pc.liquidityProvider
+        p.serialize({
+          stream,
+          tokenIndex,
+          liquidityProvider,
+        })
       } else if (pc instanceof OrigamiV2PoolCode) {
         const p = pc.pool
         const liquidityProvider = pc.liquidityProvider
@@ -1159,7 +1151,13 @@ export function deserializePoolsBinary(
         )
         break
       case PoolTypeIndex.Panda:
-        pools[i++] = new PandaPoolCode(readPandaRPool(stream, tokensArray))
+        pools[i++] = new PandaPoolCode(
+          PandaRPool.deserialize({
+            stream,
+            tokensArray,
+            liquidityProvider,
+          }),
+        )
         break
       case PoolTypeIndex.OrigamiV2:
         pools[i++] = new OrigamiV2PoolCode(
@@ -1765,39 +1763,6 @@ function readBalV2WeightedPoolCore(
     reserves,
     weights,
   })
-}
-
-function readPandaRPool(
-  stream: BinReadStream,
-  tokensArray: RToken[],
-): PandaRPool {
-  const address = stream.address()
-  const token0 = tokensArray[stream.uint24()] as RToken
-  const token1 = tokensArray[stream.uint24()] as RToken
-  const reserve0 = stream.bigUInt()
-  const reserve1 = stream.bigUInt()
-  const buyFee = stream.uint24() / FEE_FRACTIONS
-  const sellFee = stream.uint24() / FEE_FRACTIONS
-  const liquidity = stream.bigUInt()
-  const sqrtPa = stream.bigUInt()
-  const sqrtPb = stream.bigUInt()
-  const minTradeSize = stream.bigUInt()
-  const totalRaise = stream.bigUInt()
-
-  return new PandaRPool(
-    address,
-    token0,
-    token1,
-    reserve0,
-    reserve1,
-    buyFee,
-    sellFee,
-    liquidity,
-    sqrtPa,
-    sqrtPb,
-    minTradeSize,
-    totalRaise,
-  )
 }
 
 function readPendleSYRPool(
