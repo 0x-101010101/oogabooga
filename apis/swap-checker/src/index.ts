@@ -23,8 +23,10 @@ import {
   BALANCE_TRACKING_THRESHOLD_HYPE,
   CONFIG,
   getExtractorAPIClient,
+  getLiquidCoreTokenTracer,
   getPublicAPIClient,
   getTokenTracer,
+  LIQUIDCORE_CLIENT_HYPE,
   PORT,
   SENTRY_DSN,
   SENTRY_ENVIRONMENT,
@@ -104,9 +106,32 @@ createElysiaCore({
       const extractor = getExtractorAPIClient(
         query.env === 'production' ? config.prodExtractor : config.devExtractor,
       )
-      const tokenSlotTracer = getTokenTracer(query.chainId)
+
+      // Use LiquidCore-specific client and token tracer for HyperEVM when LiquidCore is in liquidityProviders
+      const useLiquidCoreClient =
+        query.chainId === ChainId.HYPER_EVM &&
+        query.liquidityProviders?.includes(
+          LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.HYPER_EVM].LiquidCore,
+        )
+
+      const client = useLiquidCoreClient
+        ? LIQUIDCORE_CLIENT_HYPE
+        : config.client
+      const tokenSlotTracer = useLiquidCoreClient
+        ? getLiquidCoreTokenTracer()
+        : getTokenTracer(query.chainId)
+
+      logger.debug('[swap/single] RPC selection', {
+        chainId: query.chainId,
+        liquidityProviders: query.liquidityProviders,
+        useLiquidCoreClient,
+        rpcUrl: useLiquidCoreClient
+          ? 'https://rpc.hyperliquid-testnet.xyz/evm (LiquidCore override)'
+          : `default RPC for chain ${query.chainId}`,
+      })
+
       const [success, res] = await testSwapSingle(
-        config.client,
+        client,
         publicRouter,
         extractor,
         query.tokenIn,

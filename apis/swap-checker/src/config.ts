@@ -83,6 +83,17 @@ export const {
 // FO NOT CHANGE THIS. ITS NEEDED FOR STHYPE OVERRIDES ON HYPER-EVM FOR VALANTIS POOL STAATE OVERIDES
 export const ACCOUNT = '0x009aB009A009Ab009A009aB009a009ab009A009a'
 
+// LiquidCore RPC override for HyperEVM
+export const LIQUIDCORE_RPC_URL_HYPE = 'https://rpc.hyperliquid-testnet.xyz/evm'
+
+export const LIQUIDCORE_CLIENT_HYPE = createPublicClient({
+  transport: http(LIQUIDCORE_RPC_URL_HYPE),
+  batch: {
+    multicall: true,
+  },
+  chain: publicClientConfig[ChainId.HYPER_EVM].chain,
+})
+
 export type Trades = {
   tokenIn: Address
   tokenOut: Address
@@ -275,4 +286,11 @@ export function getTokenTracer(chainId: SwapCheckerSupportedChainId) {
     default:
       throw chainId satisfies never
   }
+}
+
+export function getLiquidCoreTokenTracer() {
+  return new TokenSlotTracer({
+    chainId: ChainId.HYPER_EVM,
+    debugClient: getDebugClient(ChainId.HYPER_EVM, LIQUIDCORE_RPC_URL_HYPE),
+  })
 }
