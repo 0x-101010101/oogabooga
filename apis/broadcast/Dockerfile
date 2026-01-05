@@ -1,4 +1,4 @@
-FROM oven/bun:1.3.3 as build
+FROM oven/bun:1.3.5 as build
 
 WORKDIR /app
 COPY . .
