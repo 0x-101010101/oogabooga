@@ -1,6 +1,5 @@
 'use client'
 import Link from 'next/link'
-import HeaderBanner from '@/components/header/header-banner'
 import MobileNavigation from '@/components/header/navigation/mobile-navigation'
 import { Navigation } from '@/components/header/navigation/navigation'
 import { Logo } from '@/components/imgs/logo'
@@ -13,38 +12,35 @@ export function Header() {
   const { address } = useObConfig()
 
   return (
-    <>
-      <HeaderBanner />
-      <header className="lg:border-b px-4 py-2 lg:py-8 2xl:px-20 flex flex-row items-center bg-mainblack z-30 justify-center">
-        <div className="w-full max-w-(--breakpoint-xl) flex flex-row justify-between items-center">
-          <div className="h-[50px] rounded-lg lg:border justify-start items-center lg:p-2 flex">
-            <div className="items-center">
-              <div className="hover:opacity-80">
-                <Link href={CONFIG.LP_URL ?? '/'}>
-                  <Logo className="ml-1 cursor-pointer" />
-                </Link>
-              </div>
+    <header className="lg:border-b px-4 py-2 lg:py-8 2xl:px-20 flex flex-row items-center bg-mainblack z-30 justify-center">
+      <div className="w-full max-w-(--breakpoint-xl) flex flex-row justify-between items-center">
+        <div className="h-[50px] rounded-lg lg:border justify-start items-center lg:p-2 flex">
+          <div className="items-center">
+            <div className="hover:opacity-80">
+              <Link href={CONFIG.LP_URL ?? '/'}>
+                <Logo className="ml-1 cursor-pointer" />
+              </Link>
             </div>
-            <div className="h-full border-r ml-4 mr-4  hidden lg:flex" />
-            <Navigation />
           </div>
-
-          <div className="flex flex-row gap-2 items-center">
-            <div
-              className={`h-[50px] rounded-lg justify-start items-center lg:p-2 flex flex-row gap-2`}
-            >
-              <SoundButton />
-            </div>
-
-            <ObConnectButton
-              hideTextXs
-              buttonClassName="h-[40px] lg:h-[46px]"
-              connectedButtonClasses={address ? 'ml-4' : ''}
-            />
-            <MobileNavigation />
-          </div>
+          <div className="h-full border-r ml-4 mr-4  hidden lg:flex" />
+          <Navigation />
         </div>
-      </header>
-    </>
+
+        <div className="flex flex-row gap-2 items-center">
+          <div
+            className={`h-[50px] rounded-lg justify-start items-center lg:p-2 flex flex-row gap-2`}
+          >
+            <SoundButton />
+          </div>
+
+          <ObConnectButton
+            hideTextXs
+            buttonClassName="h-[40px] lg:h-[46px]"
+            connectedButtonClasses={address ? 'ml-4' : ''}
+          />
+          <MobileNavigation />
+        </div>
+      </div>
+    </header>
   )
 }

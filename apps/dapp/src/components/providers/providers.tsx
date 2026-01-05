@@ -4,7 +4,6 @@ import { type Chain, getDefaultConfig } from '@rainbow-me/rainbowkit'
 import {
   berasigWallet,
   binanceWallet,
-  coinbaseWallet,
   metaMaskWallet,
   rabbyWallet,
   walletConnectWallet,
@@ -50,7 +49,6 @@ export const config = getDefaultConfig({
       wallets: [
         metaMaskWallet,
         binanceWallet,
-        coinbaseWallet,
         rabbyWallet,
         walletConnectWallet,
         ...(DEFAULT_CHAIN.id === hyperEvm.id ? [] : [berasigWallet]),

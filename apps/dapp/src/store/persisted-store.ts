@@ -4,7 +4,6 @@ import { berachain } from 'viem/chains'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { LiquidityProvidersType, Token } from '@/api/ob-api/types'
-import type { HeaderBanners } from '@/components/header/constant'
 import { RPC_LIST } from '@/config/env'
 import { DEFAULT_SLIPPAGE } from '@/lib/constants/constants'
 import type { PriceData, Rpc } from '@/lib/types'
@@ -20,7 +19,6 @@ interface ObPersistedState {
   userTokens: (Token & PriceData)[]
   concurrentTransactionsMode: boolean
   isAutoHideTxReceipt: boolean
-  isShowBanner: Record<HeaderBanners, boolean>
   gasSpeed: GasTiers
   slippage: string //0.5% for user, 0.005 for api
   isDontShowZeroFeesPopup: boolean
@@ -37,7 +35,6 @@ interface ObPersistedActions {
   removeMainListDuplicates: (mainList: (Token & PriceData)[]) => void
   setConcurrentTransactionsMode: (mode: boolean) => void
   setIsAutoHideTxReceipt: (mode: boolean) => void
-  setIsShowBanner: (bannerType: HeaderBanners, mode: boolean) => void
   setGasSpeed: (speed: GasTiers) => void
   deleteUserToken: (address: Address) => void
   setSlippage: (slippage: string) => void
@@ -56,9 +53,6 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
       userTokens: [],
       concurrentTransactionsMode: false,
       isAutoHideTxReceipt: true,
-      isShowBanner: {
-        bonding: false,
-      },
       gasSpeed: 'standard',
       slippage: DEFAULT_SLIPPAGE,
       isDontShowZeroFeesPopup: false,
@@ -76,13 +70,6 @@ export const useStore = create<ObPersistedState & ObPersistedActions>()(
         }))
       },
       setGasSpeed: (speed) => set({ gasSpeed: speed }),
-      setIsShowBanner: (bannerType, mode) => {
-        set((state) => {
-          const isShowBanner = { ...state.isShowBanner }
-          isShowBanner[bannerType] = mode
-          return { isShowBanner }
-        })
-      },
       addUserToken: (token) => {
         set((state) => {
           const userTokens = state.userTokens.some(
