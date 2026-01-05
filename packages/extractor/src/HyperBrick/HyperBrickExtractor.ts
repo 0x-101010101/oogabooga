@@ -46,6 +46,7 @@ export class HyperBrickExtractor {
   private readonly memoryProfiler = new MemoryProfiler('HyperBrickExtractor')
 
   readonly poolState: AddressMap<HyperBrickPoolState> = new AddressMap()
+  readonly poolRPoolCache: AddressMap<HyperBrickRPool> = new AddressMap()
   readonly poolPermanentCache: PermanentCache<HyperBrickPoolCacheRecord>
   readonly fakePoolsCache: PermanentCache<{ address: Address }>
 
@@ -181,6 +182,8 @@ export class HyperBrickExtractor {
           case 'Swap':
           case 'DepositedToBins':
           case 'WithdrawnFromBins': {
+            // Immediately mark pool as stale to prevent using outdated data
+            poolTracker.isStale = true
             this.fetchPoolState(
               [
                 {
@@ -311,6 +314,8 @@ export class HyperBrickExtractor {
           vault.isValidPairX = isValidPairX
           vault.isValidPairY = isValidPairY
           vault.baseFactorBps = BigInt(baseFactorBps)
+          vault.lastUpdatedBlock = blockNumber
+          vault.isStale = false
 
           this.taskCounter.dec()
           this.poolState.set(vaultAsset, vault)
@@ -621,6 +626,8 @@ export class HyperBrickExtractor {
             binsF: binsFMap,
             isValidPairX,
             isValidPairY,
+            lastUpdatedBlock: this.latestBlock,
+            isStale: false,
           }
 
           const existsInCache = await this.poolPermanentCache.findFirstBy(
@@ -786,6 +793,8 @@ export class HyperBrickExtractor {
               binsF: binsFMap,
               isValidPairX,
               isValidPairY,
+              lastUpdatedBlock: this.latestBlock,
+              isStale: false,
             }
             const delay = Math.round(performance.now() - startTime)
             ++this.watchedPools
@@ -836,8 +845,27 @@ export class HyperBrickExtractor {
       throw new Error(`Factory not found for pool ${pool.address}`)
     }
 
-    return new HyperBrickPoolCode(
-      new HyperBrickRPool(
+    let rpool = this.poolRPoolCache.get(pool.address)
+
+    if (rpool) {
+      if (!pool.isStale) {
+        rpool.updateBinState(
+          pool.activeId,
+          pool.binsF,
+          pool.binsB,
+          pool.reserve0,
+          pool.reserve1,
+          pool.isValidPairX,
+          pool.isValidPairY,
+        )
+      } else {
+        logger.debug?.(
+          { poolAddress: pool.address },
+          'HyperBrickExtractor: skipped updateBinState for stale pool',
+        )
+      }
+    } else {
+      rpool = new HyperBrickRPool(
         pool.address,
         factory.router,
         pool.token0,
@@ -853,10 +881,11 @@ export class HyperBrickExtractor {
         pool.binsB,
         factory.buyGasCost,
         factory.sellGasCost,
-      ),
-      factory.provider,
-      factory.version,
-    )
+      )
+      this.poolRPoolCache.set(pool.address, rpool)
+    }
+
+    return new HyperBrickPoolCode(rpool, factory.provider, factory.version)
   }
 
   isStarted() {

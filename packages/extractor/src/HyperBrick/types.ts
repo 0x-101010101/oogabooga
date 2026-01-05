@@ -43,6 +43,10 @@ export type HyperBrickPoolState = {
   binsB: BinMap
   isValidPairX: boolean
   isValidPairY: boolean
+  /** Block number when this pool state was last updated */
+  lastUpdatedBlock: bigint
+  /** Whether the pool state is stale and needs to be refreshed before quoting */
+  isStale: boolean
 }
 
 export type Bin = {

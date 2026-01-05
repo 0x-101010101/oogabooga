@@ -12,13 +12,13 @@ export class HyperBrickRPool extends RPool {
   private FEE_DEN: bigint
 
   readonly router: Address
-  readonly activeId: number
+  activeId: number
   readonly binStep: number
   readonly baseFactorBps: bigint
-  readonly binsF: BinMap
-  readonly binsB: BinMap
-  readonly isValidPairX: boolean
-  readonly isValidPairY: boolean
+  binsF: BinMap
+  binsB: BinMap
+  isValidPairX: boolean
+  isValidPairY: boolean
 
   constructor(
     address: Address,
@@ -98,10 +98,7 @@ export class HyperBrickRPool extends RPool {
         const nextId = swapForY ? binReserves.nextForY : binReserves.nextForX
         if (nextId === id) break
         if (nextId === 0 || nextId === this.MAX_ID) {
-          throw new HyperBrickError(
-            this.uniqueID(),
-            `Insufficient liquidity in pool reserves: ${this.reserve0}, ${this.reserve1}, amount ${amountIn}`,
-          )
+          break
         }
         id = nextId
         continue
@@ -153,10 +150,7 @@ export class HyperBrickRPool extends RPool {
         const nextId = swapForY ? binReserves.nextForY : binReserves.nextForX
         if (nextId === id) break
         if (nextId === 0 || nextId === this.MAX_ID) {
-          throw new HyperBrickError(
-            this.uniqueID(),
-            `Insufficient liquidity in pool reserves: ${this.reserve0}, ${this.reserve1}, amount ${amountIn}`,
-          )
+          break
         }
         id = nextId
       }
@@ -202,10 +196,8 @@ export class HyperBrickRPool extends RPool {
         const nextId = swapForY ? binReserves.nextForY : binReserves.nextForX
         if (nextId === id) break
         if (nextId === 0 || nextId === this.MAX_ID) {
-          throw new HyperBrickError(
-            this.uniqueID(),
-            `Insufficient liquidity in pool reserves: ${this.reserve0}, ${this.reserve1}, amount ${amountOut}`,
-          )
+          // dont immediately throw This handles stale bin data gracefully
+          break
         }
         id = nextId
         continue
@@ -235,10 +227,8 @@ export class HyperBrickRPool extends RPool {
         const nextId = swapForY ? binReserves.nextForY : binReserves.nextForX
         if (nextId === id) break
         if (nextId === 0 || nextId === this.MAX_ID) {
-          throw new HyperBrickError(
-            this.uniqueID(),
-            `Insufficient liquidity in pool reserves: ${this.reserve0}, ${this.reserve1}, amount ${amountOut}`,
-          )
+          // dont immediately throw This handles stale bin data gracefully
+          break
         }
         id = nextId
       }
@@ -257,6 +247,25 @@ export class HyperBrickRPool extends RPool {
   override updateReserves(res0: bigint, res1: bigint) {
     this.reserve0 = res0
     this.reserve1 = res1
+  }
+
+  // update bin starte from extractor to havebetter state accuracy
+  updateBinState(
+    activeId: number,
+    binsF: BinMap,
+    binsB: BinMap,
+    reserve0: bigint,
+    reserve1: bigint,
+    isValidPairX: boolean,
+    isValidPairY: boolean,
+  ) {
+    this.activeId = activeId
+    this.binsF = binsF
+    this.binsB = binsB
+    this.reserve0 = reserve0
+    this.reserve1 = reserve1
+    this.isValidPairX = isValidPairX
+    this.isValidPairY = isValidPairY
   }
 
   addReserves(res0: bigint, res1: bigint): boolean {
