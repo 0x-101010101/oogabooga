@@ -859,9 +859,9 @@ export class HyperBrickExtractor {
           pool.isValidPairY,
         )
       } else {
-        logger.debug?.(
-          { poolAddress: pool.address },
+        logger.debug(
           'HyperBrickExtractor: skipped updateBinState for stale pool',
+          { poolAddress: pool.address },
         )
       }
     } else {
