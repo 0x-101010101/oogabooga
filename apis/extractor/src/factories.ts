@@ -786,7 +786,7 @@ export function factoryERC4626(
         },
         {
           address: eWBERA4_ADDRESS[ChainId.BERACHAIN],
-          supportedDirection: ERC4626SupportedDirection.BOTH,
+          supportedDirection: ERC4626SupportedDirection.DEPOSIT,
           liquidityProvider:
             LIQUIDITY_PROVIDERS_BY_CHAIN[ChainId.BERACHAIN].Euler,
           swapGasCostBuy: routeGasEstimates.eWBERA4_DEPOSIT,
